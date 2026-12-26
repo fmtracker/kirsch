@@ -42,7 +42,7 @@
 <header
   class={[
     "sticky top-0 z-20 transition-colors motion-reduce:transition-none",
-    scrollY > 8 && "bg-void/90 backdrop-blur-lg",
+    scrollY > 8 && "bg-void/80 backdrop-blur-lg",
   ]}
 >
   <div class="page flex items-center gap-2 py-2">
