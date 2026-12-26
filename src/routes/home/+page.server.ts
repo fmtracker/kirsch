@@ -1,6 +1,8 @@
 import { previousRange, rangeOf } from "#lib/period.ts";
+import { onThisDay } from "#lib/server/on-this-day.ts";
 import { requireUser } from "#lib/server/session.ts";
 import { settled } from "#lib/server/settled.ts";
+import { trend } from "#lib/server/trend.ts";
 import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async (event) => {
@@ -25,6 +27,10 @@ export const load: PageServerLoad = async (event) => {
       summary,
       recent: recent.scrobbles,
       previous: settled(femme.summary(name, { ...previousRange("7d", now)!, tz })),
+      trend: settled(
+        trend(femme, name, { period: "7d", now, timeZone: tz, firstAt: summary.first_at }),
+      ),
+      onThisDay: settled(onThisDay(femme, name, now, tz)),
       artists: settled(femme.top(name, "artists", { ...week, limit: 9 })),
       recommended: settled(femme.recommendations("artists", 6)),
       people: settled(femme.neighbours()),

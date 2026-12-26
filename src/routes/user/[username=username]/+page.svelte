@@ -7,6 +7,7 @@
   import PeriodPicker from "#lib/components/PeriodPicker.svelte";
   import PlayRow from "#lib/components/PlayRow.svelte";
   import RankList from "#lib/components/RankList.svelte";
+  import Sparkline from "#lib/components/Sparkline.svelte";
   import Stat from "#lib/components/Stat.svelte";
   import { count, plural } from "#lib/format.ts";
   import { periodNames } from "#lib/period.ts";
@@ -42,7 +43,11 @@
         <Empty>No plays{span}. <a class="link" href="?period=all">See all time</a></Empty>
       {:else}
         <dl class="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6">
-          <Stat label="Plays" value={count(data.summary.plays)} />
+          <Stat label="Plays" value={count(data.summary.plays)}>
+            {#await data.trend then trend}
+              {#if trend.value}<Sparkline {...trend.value} />{/if}
+            {/await}
+          </Stat>
           <Stat label="Artists" value={count(data.summary.artists)} />
           <Stat label="Albums" value={count(data.summary.albums)} />
           <Stat label="Tracks" value={count(data.summary.tracks)} />
@@ -61,7 +66,12 @@
       </section>
 
       <section class="flex flex-col gap-3">
-        <h2>Top albums</h2>
+        <div class="flex items-baseline justify-between">
+          <h2>Top albums</h2>
+          <a class="link text-small" href="/user/{name}/collage?period={data.period}">
+            Make a collage
+          </a>
+        </div>
         <Block of={data.albums} height="h-80">
           {#snippet children(top)}<ArtGrid items={ranked("albums", top.items)} />{/snippet}
         </Block>

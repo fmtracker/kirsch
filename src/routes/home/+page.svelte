@@ -4,9 +4,11 @@
   import Compared from "#lib/components/Compared.svelte";
   import Head from "#lib/components/Head.svelte";
   import NowPlaying from "#lib/components/NowPlaying.svelte";
+  import OnThisDay from "#lib/components/OnThisDay.svelte";
   import People from "#lib/components/People.svelte";
   import PlayRow from "#lib/components/PlayRow.svelte";
   import Recommended from "#lib/components/Recommended.svelte";
+  import Sparkline from "#lib/components/Sparkline.svelte";
   import Start from "#lib/components/Start.svelte";
   import { count } from "#lib/format.ts";
   import { ranked } from "#lib/ranked.ts";
@@ -17,12 +19,13 @@
 <Head title="Home" description="Your week on fmtracker." />
 
 <div class="sections">
-  <h1>Hello, {data.name}</h1>
   {#if !data.week}
+    <h1>Hello, {data.name}</h1>
     <Start />
   {:else}
     {const week = $derived(data.week)}
     <div class="flex flex-col gap-5">
+      <h1>Hello, {data.name}</h1>
       <NowPlaying username={data.name} initial={week.nowPlaying} />
       <dl class="flex flex-wrap gap-x-10 gap-y-3">
         {#each
@@ -44,6 +47,13 @@
                 </dd>
               {/if}
             {/await}
+            {#if key === "plays"}
+              {#await week.trend then trend}
+                {#if trend.value}
+                  <dd><Sparkline {...trend.value} /></dd>
+                {/if}
+              {/await}
+            {/if}
           </div>
         {/each}
       </dl>
@@ -60,6 +70,15 @@
         {/each}
       </ul>
     </section>
+
+    {#await week.onThisDay then days}
+      {#if days.value && days.value.length > 0}
+        <section class="flex flex-col gap-3">
+          <h2>On this day</h2>
+          <OnThisDay username={data.name} days={days.value} />
+        </section>
+      {/if}
+    {/await}
 
     <section class="flex flex-col gap-3">
       <h2>Top artists this week</h2>

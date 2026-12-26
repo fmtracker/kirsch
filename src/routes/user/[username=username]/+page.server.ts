@@ -1,12 +1,14 @@
 import { parsePeriod, rangeOf } from "#lib/period.ts";
 import { perNumber } from "#lib/server/hours.ts";
 import { settled } from "#lib/server/settled.ts";
+import { trend } from "#lib/server/trend.ts";
 import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ params, url, locals, depends }) => {
   depends("app:tz");
   const period = parsePeriod(url.searchParams.get("period"), "30d");
-  const range = { ...rangeOf(period, Math.floor(Date.now() / 1000)), tz: locals.timeZone };
+  const now = Math.floor(Date.now() / 1000);
+  const range = { ...rangeOf(period, now), tz: locals.timeZone };
   const [summary, recent] = await Promise.all([
     locals.femme.summary(params.username, range),
     locals.femme.history(params.username, { limit: 10 }),
@@ -15,6 +17,14 @@ export const load: PageServerLoad = async ({ params, url, locals, depends }) => 
     period,
     summary,
     recent: recent.scrobbles,
+    trend: settled(
+      trend(locals.femme, params.username, {
+        period,
+        now,
+        timeZone: locals.timeZone,
+        firstAt: summary.first_at,
+      }),
+    ),
     artists: settled(locals.femme.top(params.username, "artists", { ...range, limit: 9 })),
     albums: settled(locals.femme.top(params.username, "albums", { ...range, limit: 9 })),
     tracks: settled(locals.femme.top(params.username, "tracks", { ...range, limit: 10 })),
