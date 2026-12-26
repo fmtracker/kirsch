@@ -66,6 +66,8 @@
     background: var(--color-void);
     color: var(--color-silver);
     color-scheme: dark;
+    /* What is scrolled to or focused stops below the sticky header. */
+    scroll-padding-top: 76px;
   }
   body {
     /* A full-width backdrop is wider than the page by the scrollbar. */

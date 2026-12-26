@@ -11,6 +11,7 @@
 
   let search: QuickSearch;
   let menu: HTMLDialogElement;
+  let scrollY = $state(0);
 
   const links = $derived(
     username
@@ -35,61 +36,71 @@
   afterNavigate(() => menu.close());
 </script>
 
-<header class="page flex items-center gap-2 py-4">
-  <a href={username ? "/home" : "/"} class="mr-2 flex min-h-11 items-center">
-    <img src="/logo.png" alt="fmtracker" width="51" height="24" />
-  </a>
-  <nav aria-label="Site" class="hidden items-center gap-1 md:flex">
-    {#each links as link (link.href)}
-      <a href={link.href} aria-current={current(link.href)} class={linkClass(link.href)}>
-        {link.name}
-      </a>
-    {/each}
-  </nav>
-  <span class="flex-1"></span>
-  <a
-    href="/search"
-    aria-label="Search"
-    aria-keyshortcuts="/ Control+K"
-    class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full text-cloud hover:bg-graphite hover:text-white"
-    onclick={(event) => {
-      event.preventDefault();
-      search.open();
-    }}
-  >
-    <Search size={18} aria-hidden="true" />
-  </a>
-  <div class="hidden items-center gap-1 md:flex">
-    {#if username}
-      <a
-        href="/user/{username}"
-        aria-current={current(`/user/${username}`)}
-        class={linkClass(`/user/${username}`)}
-      >
-        {username}
-      </a>
-      <a href="/settings" aria-current={current("/settings")} class={linkClass("/settings")}>
-        Settings
-      </a>
-      <form method="POST" action="/logout">
-        <Button type="submit" variant="ghost">Sign out</Button>
-      </form>
-    {:else}
-      <Button href="/login" variant="ghost">Sign in</Button>
-      <Button href="/register" variant="white">Sign up</Button>
-    {/if}
+<svelte:window bind:scrollY />
+
+<!-- Clear at the top of a page, where a blurred cover may reach behind it. -->
+<header
+  class={[
+    "sticky top-0 z-20 transition-colors motion-reduce:transition-none",
+    scrollY > 8 && "bg-void/80 backdrop-blur-lg",
+  ]}
+>
+  <div class="page flex items-center gap-2 py-2">
+    <a href={username ? "/home" : "/"} class="mr-2 flex min-h-11 items-center">
+      <img src="/logo.png" alt="fmtracker" width="51" height="24" />
+    </a>
+    <nav aria-label="Site" class="hidden items-center gap-1 md:flex">
+      {#each links as link (link.href)}
+        <a href={link.href} aria-current={current(link.href)} class={linkClass(link.href)}>
+          {link.name}
+        </a>
+      {/each}
+    </nav>
+    <span class="flex-1"></span>
+    <a
+      href="/search"
+      aria-label="Search"
+      aria-keyshortcuts="/ Control+K"
+      class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full text-cloud hover:bg-graphite hover:text-white"
+      onclick={(event) => {
+        event.preventDefault();
+        search.open();
+      }}
+    >
+      <Search size={18} aria-hidden="true" />
+    </a>
+    <div class="hidden items-center gap-1 md:flex">
+      {#if username}
+        <a
+          href="/user/{username}"
+          aria-current={current(`/user/${username}`)}
+          class={linkClass(`/user/${username}`)}
+        >
+          {username}
+        </a>
+        <a href="/settings" aria-current={current("/settings")} class={linkClass("/settings")}>
+          Settings
+        </a>
+        <form method="POST" action="/logout">
+          <Button type="submit" variant="ghost">Sign out</Button>
+        </form>
+      {:else}
+        <Button href="/login" variant="ghost">Sign in</Button>
+        <Button href="/register" variant="white">Sign up</Button>
+      {/if}
+    </div>
+    <a
+      href="#site-footer"
+      aria-label="Menu"
+      class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-white hover:bg-graphite md:hidden"
+      onclick={(event) => {
+        event.preventDefault();
+        menu.showModal();
+      }}
+    >
+      <Menu size={20} aria-hidden="true" />
+    </a>
   </div>
-  <a
-    href="#site-footer"
-    aria-label="Menu"
-    class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-white hover:bg-graphite md:hidden"
-    onclick={(event) => {
-      event.preventDefault();
-      menu.showModal();
-    }}
-  >
-    <Menu size={20} aria-hidden="true" />
-  </a>
 </header>
 
 <dialog
