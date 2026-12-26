@@ -5,7 +5,7 @@
   import Pager from "#lib/components/Pager.svelte";
   import PeriodPicker from "#lib/components/PeriodPicker.svelte";
   import RankList from "#lib/components/RankList.svelte";
-  import Tabs from "#lib/components/Tabs.svelte";
+  import Filter from "#lib/components/Filter.svelte";
   import { ranked } from "#lib/ranked.ts";
 
   let { data } = $props();
@@ -22,15 +22,17 @@
 />
 
 <div class="flex flex-col gap-5">
-  <Tabs
-    label="Kind"
-    tabs={kinds.map((kind) => ({
-      href: `/user/${data.profile.username}/top/${kind}${query}`,
-      name: title(kind),
-      current: kind === data.kind,
-    }))}
-  />
-  <PeriodPicker current={data.period} />
+  <div class="flex flex-wrap gap-3">
+    <Filter
+      label="Kind"
+      options={kinds.map((kind) => ({
+        href: `/user/${data.profile.username}/top/${kind}${query}`,
+        name: title(kind),
+        current: kind === data.kind,
+      }))}
+    />
+    <PeriodPicker current={data.period} />
+  </div>
   {#if data.items.length === 0}
     <Empty>Nothing to rank here. <a class="link" href="?period=all">See all time</a></Empty>
   {:else}

@@ -4,7 +4,7 @@
   import Head from "#lib/components/Head.svelte";
   import Pager from "#lib/components/Pager.svelte";
   import RankList from "#lib/components/RankList.svelte";
-  import Tabs from "#lib/components/Tabs.svelte";
+  import Filter from "#lib/components/Filter.svelte";
   import { plural } from "#lib/format.ts";
   import { withQuery } from "#lib/page.ts";
 
@@ -32,18 +32,18 @@
 
 <div class="flex flex-col gap-5">
   <h1>Charts</h1>
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <Tabs
+  <div class="flex flex-wrap gap-3">
+    <Filter
       label="Kind"
-      tabs={kinds.map(({ kind, name }) => ({
+      options={kinds.map(({ kind, name }) => ({
         href: withQuery(page.url, { kind, page: null }),
         name,
         current: kind === data.kind,
       }))}
     />
-    <Tabs
+    <Filter
       label="Days"
-      tabs={[7, 30].map((days) => ({
+      options={[7, 30].map((days) => ({
         href: withQuery(page.url, { days, page: null }),
         name: `${days} days`,
         current: days === data.days,

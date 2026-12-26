@@ -51,7 +51,8 @@
   });
 </script>
 
-<div aria-live="polite">
+<!-- Without a box of its own it leaves no gap while nothing plays. -->
+<div aria-live="polite" class="contents">
   {#if current && art}
     <div class="relative isolate flex items-center gap-4 overflow-hidden rounded-xl bg-slate p-4">
       <!-- Dimmed so that the text on it stays readable over a white cover. -->

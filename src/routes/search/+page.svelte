@@ -4,7 +4,7 @@
   import Button from "#lib/components/Button.svelte";
   import Empty from "#lib/components/Empty.svelte";
   import Head from "#lib/components/Head.svelte";
-  import Tabs from "#lib/components/Tabs.svelte";
+  import Filter from "#lib/components/Filter.svelte";
   import { withQuery } from "#lib/page.ts";
 
   let { data } = $props();
@@ -43,7 +43,8 @@
               href: `/track/${t.id}`,
               name: t.name,
               sub: t.artist?.name ?? "",
-              art: undefined,
+              // femme has no album for a track it finds.
+              art: t.artist && { kind: "artists" as const, id: t.artist.id },
             })),
           },
           {
@@ -65,59 +66,61 @@
   description="Search artists, albums, tracks and listeners."
 />
 
-<div class="flex flex-col gap-5">
-  <h1>Search</h1>
-  <form role="search" action="/search" class="flex max-w-xl gap-2">
-    <input
-      class="input"
-      type="search"
-      name="q"
-      value={data.q}
-      aria-label="Search fmtracker"
-      placeholder="Artists, albums, tracks, listeners"
-    />
-    {#if data.kind}
-      <input type="hidden" name="kind" value={data.kind} />
-    {/if}
-    <Button type="submit">Search</Button>
-  </form>
+<div class="sections">
+  <div class="flex flex-col gap-5">
+    <h1>Search</h1>
+    <form role="search" action="/search" class="flex max-w-xl gap-2">
+      <input
+        class="input"
+        type="search"
+        name="q"
+        value={data.q}
+        aria-label="Search fmtracker"
+        placeholder="Artists, albums, tracks, listeners"
+      />
+      {#if data.kind}
+        <input type="hidden" name="kind" value={data.kind} />
+      {/if}
+      <Button type="submit">Search</Button>
+    </form>
 
-  {#if data.found}
-    <Tabs
-      label="Kind"
-      tabs={kinds.map(({ kind, name }) => ({
-        href: withQuery(page.url, { kind }),
-        name,
-        current: kind === data.kind,
-      }))}
-    />
-    {#if groups.length === 0}
-      <Empty>Nothing found for "{data.q}".</Empty>
+    {#if data.found}
+      <Filter
+        label="Kind"
+        options={kinds.map(({ kind, name }) => ({
+          href: withQuery(page.url, { kind }),
+          name,
+          current: kind === data.kind,
+        }))}
+      />
+      {#if groups.length === 0}
+        <Empty>Nothing found for "{data.q}".</Empty>
+      {/if}
     {/if}
-    {#each groups as group (group.name)}
-      <section class="flex flex-col gap-3">
-        <h2>{group.name}</h2>
-        <ul class="card grid gap-x-5 md:grid-cols-2">
-          {#each group.rows as row (row.href)}
-            <li class="min-w-0">
-              <a
-                href={row.href}
-                class="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-graphite"
-              >
-                {#if row.art}
-                  <Art kind={row.art.kind} id={row.art.id} size={44} />
+  </div>
+  {#each groups as group (group.name)}
+    <section class="flex flex-col gap-3">
+      <h2>{group.name}</h2>
+      <ul class="card grid gap-x-5 md:grid-cols-2">
+        {#each group.rows as row (row.href)}
+          <li class="min-w-0">
+            <a
+              href={row.href}
+              class="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-graphite"
+            >
+              {#if row.art}
+                <Art kind={row.art.kind} id={row.art.id} size={44} />
+              {/if}
+              <span class="min-w-0">
+                <span class="block truncate text-white">{row.name}</span>
+                {#if row.sub}
+                  <span class="block truncate text-small text-cloud">{row.sub}</span>
                 {/if}
-                <span class="min-w-0">
-                  <span class="block truncate text-white">{row.name}</span>
-                  {#if row.sub}
-                    <span class="block truncate text-small text-cloud">{row.sub}</span>
-                  {/if}
-                </span>
-              </a>
-            </li>
-          {/each}
-        </ul>
-      </section>
-    {/each}
-  {/if}
+              </span>
+            </a>
+          </li>
+        {/each}
+      </ul>
+    </section>
+  {/each}
 </div>

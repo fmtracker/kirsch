@@ -25,7 +25,7 @@
 <form
   method="POST"
   action="?/create"
-  class="card flex max-w-xl flex-col items-start gap-3"
+  class="card flex flex-col items-start gap-3"
   {@attach enhance()}
 >
   <h2>Register an app</h2>

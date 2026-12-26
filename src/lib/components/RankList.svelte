@@ -40,7 +40,11 @@
             class="shrink-0 text-small text-cloud tabular-nums"
             title={plural(item.count, unit)}
           >
-            {count(item.count)}<span class="sr-only">{unit}s</span>
+            {#if unit === "play"}
+              {count(item.count)}<span class="sr-only">plays</span>
+            {:else}
+              {plural(item.count, unit)}
+            {/if}
           </span>
         </span>
         <span class="mt-1 block h-1 rounded-full bg-graphite" aria-hidden="true">

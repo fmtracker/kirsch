@@ -5,7 +5,7 @@
   import Empty from "#lib/components/Empty.svelte";
   import Head from "#lib/components/Head.svelte";
   import LoveButton from "#lib/components/LoveButton.svelte";
-  import Tabs from "#lib/components/Tabs.svelte";
+  import Filter from "#lib/components/Filter.svelte";
   import Time from "#lib/components/Time.svelte";
   import { withQuery } from "#lib/page.ts";
 
@@ -22,9 +22,9 @@
 <Head title="{data.profile.username}: loved" description="What {data.profile.username} loves." />
 
 <div class="flex flex-col gap-5">
-  <Tabs
+  <Filter
     label="Kind"
-    tabs={kinds.map(({ kind, name }) => ({
+    options={kinds.map(({ kind, name }) => ({
       href: `?kind=${kind}`,
       name,
       current: kind === data.kind,

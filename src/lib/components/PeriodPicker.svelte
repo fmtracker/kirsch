@@ -1,7 +1,7 @@
 <script lang="ts">
   import { page } from "$app/state";
   import { type Period, periodNames, periods } from "#lib/period.ts";
-  import Tabs from "./Tabs.svelte";
+  import Filter from "./Filter.svelte";
 
   let { current }: { current: Period } = $props();
 
@@ -13,9 +13,9 @@
   }
 </script>
 
-<Tabs
+<Filter
   label="Period"
-  tabs={periods.map((period) => ({
+  options={periods.map((period) => ({
     href: href(period),
     name: periodNames[period],
     current: period === current,

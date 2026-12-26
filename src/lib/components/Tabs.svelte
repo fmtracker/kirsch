@@ -1,9 +1,20 @@
 <script lang="ts">
-  type Props = { label: string; tabs: { href: string; name: string; current: boolean }[] };
-  let { label, tabs }: Props = $props();
+  import { showCurrent } from "#lib/scroll.ts";
+
+  /** Goes between pages. For changing what one page shows there is Filter. */
+  type Props = {
+    label: string;
+    tabs: { href: string; name: string; current: boolean }[];
+    class?: string;
+  };
+  let { label, tabs, class: extra }: Props = $props();
 </script>
 
-<nav aria-label={label} class="flex gap-1 overflow-x-auto p-1">
+<nav
+  aria-label={label}
+  class={["relative flex gap-1 overflow-x-auto p-1", extra]}
+  {@attach (nav) => showCurrent(nav, tabs)}
+>
   {#each tabs as tab (tab.href)}
     <a
       href={tab.href}

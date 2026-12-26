@@ -29,7 +29,7 @@
     <Art kind="albums" id={album.id} size={240} alt="Cover of {album.title}" eager />
     <div class="flex min-w-0 flex-col gap-4">
       <div>
-        <h1 class="text-head font-light">{album.title}</h1>
+        <h1>{album.title}</h1>
         <p class="text-sub text-silver">
           <a class="quiet-link" href="/artist/{album.artist.id}">{album.artist.name}</a>
           {#if album.release_year}<span class="text-smoke">{" · "}{album.release_year}</span>{/if}

@@ -38,7 +38,7 @@
     {/if}
     <div class="flex flex-wrap items-end justify-between gap-5">
       <div>
-        <h1 class="text-head font-light">{profile.username}</h1>
+        <h1>{profile.username}</h1>
         <p class="text-small text-smoke">Member since {date(profile.created_at, data.timeZone)}</p>
         {#if data.sharedTaste !== null}
           <p class="text-small text-accent">

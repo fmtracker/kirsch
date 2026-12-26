@@ -35,7 +35,7 @@
     <Art kind={art.kind} id={art.id} cover={data.cover} size={240} alt="" eager />
     <div class="flex min-w-0 flex-col gap-4">
       <div>
-        <h1 class="text-head font-light">{track.title}</h1>
+        <h1>{track.title}</h1>
         <p class="text-sub text-silver">
           <a class="quiet-link" href="/artist/{track.artist.id}">{track.artist.name}</a>
           {#if data.album}

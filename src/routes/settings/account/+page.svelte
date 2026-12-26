@@ -44,7 +44,7 @@
 <form
   method="POST"
   action="?/password"
-  class="card flex max-w-xl flex-col items-start gap-3"
+  class="card flex flex-col items-start gap-3"
   {@attach enhance()}
 >
   <h2>Change password</h2>
@@ -85,7 +85,7 @@
 <form
   method="POST"
   action="?/delete"
-  class="card flex max-w-xl flex-col items-start gap-3"
+  class="card flex flex-col items-start gap-3"
   {@attach enhance()}
 >
   <h2>Delete account</h2>

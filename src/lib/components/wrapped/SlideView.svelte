@@ -77,17 +77,17 @@
     <h1 class="rise text-head font-light" style:--step={4}>{slide.artist.name}</h1>
     <p class="rise text-sub text-accent" style:--step={6}>{plural(slide.artist.plays, "play")}</p>
   {:else if slide.kind === "artists"}
-    <h1 class="rise">Your top artists</h1>
+    <h1 class="rise text-title font-medium">Your top artists</h1>
     {@render ranked(slide.entries, "artists")}
   {:else if slide.kind === "tracks"}
-    <h1 class="rise">Your top tracks</h1>
+    <h1 class="rise text-title font-medium">Your top tracks</h1>
     {@render ranked(slide.entries)}
   {:else if slide.kind === "album"}
     <p class="rise text-sub text-cloud">The album you kept coming back to</p>
     <div class="pop w-64">
       <Art kind="albums" id={slide.album.id} size={256} eager />
     </div>
-    <h1 class="rise" style:--step={4}>{slide.album.name}</h1>
+    <h1 class="rise text-title font-medium" style:--step={4}>{slide.album.name}</h1>
     <p class="rise text-body text-cloud" style:--step={5}>
       {slide.album.artist} · {plural(slide.album.plays, "play")}
     </p>

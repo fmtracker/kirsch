@@ -82,10 +82,17 @@
     font-weight: 500;
     text-wrap: balance;
   }
+  /* The title of every page, whether it names the page or an artist. */
   h1 {
-    font-size: var(--text-title);
-    line-height: var(--text-title--line-height);
-    letter-spacing: var(--text-title--letter-spacing);
+    font-size: 36px;
+    font-weight: 300;
+    line-height: var(--text-head--line-height);
+    letter-spacing: var(--text-head--letter-spacing);
+  }
+  @media (width >= 768px) {
+    h1 {
+      font-size: var(--text-head);
+    }
   }
   h2 {
     font-size: var(--text-sub);
@@ -127,11 +134,16 @@
       padding-inline: 24px;
     }
   }
-  /* Sections of a page stand 80px apart. */
+  /* The one distance between the sections of a page. */
   .sections {
     display: flex;
     flex-direction: column;
-    gap: 80px;
+    gap: 48px;
+  }
+  @media (width >= 768px) {
+    .sections {
+      gap: 64px;
+    }
   }
   .card {
     background: var(--color-obsidian);
