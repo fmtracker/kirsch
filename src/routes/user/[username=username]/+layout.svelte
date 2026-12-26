@@ -1,13 +1,20 @@
 <script lang="ts">
+  import Dashboard from "@tabler/icons-svelte-runes/icons/layout-dashboard";
+  import DashboardFilled from "@tabler/icons-svelte-runes/icons/layout-dashboard-filled";
+  import Book from "@tabler/icons-svelte-runes/icons/book";
+  import BookFilled from "@tabler/icons-svelte-runes/icons/book-filled";
+  import Trophy from "@tabler/icons-svelte-runes/icons/trophy";
+  import TrophyFilled from "@tabler/icons-svelte-runes/icons/trophy-filled";
+  import Report from "@tabler/icons-svelte-runes/icons/report-analytics";
+  import ReportFilled from "@tabler/icons-svelte-runes/icons/report-analytics-filled";
+  import Heart from "@tabler/icons-svelte-runes/icons/heart";
+  import HeartFilled from "@tabler/icons-svelte-runes/icons/heart-filled";
+  import Playlists from "@tabler/icons-svelte-runes/icons/playlist";
+  import PlaylistsFilled from "@tabler/icons-svelte-runes/icons/playlist-filled";
+  import Gift from "@tabler/icons-svelte-runes/icons/gift";
+  import GiftFilled from "@tabler/icons-svelte-runes/icons/gift-filled";
   import Play from "@tabler/icons-svelte-runes/icons/player-play";
   import Clock from "@tabler/icons-svelte-runes/icons/clock";
-  import Gift from "@tabler/icons-svelte-runes/icons/gift";
-  import Playlists from "@tabler/icons-svelte-runes/icons/playlist";
-  import Heart from "@tabler/icons-svelte-runes/icons/heart";
-  import Report from "@tabler/icons-svelte-runes/icons/report-analytics";
-  import Trophy from "@tabler/icons-svelte-runes/icons/trophy";
-  import Books from "@tabler/icons-svelte-runes/icons/books";
-  import Dashboard from "@tabler/icons-svelte-runes/icons/layout-dashboard";
   import { page } from "$app/state";
   import Avatar from "#lib/components/Avatar.svelte";
   import FollowButton from "#lib/components/FollowButton.svelte";
@@ -27,13 +34,17 @@
   const base = $derived(`/user/${profile.username}`);
   const tabs = $derived(
     [
-      { path: "", name: "Overview", icon: Dashboard },
-      { path: "/library", name: "Library", icon: Books },
-      { path: "/top/artists", name: "Top", icon: Trophy },
-      { path: "/report", name: "Report", icon: Report },
-      { path: "/loved", name: "Loved", icon: Heart },
-      { path: "/playlists", name: "Playlists", icon: Playlists },
-      { path: "/wrapped", name: "Wrapped", icon: Gift },
+      { path: "", name: "Overview", icon: { outline: Dashboard, filled: DashboardFilled } },
+      { path: "/library", name: "Library", icon: { outline: Book, filled: BookFilled } },
+      { path: "/top/artists", name: "Top", icon: { outline: Trophy, filled: TrophyFilled } },
+      { path: "/report", name: "Report", icon: { outline: Report, filled: ReportFilled } },
+      { path: "/loved", name: "Loved", icon: { outline: Heart, filled: HeartFilled } },
+      {
+        path: "/playlists",
+        name: "Playlists",
+        icon: { outline: Playlists, filled: PlaylistsFilled },
+      },
+      { path: "/wrapped", name: "Wrapped", icon: { outline: Gift, filled: GiftFilled } },
     ].map(({ path, name, icon }) => ({
       href: base + path,
       name,
@@ -72,7 +83,7 @@
             {#if profile.display_name}@{profile.username} ·{/if}
             Member since {date(profile.created_at, data.timeZone)}
           </p>
-          <p class="flex flex-wrap items-center gap-x-4 gap-y-1 text-small text-cloud">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-small text-cloud">
             <a class="quiet-link" href="{base}/followers">
               <span class="font-medium text-white tabular-nums">{count(profile.followers)}</span>
               {profile.followers === 1 ? "follower" : "followers"}
@@ -81,10 +92,15 @@
               <span class="font-medium text-white tabular-nums">{count(profile.following)}</span>
               following
             </a>
-            {#if profile.you?.followed_by}
-              <span class="chip">{profile.you.follows ? "Friends" : "Follows you"}</span>
+            {#if data.username && !data.own}
+              <FollowButton
+                username={profile.username}
+                name={nameOf(profile)}
+                follows={profile.you?.follows ?? false}
+                followedBy={profile.you?.followed_by ?? false}
+              />
             {/if}
-          </p>
+          </div>
           {#if data.sharedTaste !== null}
             <p class="text-small text-accent">
               {Math.round(data.sharedTaste)}% shared taste with you
@@ -98,15 +114,6 @@
               · <a class="link" href="/settings/profile">Edit profile</a>
             {/if}
           </p>
-          {#if data.username && !data.own}
-            <div class="mt-3">
-              <FollowButton
-                username={profile.username}
-                name={nameOf(profile)}
-                follows={profile.you?.follows ?? false}
-              />
-            </div>
-          {/if}
         </div>
       </div>
       <dl class="flex flex-wrap gap-x-10 gap-y-3">

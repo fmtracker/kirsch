@@ -28,8 +28,10 @@ test("following shows on both profiles and on Home, and friends are marked", asy
   await expect(page.getByText("Follow someone on their profile")).toBeVisible();
 
   await page.goto(`/user/${bob.username}`);
-  await page.getByRole("button", { name: `Follow ${bob.username}` }).click();
-  await expect(page.getByRole("button", { name: `Unfollow ${bob.username}` })).toBeVisible();
+  await page.getByRole("button", { name: `Follow: ${bob.username}` }).click();
+  await expect(
+    page.getByRole("button", { name: `Following. Unfollow ${bob.username}` }),
+  ).toBeVisible();
   await page.getByRole("link", { name: "1 follower", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Followers" })).toBeVisible();
   await expect(
@@ -46,15 +48,29 @@ test("following shows on both profiles and on Home, and friends are marked", asy
 
   await as(page, bob);
   await page.goto(`/user/${ada.username}`);
-  await expect(page.getByText("Follows you")).toBeVisible();
-  await page.getByRole("button", { name: `Follow ${ada.username}` }).click();
-  await expect(page.getByText("Friends", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: `Unfollow ${ada.username}` }).click();
-  await expect(page.getByText("Follows you")).toBeVisible();
+  const button = page.getByRole("button", { name: ada.username });
+  await expect(button).toHaveText("Follow back");
+  await button.click();
+  // Still under the pointer, but it says what it became before what it would do next.
+  await expect(button.getByText("Friends")).toBeVisible();
+  const width = (await button.boundingBox())?.width;
+  await page.mouse.move(0, 0);
+  await button.hover();
+  await expect(button.getByText("Unfollow")).toBeVisible();
+  await expect(button.getByText("Friends")).toBeHidden();
+  expect((await button.boundingBox())?.width).toBe(width);
+  if ((page.viewportSize()?.width ?? 0) < 768) {
+    await page.mouse.move(0, 0);
+    await expect(button.getByText("Friends")).toBeVisible();
+    await button.tap();
+    await expect(button.getByText("Unfollow")).toBeVisible();
+    await button.tap();
+  } else await button.click();
+  await expect(button).toHaveText("Follow back");
 
   // On one's own profile there is nobody to follow.
   await page.goto(`/user/${bob.username}`);
-  await expect(page.getByRole("button", { name: /^(Follow|Unfollow) / })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Follow/ })).toHaveCount(0);
 });
 
 test("a playlist is made from a track, put in order, changed and deleted", async ({

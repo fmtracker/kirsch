@@ -1,24 +1,35 @@
 <script lang="ts">
-  import Code from "@tabler/icons-svelte-runes/icons/code";
-  import Replace from "@tabler/icons-svelte-runes/icons/replace";
-  import FileImport from "@tabler/icons-svelte-runes/icons/file-import";
-  import Apps from "@tabler/icons-svelte-runes/icons/apps";
-  import Headphones from "@tabler/icons-svelte-runes/icons/headphones";
+  import User from "@tabler/icons-svelte-runes/icons/user";
+  import UserFilled from "@tabler/icons-svelte-runes/icons/user-filled";
   import Lock from "@tabler/icons-svelte-runes/icons/lock";
-  import UserCircle from "@tabler/icons-svelte-runes/icons/user-circle";
+  import LockFilled from "@tabler/icons-svelte-runes/icons/lock-filled";
+  import Headphones from "@tabler/icons-svelte-runes/icons/headphones";
+  import HeadphonesFilled from "@tabler/icons-svelte-runes/icons/headphones-filled";
+  import Apps from "@tabler/icons-svelte-runes/icons/apps";
+  import AppsFilled from "@tabler/icons-svelte-runes/icons/apps-filled";
+  import File from "@tabler/icons-svelte-runes/icons/file";
+  import FileFilled from "@tabler/icons-svelte-runes/icons/file-filled";
+  import Replace from "@tabler/icons-svelte-runes/icons/replace";
+  import ReplaceFilled from "@tabler/icons-svelte-runes/icons/replace-filled";
+  import CodeCircle from "@tabler/icons-svelte-runes/icons/code-circle";
+  import CodeCircleFilled from "@tabler/icons-svelte-runes/icons/code-circle-filled";
   import { page } from "$app/state";
   import Tabs from "#lib/components/Tabs.svelte";
 
   let { children } = $props();
 
   const pages = [
-    { path: "profile", name: "Profile", icon: UserCircle },
-    { path: "account", name: "Account", icon: Lock },
-    { path: "players", name: "Players", icon: Headphones },
-    { path: "apps", name: "Apps with access", icon: Apps },
-    { path: "import", name: "Import and export", icon: FileImport },
-    { path: "corrections", name: "Corrections", icon: Replace },
-    { path: "developer", name: "Developer", icon: Code },
+    { path: "profile", name: "Profile", icon: { outline: User, filled: UserFilled } },
+    { path: "account", name: "Account", icon: { outline: Lock, filled: LockFilled } },
+    { path: "players", name: "Players", icon: { outline: Headphones, filled: HeadphonesFilled } },
+    { path: "apps", name: "Apps with access", icon: { outline: Apps, filled: AppsFilled } },
+    { path: "import", name: "Import and export", icon: { outline: File, filled: FileFilled } },
+    { path: "corrections", name: "Corrections", icon: { outline: Replace, filled: ReplaceFilled } },
+    {
+      path: "developer",
+      name: "Developer",
+      icon: { outline: CodeCircle, filled: CodeCircleFilled },
+    },
   ];
 </script>
 

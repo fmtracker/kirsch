@@ -1,8 +1,12 @@
 <script lang="ts">
   import Home from "@tabler/icons-svelte-runes/icons/home";
+  import HomeFilled from "@tabler/icons-svelte-runes/icons/home-filled";
   import Compass from "@tabler/icons-svelte-runes/icons/compass";
+  import CompassFilled from "@tabler/icons-svelte-runes/icons/compass-filled";
   import Trophy from "@tabler/icons-svelte-runes/icons/trophy";
+  import TrophyFilled from "@tabler/icons-svelte-runes/icons/trophy-filled";
   import Tags from "@tabler/icons-svelte-runes/icons/tags";
+  import TagsFilled from "@tabler/icons-svelte-runes/icons/tags-filled";
   import Playlists from "@tabler/icons-svelte-runes/icons/playlist";
   import Settings from "@tabler/icons-svelte-runes/icons/settings";
   import LogOut from "@tabler/icons-svelte-runes/icons/logout";
@@ -28,14 +32,18 @@
   const links = $derived(
     user
       ? [
-          { href: "/home", name: "Home", icon: Home },
-          { href: "/discover", name: "Discover", icon: Compass },
-          { href: "/charts", name: "Charts", icon: Trophy },
-          { href: "/genres", name: "Genres", icon: Tags },
+          { href: "/home", name: "Home", icon: { outline: Home, filled: HomeFilled } },
+          {
+            href: "/discover",
+            name: "Discover",
+            icon: { outline: Compass, filled: CompassFilled },
+          },
+          { href: "/charts", name: "Charts", icon: { outline: Trophy, filled: TrophyFilled } },
+          { href: "/genres", name: "Genres", icon: { outline: Tags, filled: TagsFilled } },
         ]
       : [
-          { href: "/charts", name: "Charts", icon: Trophy },
-          { href: "/genres", name: "Genres", icon: Tags },
+          { href: "/charts", name: "Charts", icon: { outline: Trophy, filled: TrophyFilled } },
+          { href: "/genres", name: "Genres", icon: { outline: Tags, filled: TagsFilled } },
         ],
   );
   const current = (href: string) =>
@@ -63,8 +71,9 @@
     </a>
     <nav aria-label="Site" class="hidden items-center gap-1 md:flex">
       {#each links as link (link.href)}
+        {const Shown = $derived(current(link.href) ? link.icon.filled : link.icon.outline)}
         <a href={link.href} aria-current={current(link.href)} class={linkClass(link.href)}>
-          <link.icon size={18} aria-hidden="true" />{link.name}
+          <Shown size={18} aria-hidden="true" />{link.name}
         </a>
       {/each}
     </nav>
@@ -120,12 +129,17 @@
   </div>
   <nav aria-label="Menu" class="flex flex-col gap-1 text-sub">
     {#each links as link (link.href)}
+      {const Shown = $derived(current(link.href) ? link.icon.filled : link.icon.outline)}
       <a
         href={link.href}
         aria-current={current(link.href)}
         class="flex items-center gap-3 rounded-lg px-3 py-3 text-white hover:bg-graphite"
       >
-        <link.icon size={22} class="text-smoke" aria-hidden="true" />{link.name}
+        <Shown
+          size={22}
+          class={current(link.href) ? "text-accent" : "text-smoke"}
+          aria-hidden="true"
+        />{link.name}
       </a>
     {/each}
     {#if user}

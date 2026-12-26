@@ -1,31 +1,42 @@
 <script lang="ts">
-  import type { Icon } from "#lib/icon.ts";
+  import type { Mark } from "#lib/icon.ts";
   import { showCurrent } from "#lib/scroll.ts";
+  import { slider } from "#lib/slide.ts";
 
   /** Goes between pages. For changing what one page shows there is Filter. */
   type Props = {
     label: string;
-    tabs: { href: string; name: string; icon: Icon; current: boolean }[];
+    tabs: { href: string; name: string; icon: Mark; current: boolean }[];
     class?: string;
   };
   let { label, tabs, class: extra }: Props = $props();
+
+  const slide = slider();
 </script>
 
 <nav
   aria-label={label}
-  class={["relative flex gap-1 overflow-x-auto p-1 [scrollbar-width:none]", extra]}
+  data-sveltekit-reset="false"
+  class={["relative isolate flex gap-1 overflow-x-auto p-1 [scrollbar-width:none]", extra]}
   {@attach (nav) => showCurrent(nav, tabs)}
 >
   {#each tabs as tab (tab.href)}
+    {const Shown = $derived(tab.current ? tab.icon.filled : tab.icon.outline)}
     <a
       href={tab.href}
       aria-current={tab.current ? "page" : undefined}
       class={[
-        "flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-small font-medium whitespace-nowrap",
-        tab.current ? "bg-graphite text-accent shadow-hairline" : "text-smoke hover:text-white",
+        "relative flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-small font-medium whitespace-nowrap transition-colors motion-reduce:transition-none",
+        tab.current ? "text-accent" : "text-smoke hover:text-white",
       ]}
     >
-      <tab.icon size={18} aria-hidden="true" />{tab.name}
+      {#if tab.current}
+        <span
+          class="absolute top-0 left-0 -z-10 h-full w-full rounded-full bg-graphite shadow-hairline"
+          {@attach slide}
+        ></span>
+      {/if}
+      <Shown size={18} aria-hidden="true" />{tab.name}
     </a>
   {/each}
 </nav>
