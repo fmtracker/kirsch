@@ -29,19 +29,15 @@
     page.url.pathname === href || page.url.pathname.startsWith(`${href}/`) ? "page" : undefined;
   const linkClass = (href: string) => [
     "rounded-full px-3 py-2 text-small font-medium",
-    current(href) ? "text-violet" : "text-white hover:bg-graphite",
+    current(href) ? "text-accent" : "text-white hover:bg-graphite",
   ];
 
   afterNavigate(() => menu.close());
 </script>
 
 <header class="page flex items-center gap-2 py-4">
-  <a
-    href={username ? "/home" : "/"}
-    class="mr-2 flex items-center gap-2 text-sub font-medium text-white"
-  >
-    <img src="/favicon.svg" alt="" width="28" height="28" />
-    fmtracker
+  <a href={username ? "/home" : "/"} class="mr-2 flex min-h-11 items-center">
+    <img src="/logo.png" alt="fmtracker" width="51" height="24" />
   </a>
   <nav aria-label="Site" class="hidden items-center gap-1 md:flex">
     {#each links as link (link.href)}

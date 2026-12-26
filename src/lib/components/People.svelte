@@ -17,7 +17,7 @@
       >
         {person.username}
       </a>
-      <p class="text-small text-violet tabular-nums">
+      <p class="text-small text-accent tabular-nums">
         {Math.round(person.shared_taste)}% shared taste
       </p>
       {#if person.shared_artists.length > 0}

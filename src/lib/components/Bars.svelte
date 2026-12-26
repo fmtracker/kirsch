@@ -66,7 +66,7 @@
           y={100 - height}
           width="8"
           {height}
-          class={index === active ? "fill-white" : "fill-teal"}
+          class={index === active ? "fill-white" : "fill-accent"}
         />
         <rect
           x={index * 10}

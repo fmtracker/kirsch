@@ -6,10 +6,10 @@
 
   const shades = [
     "fill-graphite",
-    "fill-teal opacity-30",
-    "fill-teal opacity-50",
-    "fill-teal opacity-75",
-    "fill-teal",
+    "fill-accent opacity-30",
+    "fill-accent opacity-50",
+    "fill-accent opacity-75",
+    "fill-accent",
   ];
   const most = $derived(Math.max(1, ...days.map((day) => day.plays)));
   // Rows are Monday to Sunday.

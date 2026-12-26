@@ -45,7 +45,7 @@
         </span>
         <span class="mt-1 block h-1 rounded-full bg-graphite" aria-hidden="true">
           <span
-            class="block h-full rounded-full bg-teal"
+            class="block h-full rounded-full bg-accent"
             style:width="{(item.count / most) * 100}%"
           ></span>
         </span>

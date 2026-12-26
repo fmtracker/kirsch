@@ -9,7 +9,7 @@
   --color-obsidian: #0e0f11;
   --color-carbon: #141617;
   --color-graphite: #1d2023;
-  --color-slate: #21223a;
+  --color-slate: #13283a;
   --color-ash: #303438;
   --color-steel: #3a3d40;
   --color-fog: #61626b;
@@ -17,9 +17,7 @@
   --color-cloud: #a1a1aa;
   --color-silver: #cfcfd3;
   --color-white: #ffffff;
-  --color-violet: #b6abff;
-  --color-live: #eef35f;
-  --color-teal: #00cbaa;
+  --color-accent: #58bfff;
   --color-fault: #ff8f85;
 
   --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
@@ -82,7 +80,7 @@
     line-height: var(--text-sub--line-height);
   }
   :focus-visible {
-    outline: 2px solid var(--color-violet);
+    outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
   button,
@@ -146,7 +144,7 @@
     color: var(--color-smoke);
   }
   .link {
-    color: var(--color-violet);
+    color: var(--color-accent);
   }
   .link:hover {
     text-decoration: underline;

@@ -54,7 +54,7 @@
   <section class="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
     <div class="flex flex-col items-start gap-6">
       <h1 class="text-head font-light md:text-display">
-        Every play you make, kept and <span class="text-live">counted</span>
+        Every play you make, kept and <span class="text-accent">counted</span>
       </h1>
       <p class="max-w-md text-sub text-silver">
         Connect your music player and see what you really listen to, by week, by year and by hour of

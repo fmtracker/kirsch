@@ -26,7 +26,7 @@
     <input
       type="checkbox"
       name="private"
-      class="size-5 accent-violet"
+      class="size-5 accent-accent"
       checked={data.user.is_private}
     />
     Private profile

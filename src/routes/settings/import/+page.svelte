@@ -125,8 +125,8 @@
   <h2>Import a file</h2>
   <label
     class={[
-      "flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed px-4 py-10 text-center has-focus-visible:outline-2 has-focus-visible:outline-violet",
-      over ? "border-violet bg-graphite" : "border-steel bg-carbon",
+      "flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed px-4 py-10 text-center has-focus-visible:outline-2 has-focus-visible:outline-accent",
+      over ? "border-accent bg-graphite" : "border-steel bg-carbon",
     ]}
     ondragover={(event) => {
       event.preventDefault();
@@ -150,7 +150,7 @@
   {#if progress !== null}
     <label class="flex items-center gap-3 text-small text-silver">
       Uploading
-      <progress class="h-2 flex-1 accent-violet" max="100" value={progress}></progress>
+      <progress class="h-2 flex-1 accent-accent" max="100" value={progress}></progress>
       <span class="tabular-nums">{progress}%</span>
     </label>
   {/if}

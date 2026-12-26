@@ -38,7 +38,7 @@
     class={[
       "inline-flex min-h-9 min-w-9 items-center justify-center gap-2 rounded-full hover:bg-graphite",
       label && "bg-graphite px-4 text-small font-medium shadow-hairline",
-      shown ? "text-violet" : "text-smoke hover:text-white",
+      shown ? "text-accent" : "text-smoke hover:text-white",
     ]}
   >
     <Heart size={18} fill={shown ? "currentColor" : "none"} aria-hidden="true" />

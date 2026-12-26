@@ -1,6 +1,6 @@
 <script lang="ts" module>
   export const variants = {
-    primary: "bg-live text-void shadow-cta hover:opacity-90",
+    primary: "bg-accent text-void shadow-cta hover:opacity-90",
     secondary: "bg-graphite text-white shadow-hairline hover:bg-ash",
     white: "bg-white text-void hover:opacity-90",
     ghost: "text-white hover:bg-graphite",

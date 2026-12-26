@@ -6,7 +6,7 @@
 </script>
 
 {#if tone === "bar"}
-  <div class="bg-violet px-4 py-2 text-center text-small font-medium text-void">
+  <div class="bg-accent px-4 py-2 text-center text-small font-medium text-void">
     {@render children()}
   </div>
 {:else}

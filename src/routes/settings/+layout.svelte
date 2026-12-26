@@ -22,7 +22,7 @@
         aria-current={current ? "page" : undefined}
         class={[
           "rounded-full px-4 py-2 text-small font-medium whitespace-nowrap",
-          current ? "bg-graphite text-violet shadow-hairline" : "text-smoke hover:text-white",
+          current ? "bg-graphite text-accent shadow-hairline" : "text-smoke hover:text-white",
         ]}
       >
         {name}

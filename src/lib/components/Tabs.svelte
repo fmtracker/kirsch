@@ -10,7 +10,7 @@
       aria-current={tab.current ? "page" : undefined}
       class={[
         "rounded-full px-4 py-2 text-small font-medium whitespace-nowrap",
-        tab.current ? "bg-graphite text-violet shadow-hairline" : "text-smoke hover:text-white",
+        tab.current ? "bg-graphite text-accent shadow-hairline" : "text-smoke hover:text-white",
       ]}
     >
       {tab.name}

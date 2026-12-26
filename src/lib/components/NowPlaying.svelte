@@ -66,9 +66,9 @@
       <div class="min-w-0 flex-1">
         <p class="flex items-center gap-2 text-caption font-medium text-white">
           <span class="meter flex h-3 items-end gap-0.5" aria-hidden="true">
-            <span class="h-full w-0.5 bg-teal"></span>
-            <span class="h-2/3 w-0.5 bg-teal"></span>
-            <span class="h-1/2 w-0.5 bg-teal"></span>
+            <span class="h-full w-0.5 bg-accent"></span>
+            <span class="h-2/3 w-0.5 bg-accent"></span>
+            <span class="h-1/2 w-0.5 bg-accent"></span>
           </span>
           Listening now{current.client ? ` with ${current.client}` : ""}
         </p>

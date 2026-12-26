@@ -45,13 +45,13 @@
     }
   >
     {#each rings as radius (radius)}
-      <circle r={radius} fill="none" class="stroke-teal" opacity="0.25" stroke-width="0.75" />
+      <circle r={radius} fill="none" class="stroke-accent" opacity="0.25" stroke-width="0.75" />
     {/each}
     {#each hours as plays, hour (hour)}
       {#if plays > 0}
         <path
           d={sector(hour, inner + Math.max(3, (plays / most) * (outer - inner)))}
-          class={hour === peak ? "fill-live" : "fill-teal"}
+          class={hour === peak ? "fill-white" : "fill-accent"}
         >
           <title>{two(hour)}:00, {plural(plays, "play")}</title>
         </path>
