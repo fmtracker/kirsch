@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Title from "#lib/components/Title.svelte";
+  import Message from "@tabler/icons-svelte-runes/icons/message";
   import { page } from "$app/state";
   import Button from "#lib/components/Button.svelte";
   import Head from "#lib/components/Head.svelte";
@@ -14,7 +16,7 @@
 <Head title="{name}: shouts" description="What people wrote on the profile of {name}." />
 
 <div class="flex flex-col gap-5">
-  <h2>Shouts</h2>
+  <Title icon={Message}>Shouts</Title>
   <Shouts
     items={data.shouts.items}
     profile={data.profile}

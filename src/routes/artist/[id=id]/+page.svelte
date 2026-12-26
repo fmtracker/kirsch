@@ -1,4 +1,10 @@
 <script lang="ts">
+  import Play from "@tabler/icons-svelte-runes/icons/player-play";
+  import Disc from "@tabler/icons-svelte-runes/icons/disc";
+  import Title from "#lib/components/Title.svelte";
+  import MapPin from "@tabler/icons-svelte-runes/icons/map-pin";
+  import Music from "@tabler/icons-svelte-runes/icons/music";
+  import Users from "@tabler/icons-svelte-runes/icons/users";
   import Art from "#lib/components/Art.svelte";
   import Backdrop from "#lib/components/Backdrop.svelte";
   import ArtGrid from "#lib/components/ArtGrid.svelte";
@@ -34,10 +40,10 @@
     <div class="flex min-w-0 flex-col gap-4">
       <h1>{artist.name}</h1>
       <dl class="flex flex-wrap gap-x-10 gap-y-3">
-        <Stat label="Plays" value={artist.plays} />
-        <Stat label="Listeners" value={artist.listeners} />
+        <Stat label="Plays" icon={Play} value={artist.plays} />
+        <Stat label="Listeners" icon={Users} value={artist.listeners} />
         {#if artist.country}
-          <Stat label="From" value={countryName(artist.country)} />
+          <Stat label="From" icon={MapPin} value={countryName(artist.country)} />
         {/if}
       </dl>
       <Genres genres={artist.genres} />
@@ -61,7 +67,7 @@
 
   <div class="grid gap-5 lg:grid-cols-[2fr_1fr]">
     <section class="flex min-w-0 flex-col gap-3">
-      <h2>Top tracks</h2>
+      <Title icon={Music}>Top tracks</Title>
       <div class="card">
         <RankList
           items={data.tracks.map((t) => ({
@@ -74,7 +80,7 @@
       </div>
     </section>
     <section class="flex min-w-0 flex-col gap-3">
-      <h2>Top listeners</h2>
+      <Title icon={Users}>Top listeners</Title>
       <div class="card">
         <Listeners items={data.listeners} />
         {#if data.listeners.length === 0}
@@ -86,7 +92,7 @@
 
   {#if data.albums.length > 0}
     <section class="flex flex-col gap-3">
-      <h2>Top albums</h2>
+      <Title icon={Disc}>Top albums</Title>
       <ArtGrid
         items={data.albums.map((a) => ({
           key: a.id,

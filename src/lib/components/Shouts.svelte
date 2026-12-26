@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Send from "@tabler/icons-svelte-runes/icons/send";
   import { enhance } from "$app/forms";
   import { refreshAll } from "$app/navigation";
   import { page } from "$app/state";
@@ -82,7 +83,7 @@
         <span id="{id}-error" class="text-caption text-fault" role="alert">Fill this in</span>
       {/if}
       {#if message}<Notice tone="error">{message}</Notice>{/if}
-      <Button type="submit" {busy}>Shout</Button>
+      <Button type="submit" {busy}><Send size={18} aria-hidden="true" />Shout</Button>
     </form>
   {:else}
     <p class="text-cloud"><a class="link" href={login}>Sign in</a> to leave a shout.</p>

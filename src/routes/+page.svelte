@@ -1,6 +1,11 @@
 <script lang="ts">
+  import Code from "@tabler/icons-svelte-runes/icons/code";
+  import ShieldLock from "@tabler/icons-svelte-runes/icons/shield-lock";
+  import UserHeart from "@tabler/icons-svelte-runes/icons/user-heart";
+  import Title from "#lib/components/Title.svelte";
+  import Compass from "@tabler/icons-svelte-runes/icons/compass";
   import { PUBLIC_API_URL } from "$app/env/public";
-  import ArrowRight from "@lucide/svelte/icons/arrow-right";
+  import ArrowRight from "@tabler/icons-svelte-runes/icons/arrow-right";
   import Bars from "#lib/components/Bars.svelte";
   import Button from "#lib/components/Button.svelte";
   import Head from "#lib/components/Head.svelte";
@@ -136,25 +141,25 @@
 
   <section class="grid gap-5 md:grid-cols-2">
     <div class="flex flex-col gap-2">
-      <h2>Find music</h2>
+      <Title icon={Compass}>Find music</Title>
       <p>
         Recommendations come from the genres of what you play. They skip what you have already
         heard.
       </p>
     </div>
     <div class="flex flex-col gap-2">
-      <h2>Find people</h2>
+      <Title icon={UserHeart}>Find people</Title>
       <p>
         See who shares your taste and which artists you have in common. Private profiles are never
         suggested.
       </p>
     </div>
     <div class="flex flex-col gap-2">
-      <h2>Your data stays yours</h2>
+      <Title icon={ShieldLock}>Your data stays yours</Title>
       <p>Export everything as one file, make your profile private, or delete the whole account.</p>
     </div>
     <div class="flex flex-col gap-2">
-      <h2>Build on it</h2>
+      <Title icon={Code}>Build on it</Title>
       <p>
         The API is open and apps need no secret keys.
         <a class="link" href="{PUBLIC_API_URL}/openapi.yaml">Read the API description</a>.

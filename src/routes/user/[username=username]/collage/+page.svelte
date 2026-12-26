@@ -1,6 +1,8 @@
 <script lang="ts">
-  import Download from "@lucide/svelte/icons/download";
-  import Share2 from "@lucide/svelte/icons/share-2";
+  import Title from "#lib/components/Title.svelte";
+  import Photo from "@tabler/icons-svelte-runes/icons/photo";
+  import Download from "@tabler/icons-svelte-runes/icons/download";
+  import Share2 from "@tabler/icons-svelte-runes/icons/share-2";
   import { download } from "#lib/canvas.ts";
   import { drawCollage, sideOf } from "#lib/collage.ts";
   import Button from "#lib/components/Button.svelte";
@@ -69,7 +71,7 @@
 <Head title="{name}: album collage" description="The albums {name} plays most, as one picture." />
 
 <div class="flex flex-col gap-5">
-  <h2>Album collage</h2>
+  <Title icon={Photo}>Album collage</Title>
   <PeriodPicker current={data.period} />
   {#if data.albums.length === 0}
     <Empty>No albums played here. <a class="link" href="?period=all">See all time</a></Empty>

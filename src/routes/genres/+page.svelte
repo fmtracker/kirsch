@@ -1,4 +1,7 @@
 <script lang="ts">
+  import Tags from "@tabler/icons-svelte-runes/icons/tags";
+  import Title from "#lib/components/Title.svelte";
+  import World from "@tabler/icons-svelte-runes/icons/world";
   import Button from "#lib/components/Button.svelte";
   import Empty from "#lib/components/Empty.svelte";
   import GenreBubbles from "#lib/components/GenreBubbles.svelte";
@@ -67,7 +70,7 @@
   {#if yours}
     {#if yours.countries.length > 0}
       <section class="flex flex-col gap-3">
-        <h2>Where your music comes from</h2>
+        <Title icon={World}>Where your music comes from</Title>
         <div class="card grid gap-8 lg:grid-cols-[1fr_18rem]">
           <WorldMap countries={yours.countries} />
           <RankList items={ranked("countries", yours.countries.slice(0, 10))} />
@@ -75,7 +78,7 @@
       </section>
     {/if}
     <section class="flex flex-col gap-5">
-      <h2>All genres</h2>
+      <Title icon={Tags}>All genres</Title>
       {@render directory()}
     </section>
   {/if}

@@ -1,7 +1,12 @@
 <script lang="ts">
+  import ToTop from "@tabler/icons-svelte-runes/icons/arrow-bar-to-up";
+  import Up from "@tabler/icons-svelte-runes/icons/arrow-up";
+  import Down from "@tabler/icons-svelte-runes/icons/arrow-down";
+  import ToEnd from "@tabler/icons-svelte-runes/icons/arrow-bar-to-down";
+  import Trash from "@tabler/icons-svelte-runes/icons/trash";
   import { refreshAll } from "$app/navigation";
-  import Ellipsis from "@lucide/svelte/icons/ellipsis";
-  import GripVertical from "@lucide/svelte/icons/grip-vertical";
+  import Ellipsis from "@tabler/icons-svelte-runes/icons/dots";
+  import GripVertical from "@tabler/icons-svelte-runes/icons/grip-vertical";
   import { call, messageOf } from "#lib/api.ts";
   import { duration } from "#lib/format.ts";
   import { nameOf } from "#lib/people.ts";
@@ -13,7 +18,8 @@
   let { playlist, editable }: { playlist: Playlist; editable: boolean } = $props();
 
   const id = $props.id();
-  const item = "block w-full rounded-md px-3 py-2 text-left text-small text-silver hover:bg-ash";
+  const item =
+    "flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-small text-silver hover:bg-ash";
   const tracks = $derived(playlist.tracks);
 
   let error = $state("");
@@ -44,10 +50,10 @@
 <ol class="flex flex-col">
   {#each tracks as track, index (track.id)}
     {const places = $derived([
-      { name: "Move to the top", to: 1, off: index === 0 },
-      { name: "Move up", to: index, off: index === 0 },
-      { name: "Move down", to: index + 2, off: index === tracks.length - 1 },
-      { name: "Move to the end", to: tracks.length, off: index === tracks.length - 1 },
+      { name: "Move to the top", icon: ToTop, to: 1, off: index === 0 },
+      { name: "Move up", icon: Up, to: index, off: index === 0 },
+      { name: "Move down", icon: Down, to: index + 2, off: index === tracks.length - 1 },
+      { name: "Move to the end", icon: ToEnd, to: tracks.length, off: index === tracks.length - 1 },
     ])}
     <li
       class={[
@@ -121,16 +127,16 @@
           {#each places as place (place.name)}
             {#if !place.off}
               <button type="button" class={item} onclick={() => move(track.id, place.to)}>
-                {place.name}
+                <place.icon size={18} class="shrink-0 text-smoke" aria-hidden="true" />{place.name}
               </button>
             {/if}
           {/each}
           <button
             type="button"
-            class={[item, "text-fault"]}
+            class={[item, "text-fault!"]}
             onclick={() => change("DELETE", track.id)}
           >
-            Remove
+            <Trash size={18} class="shrink-0" aria-hidden="true" />Remove
           </button>
         </div>
       {/if}

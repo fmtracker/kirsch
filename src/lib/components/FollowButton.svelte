@@ -1,4 +1,6 @@
 <script lang="ts">
+  import UserPlus from "@tabler/icons-svelte-runes/icons/user-plus";
+  import UserMinus from "@tabler/icons-svelte-runes/icons/user-minus";
   import { refreshAll } from "$app/navigation";
   import { call, messageOf } from "#lib/api.ts";
   import Button from "./Button.svelte";
@@ -31,7 +33,11 @@
     onclick={toggle}
     aria-label="{follows ? 'Unfollow' : 'Follow'} {name}"
   >
-    {follows ? "Unfollow" : "Follow"}
+    {#if follows}
+      <UserMinus size={16} aria-hidden="true" />Unfollow
+    {:else}
+      <UserPlus size={16} aria-hidden="true" />Follow
+    {/if}
   </Button>
   {#if error}<span class="text-caption text-fault" role="alert">{error}</span>{/if}
 </span>

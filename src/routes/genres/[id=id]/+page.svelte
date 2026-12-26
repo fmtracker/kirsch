@@ -1,4 +1,7 @@
 <script lang="ts">
+  import Tags from "@tabler/icons-svelte-runes/icons/tags";
+  import Title from "#lib/components/Title.svelte";
+  import Microphone from "@tabler/icons-svelte-runes/icons/microphone-2";
   import Backdrop from "#lib/components/Backdrop.svelte";
   import Empty from "#lib/components/Empty.svelte";
   import Genres from "#lib/components/Genres.svelte";
@@ -18,7 +21,7 @@
     <h1>{data.genre.name}</h1>
   </header>
   <section class="flex flex-col gap-3">
-    <h2>Top artists</h2>
+    <Title icon={Microphone}>Top artists</Title>
     {#if data.genre.top_artists.length === 0}
       <Empty>No artists in this genre yet.</Empty>
     {:else}
@@ -37,7 +40,7 @@
   </section>
   {#if data.genre.related.length > 0}
     <section class="flex flex-col gap-3">
-      <h2>Related genres</h2>
+      <Title icon={Tags}>Related genres</Title>
       <Genres genres={data.genre.related} />
     </section>
   {/if}

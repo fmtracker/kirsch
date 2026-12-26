@@ -1,4 +1,9 @@
 <script lang="ts">
+  import Title from "#lib/components/Title.svelte";
+  import Microphone from "@tabler/icons-svelte-runes/icons/microphone-2";
+  import Disc from "@tabler/icons-svelte-runes/icons/disc";
+  import Music from "@tabler/icons-svelte-runes/icons/music";
+  import Users from "@tabler/icons-svelte-runes/icons/users";
   import { page } from "$app/state";
   import { nameOf } from "#lib/people.ts";
   import Avatar from "#lib/components/Avatar.svelte";
@@ -23,6 +28,7 @@
       ? [
           {
             name: "Artists",
+            icon: Microphone,
             rows: data.found.artists.map((a) => ({
               href: `/artist/${a.id}`,
               name: a.name,
@@ -33,6 +39,7 @@
           },
           {
             name: "Albums",
+            icon: Disc,
             rows: data.found.albums.map((a) => ({
               href: `/album/${a.id}`,
               name: a.name,
@@ -43,6 +50,7 @@
           },
           {
             name: "Tracks",
+            icon: Music,
             rows: data.found.tracks.map((t) => ({
               href: `/track/${t.id}`,
               name: t.name,
@@ -54,6 +62,7 @@
           },
           {
             name: "Listeners",
+            icon: Users,
             rows: data.found.users.map((u) => ({
               href: `/user/${u.username}`,
               name: nameOf(u),
@@ -106,7 +115,7 @@
   </div>
   {#each groups as group (group.name)}
     <section class="flex flex-col gap-3">
-      <h2>{group.name}</h2>
+      <Title icon={group.icon}>{group.name}</Title>
       <ul class="card grid gap-x-5 md:grid-cols-2">
         {#each group.rows as row (row.href)}
           <li class="min-w-0">

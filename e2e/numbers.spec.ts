@@ -97,5 +97,5 @@ test("without motion a number is there at once", async ({ page, request }) => {
   await play(request, account, [{ artist: "Burial", title: "Archangel", ago: 3600 }]);
   await page.goto(`/user/${account.username}`);
   await expect(page.locator("dl").nth(1).locator("dd").first()).toHaveText("1");
-  await expect(page.locator("dl [aria-hidden]")).toHaveCount(0);
+  await expect(page.locator("dl span[aria-hidden]")).toHaveCount(0);
 });

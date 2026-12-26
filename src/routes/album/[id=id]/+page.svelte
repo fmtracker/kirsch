@@ -1,4 +1,8 @@
 <script lang="ts">
+  import Play from "@tabler/icons-svelte-runes/icons/player-play";
+  import Title from "#lib/components/Title.svelte";
+  import Music from "@tabler/icons-svelte-runes/icons/music";
+  import Users from "@tabler/icons-svelte-runes/icons/users";
   import Art from "#lib/components/Art.svelte";
   import Backdrop from "#lib/components/Backdrop.svelte";
   import DeleteMine from "#lib/components/DeleteMine.svelte";
@@ -37,8 +41,8 @@
         </p>
       </div>
       <dl class="flex flex-wrap gap-x-10 gap-y-3">
-        <Stat label="Plays" value={album.plays} />
-        <Stat label="Listeners" value={album.listeners} />
+        <Stat label="Plays" icon={Play} value={album.plays} />
+        <Stat label="Listeners" icon={Users} value={album.listeners} />
       </dl>
       <Genres genres={album.genres} />
       <YourPlays you={album.you} timeZone={data.timeZone} />
@@ -61,7 +65,7 @@
 
   <div class="grid gap-5 lg:grid-cols-[2fr_1fr]">
     <section class="flex min-w-0 flex-col gap-3">
-      <h2>Tracks, most played first</h2>
+      <Title icon={Music}>Tracks, most played first</Title>
       <ol class="card">
         {#each data.tracks as track, index (track.id)}
           <li class="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-graphite">
@@ -85,7 +89,7 @@
       </ol>
     </section>
     <section class="flex min-w-0 flex-col gap-3">
-      <h2>Top listeners</h2>
+      <Title icon={Users}>Top listeners</Title>
       <div class="card">
         <Listeners items={data.listeners} />
         {#if data.listeners.length === 0}

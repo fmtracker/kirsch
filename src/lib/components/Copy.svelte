@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Check from "@tabler/icons-svelte-runes/icons/check";
+  import CopyIcon from "@tabler/icons-svelte-runes/icons/copy";
   import Button from "./Button.svelte";
 
   let { value, label }: { value: string; label: string } = $props();
@@ -18,5 +20,11 @@
   >
     {value}
   </code>
-  <Button small onclick={copy} aria-label="Copy {label}">{copied ? "Copied" : "Copy"}</Button>
+  <Button small onclick={copy} aria-label="Copy {label}">
+    {#if copied}
+      <Check size={16} aria-hidden="true" />Copied
+    {:else}
+      <CopyIcon size={16} aria-hidden="true" />Copy
+    {/if}
+  </Button>
 </span>

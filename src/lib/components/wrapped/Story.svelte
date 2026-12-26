@@ -1,5 +1,10 @@
 <script lang="ts">
-  import { ChevronLeft, ChevronRight, Download, Pause, Play, X } from "@lucide/svelte";
+  import ChevronLeft from "@tabler/icons-svelte-runes/icons/chevron-left";
+  import ChevronRight from "@tabler/icons-svelte-runes/icons/chevron-right";
+  import Download from "@tabler/icons-svelte-runes/icons/download";
+  import Pause from "@tabler/icons-svelte-runes/icons/player-pause";
+  import Play from "@tabler/icons-svelte-runes/icons/player-play";
+  import X from "@tabler/icons-svelte-runes/icons/x";
   import { goto } from "$app/navigation";
   import { download } from "#lib/canvas.ts";
   import { drawCard } from "#lib/wrapped-card.ts";
@@ -97,11 +102,17 @@
       <div class="flex gap-1">
         {#if slide && !last}
           <button type="button" class="story-button" onclick={() => (paused = !paused)}>
-            {#if paused}<Play size={20} />{:else}<Pause size={20} />{/if}
+            {#if paused}
+              <Play size={20} aria-hidden="true" />
+            {:else}
+              <Pause size={20} aria-hidden="true" />
+            {/if}
             <span class="sr-only">{paused ? "Play" : "Pause"}</span>
           </button>
         {/if}
-        <a class="story-button" href={back}><X size={20} /><span class="sr-only">Close</span></a>
+        <a class="story-button" href={back}>
+          <X size={20} aria-hidden="true" /><span class="sr-only">Close</span>
+        </a>
       </div>
     </div>
 
@@ -124,7 +135,7 @@
 
       {#if slide.kind === "summary"}
         <button type="button" class="story-action" disabled={saving} onclick={save}>
-          <Download size={18} />
+          <Download size={18} aria-hidden="true" />
           {saving ? "Making the image…" : "Download image"}
         </button>
         {#if failed}
@@ -133,11 +144,11 @@
       {/if}
       <div class="flex items-center justify-between">
         <button type="button" class="story-button" disabled={at === 0} onclick={() => go(-1)}>
-          <ChevronLeft size={24} /><span class="sr-only">Previous slide</span>
+          <ChevronLeft size={24} aria-hidden="true" /><span class="sr-only">Previous slide</span>
         </button>
         <p class="text-caption text-smoke" aria-live="polite">{at + 1} of {slides.length}</p>
         <button type="button" class="story-button" disabled={last} onclick={() => go(1)}>
-          <ChevronRight size={24} /><span class="sr-only">Next slide</span>
+          <ChevronRight size={24} aria-hidden="true" /><span class="sr-only">Next slide</span>
         </button>
       </div>
     {:else}

@@ -1,6 +1,7 @@
 <script lang="ts">
+  import HeartFilled from "@tabler/icons-svelte-runes/icons/heart-filled";
   import { tip } from "#lib/tip.ts";
-  import Heart from "@lucide/svelte/icons/heart";
+  import Heart from "@tabler/icons-svelte-runes/icons/heart";
 
   type Props = {
     kind: "artists" | "albums" | "tracks";
@@ -42,7 +43,11 @@
       shown ? "text-accent" : "text-smoke hover:text-white",
     ]}
   >
-    <Heart size={18} fill={shown ? "currentColor" : "none"} aria-hidden="true" />
+    {#if shown}
+      <HeartFilled size={18} aria-hidden="true" />
+    {:else}
+      <Heart size={18} aria-hidden="true" />
+    {/if}
     {#if label}{shown ? "Loved" : "Love"}{/if}
   </button>
   {#if error}

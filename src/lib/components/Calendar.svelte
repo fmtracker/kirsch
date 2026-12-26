@@ -1,8 +1,8 @@
 <script lang="ts">
-  import ChevronLeft from "@lucide/svelte/icons/chevron-left";
-  import ChevronRight from "@lucide/svelte/icons/chevron-right";
-  import ChevronsLeft from "@lucide/svelte/icons/chevrons-left";
-  import ChevronsRight from "@lucide/svelte/icons/chevrons-right";
+  import ChevronLeft from "@tabler/icons-svelte-runes/icons/chevron-left";
+  import ChevronRight from "@tabler/icons-svelte-runes/icons/chevron-right";
+  import ChevronsLeft from "@tabler/icons-svelte-runes/icons/chevrons-left";
+  import ChevronsRight from "@tabler/icons-svelte-runes/icons/chevrons-right";
   import { tick, untrack } from "svelte";
   import { addDays, addMonths, weekday, weeksOf } from "#lib/calendar.ts";
   import { dateFormat } from "#lib/format.ts";

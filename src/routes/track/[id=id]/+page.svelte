@@ -1,4 +1,8 @@
 <script lang="ts">
+  import Play from "@tabler/icons-svelte-runes/icons/player-play";
+  import Title from "#lib/components/Title.svelte";
+  import Clock from "@tabler/icons-svelte-runes/icons/clock";
+  import Users from "@tabler/icons-svelte-runes/icons/users";
   import Art from "#lib/components/Art.svelte";
   import AddToPlaylist from "#lib/components/AddToPlaylist.svelte";
   import Backdrop from "#lib/components/Backdrop.svelte";
@@ -52,10 +56,10 @@
         </p>
       </div>
       <dl class="flex flex-wrap gap-x-10 gap-y-3">
-        <Stat label="Plays" value={track.plays} />
-        <Stat label="Listeners" value={track.listeners} />
+        <Stat label="Plays" icon={Play} value={track.plays} />
+        <Stat label="Listeners" icon={Users} value={track.listeners} />
         {#if track.duration_ms !== null}
-          <Stat label="Length" value={duration(track.duration_ms)} />
+          <Stat label="Length" icon={Clock} value={duration(track.duration_ms)} />
         {/if}
       </dl>
       <Genres genres={track.genres} />
@@ -80,7 +84,7 @@
 
   <div class="grid gap-5 lg:grid-cols-2">
     <section class="flex min-w-0 flex-col gap-3">
-      <h2>Top listeners</h2>
+      <Title icon={Users}>Top listeners</Title>
       <div class="card">
         <Listeners items={data.listeners} />
         {#if data.listeners.length === 0}

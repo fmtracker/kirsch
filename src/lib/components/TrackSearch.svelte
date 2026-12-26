@@ -1,6 +1,6 @@
 <script lang="ts">
   import { refreshAll } from "$app/navigation";
-  import Plus from "@lucide/svelte/icons/plus";
+  import Plus from "@tabler/icons-svelte-runes/icons/plus";
   import { call, messageOf } from "#lib/api.ts";
   import Art from "./Art.svelte";
   import Button from "./Button.svelte";

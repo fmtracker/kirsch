@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Trash from "@tabler/icons-svelte-runes/icons/trash";
   import { refreshAll } from "$app/navigation";
   import { plural } from "#lib/format.ts";
   import Button from "./Button.svelte";
@@ -21,7 +22,9 @@
   }
 </script>
 
-<Button variant="danger" small onclick={() => confirm?.open()}>Delete all my plays of this</Button>
+<Button variant="danger" small onclick={() => confirm?.open()}>
+  <Trash size={16} aria-hidden="true" />Delete all my plays of this
+</Button>
 <Confirm
   bind:this={confirm}
   title="Delete {plural(plays, 'play')}?"

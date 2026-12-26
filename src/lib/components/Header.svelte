@@ -1,9 +1,18 @@
 <script lang="ts">
+  import Home from "@tabler/icons-svelte-runes/icons/home";
+  import Compass from "@tabler/icons-svelte-runes/icons/compass";
+  import Trophy from "@tabler/icons-svelte-runes/icons/trophy";
+  import Tags from "@tabler/icons-svelte-runes/icons/tags";
+  import Playlists from "@tabler/icons-svelte-runes/icons/playlist";
+  import Settings from "@tabler/icons-svelte-runes/icons/settings";
+  import LogOut from "@tabler/icons-svelte-runes/icons/logout";
+  import LogIn from "@tabler/icons-svelte-runes/icons/login";
+  import UserPlus from "@tabler/icons-svelte-runes/icons/user-plus";
   import { afterNavigate } from "$app/navigation";
   import { page } from "$app/state";
-  import Menu from "@lucide/svelte/icons/menu";
-  import Search from "@lucide/svelte/icons/search";
-  import X from "@lucide/svelte/icons/x";
+  import Menu from "@tabler/icons-svelte-runes/icons/menu-2";
+  import Search from "@tabler/icons-svelte-runes/icons/search";
+  import X from "@tabler/icons-svelte-runes/icons/x";
   import { nameOf, type Person } from "#lib/people.ts";
   import Avatar from "./Avatar.svelte";
   import Button from "./Button.svelte";
@@ -19,20 +28,20 @@
   const links = $derived(
     user
       ? [
-          { href: "/home", name: "Home" },
-          { href: "/discover", name: "Discover" },
-          { href: "/charts", name: "Charts" },
-          { href: "/genres", name: "Genres" },
+          { href: "/home", name: "Home", icon: Home },
+          { href: "/discover", name: "Discover", icon: Compass },
+          { href: "/charts", name: "Charts", icon: Trophy },
+          { href: "/genres", name: "Genres", icon: Tags },
         ]
       : [
-          { href: "/charts", name: "Charts" },
-          { href: "/genres", name: "Genres" },
+          { href: "/charts", name: "Charts", icon: Trophy },
+          { href: "/genres", name: "Genres", icon: Tags },
         ],
   );
   const current = (href: string) =>
     page.url.pathname === href || page.url.pathname.startsWith(`${href}/`) ? "page" : undefined;
   const linkClass = (href: string) => [
-    "rounded-full px-3 py-2 text-small font-medium",
+    "flex items-center gap-2 rounded-full px-3 py-2 text-small font-medium",
     current(href) ? "text-accent" : "text-white hover:bg-graphite",
   ];
 
@@ -55,7 +64,7 @@
     <nav aria-label="Site" class="hidden items-center gap-1 md:flex">
       {#each links as link (link.href)}
         <a href={link.href} aria-current={current(link.href)} class={linkClass(link.href)}>
-          {link.name}
+          <link.icon size={18} aria-hidden="true" />{link.name}
         </a>
       {/each}
     </nav>
@@ -114,9 +123,9 @@
       <a
         href={link.href}
         aria-current={current(link.href)}
-        class="rounded-lg px-3 py-3 text-white hover:bg-graphite"
+        class="flex items-center gap-3 rounded-lg px-3 py-3 text-white hover:bg-graphite"
       >
-        {link.name}
+        <link.icon size={22} class="text-smoke" aria-hidden="true" />{link.name}
       </a>
     {/each}
     {#if user}
@@ -129,22 +138,37 @@
       </a>
       <a
         href="/user/{user.username}/playlists"
-        class="rounded-lg px-3 py-3 text-white hover:bg-graphite"
+        class="flex items-center gap-3 rounded-lg px-3 py-3 text-white hover:bg-graphite"
       >
-        Your playlists
+        <Playlists size={22} class="shrink-0 text-smoke" aria-hidden="true" />Your playlists
       </a>
-      <a href="/settings" class="rounded-lg px-3 py-3 text-white hover:bg-graphite">Settings</a>
+      <a
+        href="/settings"
+        class="flex items-center gap-3 rounded-lg px-3 py-3 text-white hover:bg-graphite"
+      >
+        <Settings size={22} class="shrink-0 text-smoke" aria-hidden="true" />Settings
+      </a>
       <form method="POST" action="/logout">
         <button
           type="submit"
-          class="w-full rounded-lg px-3 py-3 text-left text-white hover:bg-graphite"
+          class="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-white hover:bg-graphite"
         >
-          Sign out
+          <LogOut size={22} class="shrink-0 text-smoke" aria-hidden="true" />Sign out
         </button>
       </form>
     {:else}
-      <a href="/login" class="rounded-lg px-3 py-3 text-white hover:bg-graphite">Sign in</a>
-      <a href="/register" class="rounded-lg px-3 py-3 text-white hover:bg-graphite">Sign up</a>
+      <a
+        href="/login"
+        class="flex items-center gap-3 rounded-lg px-3 py-3 text-white hover:bg-graphite"
+      >
+        <LogIn size={22} class="shrink-0 text-smoke" aria-hidden="true" />Sign in
+      </a>
+      <a
+        href="/register"
+        class="flex items-center gap-3 rounded-lg px-3 py-3 text-white hover:bg-graphite"
+      >
+        <UserPlus size={22} class="shrink-0 text-smoke" aria-hidden="true" />Sign up
+      </a>
     {/if}
   </nav>
 </dialog>

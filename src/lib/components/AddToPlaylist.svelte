@@ -1,5 +1,5 @@
 <script lang="ts">
-  import ListPlus from "@lucide/svelte/icons/list-plus";
+  import ListPlus from "@tabler/icons-svelte-runes/icons/playlist-add";
   import { call, messageOf } from "#lib/api.ts";
   import Button from "./Button.svelte";
 

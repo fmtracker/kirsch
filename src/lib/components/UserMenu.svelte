@@ -1,6 +1,11 @@
 <script lang="ts">
+  import User from "@tabler/icons-svelte-runes/icons/user";
+  import Playlists from "@tabler/icons-svelte-runes/icons/playlist";
+  import Pencil from "@tabler/icons-svelte-runes/icons/pencil";
+  import Settings from "@tabler/icons-svelte-runes/icons/settings";
+  import LogOut from "@tabler/icons-svelte-runes/icons/logout";
   import { afterNavigate } from "$app/navigation";
-  import ChevronDown from "@lucide/svelte/icons/chevron-down";
+  import ChevronDown from "@tabler/icons-svelte-runes/icons/chevron-down";
   import { nameOf, type Person } from "#lib/people.ts";
   import Avatar from "./Avatar.svelte";
 
@@ -9,7 +14,8 @@
   let menu: HTMLElement;
   let open = $state(false);
 
-  const item = "block w-full rounded-md px-3 py-2 text-left text-small text-silver hover:bg-ash";
+  const item =
+    "flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-small text-silver hover:bg-ash";
 
   afterNavigate(() => menu.hidePopover());
 </script>
@@ -26,10 +32,9 @@
   <ChevronDown
     size={16}
     aria-hidden="true"
-    class={[
-      "shrink-0 text-cloud transition-transform motion-reduce:transition-none",
-      open && "rotate-180",
-    ]}
+    class="shrink-0 text-cloud transition-transform motion-reduce:transition-none {open
+      ? 'rotate-180'
+      : ''}"
   />
 </button>
 <div
@@ -40,11 +45,21 @@
   ontoggle={(event) => (open = event.newState === "open")}
 >
   <p class="truncate px-3 pt-2 pb-1 text-caption text-smoke">@{user.username}</p>
-  <a class={item} href="/user/{user.username}">Your profile</a>
-  <a class={item} href="/user/{user.username}/playlists">Your playlists</a>
-  <a class={item} href="/settings/profile">Edit profile</a>
-  <a class={item} href="/settings">Settings</a>
+  <a class={item} href="/user/{user.username}">
+    <User size={18} class="shrink-0 text-smoke" aria-hidden="true" />Your profile
+  </a>
+  <a class={item} href="/user/{user.username}/playlists">
+    <Playlists size={18} class="shrink-0 text-smoke" aria-hidden="true" />Your playlists
+  </a>
+  <a class={item} href="/settings/profile">
+    <Pencil size={18} class="shrink-0 text-smoke" aria-hidden="true" />Edit profile
+  </a>
+  <a class={item} href="/settings">
+    <Settings size={18} class="shrink-0 text-smoke" aria-hidden="true" />Settings
+  </a>
   <form method="POST" action="/logout" class="mt-1 border-t border-ash pt-1">
-    <button type="submit" class={item}>Sign out</button>
+    <button type="submit" class={item}>
+      <LogOut size={18} class="shrink-0 text-smoke" aria-hidden="true" />Sign out
+    </button>
   </form>
 </div>

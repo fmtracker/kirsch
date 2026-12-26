@@ -1,4 +1,15 @@
 <script lang="ts">
+  import Play from "@tabler/icons-svelte-runes/icons/player-play";
+  import Trophy from "@tabler/icons-svelte-runes/icons/trophy";
+  import Flame from "@tabler/icons-svelte-runes/icons/flame";
+  import Message from "@tabler/icons-svelte-runes/icons/message";
+  import History from "@tabler/icons-svelte-runes/icons/history";
+  import Clock from "@tabler/icons-svelte-runes/icons/clock";
+  import Music from "@tabler/icons-svelte-runes/icons/music";
+  import Disc from "@tabler/icons-svelte-runes/icons/disc";
+  import Microphone from "@tabler/icons-svelte-runes/icons/microphone-2";
+  import Title from "#lib/components/Title.svelte";
+  import UserCircle from "@tabler/icons-svelte-runes/icons/user-circle";
   import ArtGrid from "#lib/components/ArtGrid.svelte";
   import Block from "#lib/components/Block.svelte";
   import Empty from "#lib/components/Empty.svelte";
@@ -31,15 +42,39 @@
   description="What {name} listens to: {plural(data.profile.plays, 'play')} on fmtracker."
 />
 
+{#snippet shouts()}
+  <section class="flex min-w-0 flex-col gap-3">
+    <div class="flex items-baseline justify-between">
+      <Title icon={Message}>Shouts</Title>
+      <a class="link text-small" href="{base}/shouts">All shouts</a>
+    </div>
+    <Block of={data.shouts}>
+      {#snippet children(found)}
+        <Shouts
+          items={found.items}
+          profile={data.profile}
+          viewer={data.username}
+          message={(form && "message" in form && form.message) || null}
+          now={data.now}
+          timeZone={data.timeZone}
+        />
+      {/snippet}
+    </Block>
+  </section>
+{/snippet}
+
 <div class="sections">
   {#if data.about}
-    <section class="flex flex-col gap-3">
-      <h2>About me</h2>
-      <div class="card about" dir="auto">
-        <!-- eslint-disable-next-line svelte/no-at-html-tags -- `renderAbout` made it safe -->
-        {@html data.about}
-      </div>
-    </section>
+    <div class="grid items-start gap-x-5 gap-y-12 lg:grid-cols-[3fr_2fr]">
+      <section class="flex min-w-0 flex-col gap-3">
+        <Title icon={UserCircle}>About me</Title>
+        <div class="card about" dir="auto">
+          <!-- eslint-disable-next-line svelte/no-at-html-tags -- `renderAbout` made it safe -->
+          {@html data.about}
+        </div>
+      </section>
+      {@render shouts()}
+    </div>
   {/if}
 
   {#if data.profile.plays === 0}
@@ -58,23 +93,33 @@
         <Empty>No plays{span}. <a class="link" href="?period=all">See all time</a></Empty>
       {:else}
         <dl class="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6">
-          <Stat label="Plays" value={data.summary.plays}>
+          <Stat label="Plays" icon={Play} value={data.summary.plays}>
             {#await data.trend then trend}
               {#if trend.value}<Sparkline {...trend.value} />{/if}
             {/await}
           </Stat>
-          <Stat label="Artists" value={data.summary.artists} />
-          <Stat label="Albums" value={data.summary.albums} />
-          <Stat label="Tracks" value={data.summary.tracks} />
-          <Stat label="Longest streak" value={data.summary.longest_streak_days} format={days} />
-          <Stat label="Current streak" value={data.summary.current_streak_days} format={days} />
+          <Stat label="Artists" icon={Microphone} value={data.summary.artists} />
+          <Stat label="Albums" icon={Disc} value={data.summary.albums} />
+          <Stat label="Tracks" icon={Music} value={data.summary.tracks} />
+          <Stat
+            label="Longest streak"
+            icon={Trophy}
+            value={data.summary.longest_streak_days}
+            format={days}
+          />
+          <Stat
+            label="Current streak"
+            icon={Flame}
+            value={data.summary.current_streak_days}
+            format={days}
+          />
         </dl>
       {/if}
     </div>
 
     {#if data.summary.plays > 0}
       <section class="flex flex-col gap-3">
-        <h2>Top artists</h2>
+        <Title icon={Microphone}>Top artists</Title>
         <Block of={data.artists} height="h-80">
           {#snippet children(top)}<ArtGrid items={ranked("artists", top.items)} />{/snippet}
         </Block>
@@ -82,7 +127,7 @@
 
       <section class="flex flex-col gap-3">
         <div class="flex items-baseline justify-between">
-          <h2>Top albums</h2>
+          <Title icon={Disc}>Top albums</Title>
           <a class="link text-small" href="{base}/collage?period={data.period}">Make a collage</a>
         </div>
         <Block of={data.albums} height="h-80">
@@ -92,7 +137,7 @@
 
       <div class="grid gap-5 lg:grid-cols-2">
         <section class="flex min-w-0 flex-col gap-3">
-          <h2>Top tracks</h2>
+          <Title icon={Music}>Top tracks</Title>
           <Block of={data.tracks} height="h-96">
             {#snippet children(top)}
               <div class="card"><RankList items={ranked("tracks", top.items)} /></div>
@@ -100,7 +145,7 @@
           </Block>
         </section>
         <section class="flex min-w-0 flex-col gap-3">
-          <h2>Listening clock</h2>
+          <Title icon={Clock}>Listening clock</Title>
           <Block of={data.hours} height="h-96">
             {#snippet children(hours)}
               <div class="card"><ListeningClock {hours} class="mx-auto max-w-sm" /></div>
@@ -112,7 +157,7 @@
 
     <section class="flex flex-col gap-3">
       <div class="flex items-baseline justify-between">
-        <h2>Last plays</h2>
+        <Title icon={History}>Last plays</Title>
         <a class="link text-small" href="{base}/library">All plays</a>
       </div>
       <ul class="card">
@@ -123,22 +168,5 @@
     </section>
   {/if}
 
-  <section class="flex flex-col gap-3">
-    <div class="flex items-baseline justify-between">
-      <h2>Shouts</h2>
-      <a class="link text-small" href="{base}/shouts">All shouts</a>
-    </div>
-    <Block of={data.shouts}>
-      {#snippet children(shouts)}
-        <Shouts
-          items={shouts.items}
-          profile={data.profile}
-          viewer={data.username}
-          message={(form && "message" in form && form.message) || null}
-          now={data.now}
-          timeZone={data.timeZone}
-        />
-      {/snippet}
-    </Block>
-  </section>
+  {#if !data.about}{@render shouts()}{/if}
 </div>

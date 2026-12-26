@@ -1,4 +1,13 @@
 <script lang="ts">
+  import Play from "@tabler/icons-svelte-runes/icons/player-play";
+  import Clock from "@tabler/icons-svelte-runes/icons/clock";
+  import Gift from "@tabler/icons-svelte-runes/icons/gift";
+  import Playlists from "@tabler/icons-svelte-runes/icons/playlist";
+  import Heart from "@tabler/icons-svelte-runes/icons/heart";
+  import Report from "@tabler/icons-svelte-runes/icons/report-analytics";
+  import Trophy from "@tabler/icons-svelte-runes/icons/trophy";
+  import Books from "@tabler/icons-svelte-runes/icons/books";
+  import Dashboard from "@tabler/icons-svelte-runes/icons/layout-dashboard";
   import { page } from "$app/state";
   import Avatar from "#lib/components/Avatar.svelte";
   import FollowButton from "#lib/components/FollowButton.svelte";
@@ -18,16 +27,17 @@
   const base = $derived(`/user/${profile.username}`);
   const tabs = $derived(
     [
-      { path: "", name: "Overview" },
-      { path: "/library", name: "Library" },
-      { path: "/top/artists", name: "Top" },
-      { path: "/report", name: "Report" },
-      { path: "/loved", name: "Loved" },
-      { path: "/playlists", name: "Playlists" },
-      { path: "/wrapped", name: "Wrapped" },
-    ].map(({ path, name }) => ({
+      { path: "", name: "Overview", icon: Dashboard },
+      { path: "/library", name: "Library", icon: Books },
+      { path: "/top/artists", name: "Top", icon: Trophy },
+      { path: "/report", name: "Report", icon: Report },
+      { path: "/loved", name: "Loved", icon: Heart },
+      { path: "/playlists", name: "Playlists", icon: Playlists },
+      { path: "/wrapped", name: "Wrapped", icon: Gift },
+    ].map(({ path, name, icon }) => ({
       href: base + path,
       name,
+      icon,
       current: path.startsWith("/top")
         ? page.url.pathname.startsWith(`${base}/top/`)
         : page.url.pathname === base + path,
@@ -100,8 +110,8 @@
         </div>
       </div>
       <dl class="flex flex-wrap gap-x-10 gap-y-3">
-        <Stat label="Plays" value={profile.plays} />
-        <Stat label="Listening time" {...time} />
+        <Stat label="Plays" icon={Play} value={profile.plays} />
+        <Stat label="Listening time" icon={Clock} {...time} />
       </dl>
     </div>
     {#key profile.username}

@@ -1,4 +1,13 @@
 <script lang="ts">
+  import Music from "@tabler/icons-svelte-runes/icons/music";
+  import Play from "@tabler/icons-svelte-runes/icons/player-play";
+  import UserHeart from "@tabler/icons-svelte-runes/icons/user-heart";
+  import Sparkles from "@tabler/icons-svelte-runes/icons/sparkles";
+  import Microphone from "@tabler/icons-svelte-runes/icons/microphone-2";
+  import CalendarEvent from "@tabler/icons-svelte-runes/icons/calendar-event";
+  import Users from "@tabler/icons-svelte-runes/icons/users";
+  import Title from "#lib/components/Title.svelte";
+  import History from "@tabler/icons-svelte-runes/icons/history";
   import ArtGrid from "#lib/components/ArtGrid.svelte";
   import Block from "#lib/components/Block.svelte";
   import Compared from "#lib/components/Compared.svelte";
@@ -31,13 +40,15 @@
       <dl class="flex flex-wrap gap-x-10 gap-y-3">
         {#each
           [
-            ["Plays this week", "plays"],
-            ["Artists", "artists"],
-            ["Tracks", "tracks"],
-          ] as const as [label, key] (key)
+            ["Plays this week", "plays", Play],
+            ["Artists", "artists", Microphone],
+            ["Tracks", "tracks", Music],
+          ] as const as [label, key, Mark] (key)
         }
           <div>
-            <dt class="text-small text-smoke">{label}</dt>
+            <dt class="flex items-center gap-1.5 text-small text-smoke">
+              <Mark size={16} aria-hidden="true" />{label}
+            </dt>
             <dd class="text-title font-medium text-white tabular-nums">
               <Count value={week.summary[key]} />
             </dd>
@@ -62,7 +73,7 @@
 
     <section class="flex flex-col gap-3">
       <div class="flex items-baseline justify-between">
-        <h2>Last plays</h2>
+        <Title icon={History}>Last plays</Title>
         <a class="link text-small" href="/user/{data.name}/library">All plays</a>
       </div>
       <ul class="card">
@@ -74,7 +85,7 @@
 
     <section class="flex flex-col gap-3">
       <div class="flex items-baseline justify-between">
-        <h2>People you follow</h2>
+        <Title icon={Users}>People you follow</Title>
         <a class="link text-small" href="/user/{data.name}/following">Everyone</a>
       </div>
       <Block of={week.following}>
@@ -94,14 +105,14 @@
     {#await week.onThisDay then days}
       {#if days.value && days.value.length > 0}
         <section class="flex flex-col gap-3">
-          <h2>On this day</h2>
+          <Title icon={CalendarEvent}>On this day</Title>
           <OnThisDay username={data.name} days={days.value} />
         </section>
       {/if}
     {/await}
 
     <section class="flex flex-col gap-3">
-      <h2>Top artists this week</h2>
+      <Title icon={Microphone}>Top artists this week</Title>
       <Block of={week.artists} height="h-80">
         {#snippet children(top)}
           <ArtGrid items={ranked("artists", top.items)} />
@@ -114,7 +125,7 @@
 
     <section class="flex flex-col gap-3">
       <div class="flex items-baseline justify-between">
-        <h2>For you</h2>
+        <Title icon={Sparkles}>For you</Title>
         <a class="link text-small" href="/discover">Discover more</a>
       </div>
       <Block of={week.recommended}>
@@ -133,7 +144,7 @@
     </section>
 
     <section class="flex flex-col gap-3">
-      <h2>People with similar taste</h2>
+      <Title icon={UserHeart}>People with similar taste</Title>
       <Block of={week.people}>
         {#snippet children(people)}
           {#if people.length > 0}

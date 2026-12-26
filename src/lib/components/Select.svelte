@@ -1,6 +1,6 @@
 <script lang="ts" generics="Value extends string">
-  import Check from "@lucide/svelte/icons/check";
-  import ChevronDown from "@lucide/svelte/icons/chevron-down";
+  import Check from "@tabler/icons-svelte-runes/icons/check";
+  import ChevronDown from "@tabler/icons-svelte-runes/icons/chevron-down";
 
   type Props = {
     label: string;
@@ -75,10 +75,9 @@
     <ChevronDown
       size={18}
       aria-hidden="true"
-      class={[
-        "text-cloud transition-transform motion-reduce:transition-none",
-        open && "rotate-180",
-      ]}
+      class="text-cloud transition-transform motion-reduce:transition-none {open
+        ? 'rotate-180'
+        : ''}"
     />
   </button>
   <ul

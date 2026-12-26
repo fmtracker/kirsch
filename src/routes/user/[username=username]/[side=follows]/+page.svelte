@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Title from "#lib/components/Title.svelte";
+  import Users from "@tabler/icons-svelte-runes/icons/users";
   import { page } from "$app/state";
   import Avatar from "#lib/components/Avatar.svelte";
   import Button from "#lib/components/Button.svelte";
@@ -19,7 +21,7 @@
 />
 
 <div class="flex flex-col gap-5">
-  <h2>{title}</h2>
+  <Title icon={Users}>{title}</Title>
   {#if data.people.items.length === 0}
     <Empty>
       {data.side === "followers" ? "Nobody follows" : "Nobody is followed by"}

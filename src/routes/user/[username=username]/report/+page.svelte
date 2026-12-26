@@ -1,4 +1,15 @@
 <script lang="ts">
+  import CalendarEvent from "@tabler/icons-svelte-runes/icons/calendar-event";
+  import MapPin from "@tabler/icons-svelte-runes/icons/map-pin";
+  import Tags from "@tabler/icons-svelte-runes/icons/tags";
+  import CalendarStats from "@tabler/icons-svelte-runes/icons/calendar-stats";
+  import CalendarWeek from "@tabler/icons-svelte-runes/icons/calendar-week";
+  import Clock from "@tabler/icons-svelte-runes/icons/clock";
+  import TrendingUp from "@tabler/icons-svelte-runes/icons/trending-up";
+  import ChartLine from "@tabler/icons-svelte-runes/icons/chart-line";
+  import World from "@tabler/icons-svelte-runes/icons/world";
+  import Title from "#lib/components/Title.svelte";
+  import ChartBar from "@tabler/icons-svelte-runes/icons/chart-bar";
   import { page } from "$app/state";
   import Bars from "#lib/components/Bars.svelte";
   import Block from "#lib/components/Block.svelte";
@@ -80,7 +91,7 @@
     </dl>
 
     <section class="flex flex-col gap-3">
-      <h2>Plays over time</h2>
+      <Title icon={ChartBar}>Plays over time</Title>
       <Block of={part.activity} height="h-56">
         {#snippet children(activity)}
           <div class="card">
@@ -97,7 +108,7 @@
     </section>
 
     <section class="flex flex-col gap-3">
-      <h2>Where the music comes from</h2>
+      <Title icon={World}>Where the music comes from</Title>
       <Block of={part.countries} height="h-96">
         {#snippet children(top)}
           <div class="card">
@@ -114,13 +125,13 @@
     <div class="grid gap-5 lg:grid-cols-3">
       {#each
         [
-          { title: "Top genres", kind: "genres" as const, of: part.genres },
-          { title: "Top countries", kind: "countries" as const, of: part.countries },
-          { title: "Release years", kind: "years" as const, of: part.years },
+          { icon: Tags, title: "Top genres", kind: "genres" as const, of: part.genres },
+          { icon: MapPin, title: "Top countries", kind: "countries" as const, of: part.countries },
+          { icon: CalendarEvent, title: "Release years", kind: "years" as const, of: part.years },
         ] as list (list.kind)
       }
         <section class="flex min-w-0 flex-col gap-3">
-          <h2>{list.title}</h2>
+          <Title icon={list.icon}>{list.title}</Title>
           <Block of={list.of} height="h-96">
             {#snippet children(top)}
               <div class="card">
@@ -138,7 +149,7 @@
     {const part = $derived(data.artists)}
 
     <section class="flex flex-col gap-3">
-      <h2>Top artists, month by month</h2>
+      <Title icon={ChartLine}>Top artists, month by month</Title>
       <Block of={part.months} height="h-96">
         {#snippet children(months)}
           <div class="card">
@@ -154,7 +165,7 @@
 
     {#if part.moves}
       <section class="flex flex-col gap-3">
-        <h2>Who rose and who fell</h2>
+        <Title icon={TrendingUp}>Who rose and who fell</Title>
         <!-- `span` would name the new period over the old lists. -->
         {#key span}
           <Block of={part.moves} height="h-96">
@@ -176,7 +187,7 @@
 
     <div class="grid gap-5 lg:grid-cols-2">
       <section class="flex min-w-0 flex-col gap-3">
-        <h2>Listening clock</h2>
+        <Title icon={Clock}>Listening clock</Title>
         <Block of={part.hours} height="h-96">
           {#snippet children(hours)}
             <div class="card"><ListeningClock {hours} class="mx-auto max-w-sm" /></div>
@@ -184,7 +195,7 @@
         </Block>
       </section>
       <section class="flex min-w-0 flex-col gap-3">
-        <h2>Weekdays</h2>
+        <Title icon={CalendarWeek}>Weekdays</Title>
         <Block of={part.weekdays} height="h-96">
           {#snippet children(days)}
             <div class="card flex-1"><Weekdays {days} /></div>
@@ -194,7 +205,7 @@
     </div>
 
     <section class="flex flex-col gap-3">
-      <h2>The last year</h2>
+      <Title icon={CalendarStats}>The last year</Title>
       <Block of={part.year}>
         {#snippet children(days)}
           <div class="card">

@@ -1,4 +1,8 @@
 <script lang="ts">
+  import Music from "@tabler/icons-svelte-runes/icons/music";
+  import Microphone from "@tabler/icons-svelte-runes/icons/microphone-2";
+  import Title from "#lib/components/Title.svelte";
+  import UserHeart from "@tabler/icons-svelte-runes/icons/user-heart";
   import Empty from "#lib/components/Empty.svelte";
   import Head from "#lib/components/Head.svelte";
   import People from "#lib/components/People.svelte";
@@ -7,8 +11,18 @@
   let { data } = $props();
 
   const lists = $derived([
-    { kind: "artists" as const, title: "Artists you have not played", found: data.artists },
-    { kind: "tracks" as const, title: "Tracks you have not played", found: data.tracks },
+    {
+      kind: "artists" as const,
+      icon: Microphone,
+      title: "Artists you have not played",
+      found: data.artists,
+    },
+    {
+      kind: "tracks" as const,
+      icon: Music,
+      title: "Tracks you have not played",
+      found: data.tracks,
+    },
   ]);
 </script>
 
@@ -21,7 +35,7 @@
   {:else}
     {#each lists as list (list.kind)}
       <section class="flex flex-col gap-3">
-        <h2>{list.title}</h2>
+        <Title icon={list.icon}>{list.title}</Title>
         {#if list.found.items.length > 0}
           <Recommended kind={list.kind} items={list.found.items} />
         {:else}
@@ -32,7 +46,7 @@
   {/if}
 
   <section class="flex flex-col gap-3">
-    <h2>People with shared taste</h2>
+    <Title icon={UserHeart}>People with shared taste</Title>
     {#if data.people === null}
       <p class="text-cloud">
         People are off while your profile is private.

@@ -1,8 +1,15 @@
 <script lang="ts">
+  import Pencil from "@tabler/icons-svelte-runes/icons/pencil";
+  import Trash from "@tabler/icons-svelte-runes/icons/trash";
+  import LinkIcon from "@tabler/icons-svelte-runes/icons/link";
+  import LinkOff from "@tabler/icons-svelte-runes/icons/link-off";
+  import UserPlus from "@tabler/icons-svelte-runes/icons/user-plus";
+  import Title from "#lib/components/Title.svelte";
+  import Music from "@tabler/icons-svelte-runes/icons/music";
   import { enhance } from "$app/forms";
   import { refreshAll } from "$app/navigation";
   import { page } from "$app/state";
-  import Lock from "@lucide/svelte/icons/lock";
+  import Lock from "@tabler/icons-svelte-runes/icons/lock";
   import { call } from "#lib/api.ts";
   import Avatar from "#lib/components/Avatar.svelte";
   import Backdrop from "#lib/components/Backdrop.svelte";
@@ -111,8 +118,12 @@
       </ul>
       {#if owner}
         <div class="flex flex-wrap gap-2">
-          <Button small onclick={() => editor?.showModal()}>Edit</Button>
-          <Button small variant="danger" onclick={() => removal?.open()}>Delete</Button>
+          <Button small onclick={() => editor?.showModal()}>
+            <Pencil size={16} aria-hidden="true" />Edit
+          </Button>
+          <Button small variant="danger" onclick={() => removal?.open()}>
+            <Trash size={16} aria-hidden="true" />Delete
+          </Button>
         </div>
       {/if}
       {#if message && !editing}<Notice tone="error">{message}</Notice>{/if}
@@ -125,7 +136,9 @@
       {#if data.username}
         <form method="POST" action="?/join" {@attach enhance()}>
           <input type="hidden" name="invite" value={data.invited} />
-          <Button type="submit" variant="primary">Join</Button>
+          <Button type="submit" variant="primary">
+            <UserPlus size={18} aria-hidden="true" />Join
+          </Button>
         </form>
       {:else}
         <Button
@@ -139,7 +152,7 @@
   {/if}
 
   <section class="flex flex-col gap-5">
-    <h2>Tracks</h2>
+    <Title icon={Music}>Tracks</Title>
     {#if playlist.your_role}
       <TrackSearch playlist={playlist.id} has={new Set(playlist.tracks.map((track) => track.id))} />
     {/if}
@@ -154,7 +167,7 @@
 
   {#if owner}
     <section class="flex flex-col gap-3">
-      <h2>Invite people</h2>
+      <Title icon={UserPlus}>Invite people</Title>
       <div class="card flex flex-col items-start gap-4">
         {#if invitation}
           <p class="text-small text-cloud">
@@ -169,11 +182,15 @@
         {/if}
         <div class="flex flex-wrap gap-2">
           <form method="POST" action="?/invite" {@attach enhance()}>
-            <Button type="submit" small>{invitation ? "New link" : "Create a link"}</Button>
+            <Button type="submit" small>
+              <LinkIcon size={16} aria-hidden="true" />{invitation ? "New link" : "Create a link"}
+            </Button>
           </form>
           {#if invitation}
             <form method="POST" action="?/close" {@attach enhance()}>
-              <Button type="submit" small variant="danger">Turn off</Button>
+              <Button type="submit" small variant="danger">
+                <LinkOff size={16} aria-hidden="true" />Turn off
+              </Button>
             </form>
           {/if}
         </div>

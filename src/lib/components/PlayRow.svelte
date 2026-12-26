@@ -1,6 +1,10 @@
 <script lang="ts">
+  import PlaylistAdd from "@tabler/icons-svelte-runes/icons/playlist-add";
+  import Pencil from "@tabler/icons-svelte-runes/icons/pencil";
+  import Replace from "@tabler/icons-svelte-runes/icons/replace";
+  import Trash from "@tabler/icons-svelte-runes/icons/trash";
   import { refreshAll } from "$app/navigation";
-  import Ellipsis from "@lucide/svelte/icons/ellipsis";
+  import Ellipsis from "@tabler/icons-svelte-runes/icons/dots";
   import type { Scrobble } from "#lib/server/femme/schemas.ts";
   import AddToPlaylist from "./AddToPlaylist.svelte";
   import Art from "./Art.svelte";
@@ -20,7 +24,8 @@
   let { play, now, timeZone, owner = false }: Props = $props();
 
   const id = $props.id();
-  const item = "block w-full rounded-md px-3 py-2 text-left text-small text-silver hover:bg-ash";
+  const item =
+    "flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-small text-silver hover:bg-ash";
 
   let menu = $state<HTMLElement>();
   let editor = $state<HTMLDialogElement>();
@@ -137,19 +142,23 @@
           adder?.open();
         }}
       >
-        Add to playlist
+        <PlaylistAdd size={18} class="shrink-0 text-smoke" aria-hidden="true" />Add to playlist
       </button>
-      <button type="button" class={item} onclick={edit}>Edit</button>
-      <a class={item} href={correction}>Always correct this name</a>
+      <button type="button" class={item} onclick={edit}>
+        <Pencil size={18} class="shrink-0 text-smoke" aria-hidden="true" />Edit
+      </button>
+      <a class={item} href={correction}>
+        <Replace size={18} class="shrink-0 text-smoke" aria-hidden="true" />Always correct this name
+      </a>
       <button
         type="button"
-        class={[item, "text-fault"]}
+        class={[item, "text-fault!"]}
         onclick={() => {
           menu?.hidePopover();
           removal?.open();
         }}
       >
-        Delete
+        <Trash size={18} class="shrink-0" aria-hidden="true" />Delete
       </button>
     </div>
     <dialog

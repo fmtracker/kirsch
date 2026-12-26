@@ -1,7 +1,7 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { page } from "$app/state";
-  import ChevronDown from "@lucide/svelte/icons/chevron-down";
+  import ChevronDown from "@tabler/icons-svelte-runes/icons/chevron-down";
   import Button from "#lib/components/Button.svelte";
   import DateField from "#lib/components/DateField.svelte";
   import Empty from "#lib/components/Empty.svelte";

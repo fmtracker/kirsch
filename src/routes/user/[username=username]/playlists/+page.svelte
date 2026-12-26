@@ -1,5 +1,8 @@
 <script lang="ts">
-  import Lock from "@lucide/svelte/icons/lock";
+  import Plus from "@tabler/icons-svelte-runes/icons/plus";
+  import Title from "#lib/components/Title.svelte";
+  import Playlists from "@tabler/icons-svelte-runes/icons/playlist";
+  import Lock from "@tabler/icons-svelte-runes/icons/lock";
   import Button from "#lib/components/Button.svelte";
   import Empty from "#lib/components/Empty.svelte";
   import Head from "#lib/components/Head.svelte";
@@ -18,9 +21,11 @@
 
 <div class="flex flex-col gap-5">
   <div class="flex items-center justify-between gap-3">
-    <h2>Playlists</h2>
+    <Title icon={Playlists}>Playlists</Title>
     {#if data.own}
-      <Button variant="primary" small onclick={() => dialog?.showModal()}>New playlist</Button>
+      <Button variant="primary" small onclick={() => dialog?.showModal()}>
+        <Plus size={16} aria-hidden="true" />New playlist
+      </Button>
     {/if}
   </div>
   {#if data.playlists.length === 0}

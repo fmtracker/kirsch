@@ -1,5 +1,5 @@
 <script lang="ts">
-  import ListMusic from "@lucide/svelte/icons/list-music";
+  import ListMusic from "@tabler/icons-svelte-runes/icons/playlist";
 
   /** Decoration: the title always stands next to it. */
   type Props = { artists: number[]; class?: string };

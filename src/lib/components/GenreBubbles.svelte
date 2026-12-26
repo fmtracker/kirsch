@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Pause from "@lucide/svelte/icons/pause";
-  import Play from "@lucide/svelte/icons/play";
+  import Pause from "@tabler/icons-svelte-runes/icons/player-pause";
+  import Play from "@tabler/icons-svelte-runes/icons/player-play";
   import { untrack } from "svelte";
   import { prefersReducedMotion } from "svelte/motion";
   import { bubbles, Pack } from "#lib/bubbles.ts";
