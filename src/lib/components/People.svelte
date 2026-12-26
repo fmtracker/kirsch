@@ -20,6 +20,9 @@
       <p class="text-small text-accent tabular-nums">
         {Math.round(person.shared_taste)}% shared taste
       </p>
+      <a class="link text-small" href="/user/{person.username}/compare">
+        Compare<span class="sr-only">with {person.username}</span>
+      </a>
       {#if person.shared_artists.length > 0}
         <p class="mt-2 text-small text-silver">{person.shared_artists.slice(0, 3).join(", ")}</p>
       {/if}

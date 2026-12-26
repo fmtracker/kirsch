@@ -45,6 +45,11 @@
             {Math.round(data.sharedTaste)}% shared taste with you
           </p>
         {/if}
+        <p class="text-small">
+          <a class="link" href="{base}/compare">
+            {data.username && !data.own ? "Compare with you" : "Compare with someone"}
+          </a>
+        </p>
       </div>
       <dl class="flex flex-wrap gap-x-10 gap-y-3">
         <Stat label="Plays" value={count(profile.plays)} />
