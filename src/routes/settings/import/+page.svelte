@@ -1,8 +1,10 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { invalidate, refreshAll } from "$app/navigation";
+  import { PUBLIC_API_URL } from "$app/env/public";
   import Button from "#lib/components/Button.svelte";
   import Confirm from "#lib/components/Confirm.svelte";
+  import Copy from "#lib/components/Copy.svelte";
   import Head from "#lib/components/Head.svelte";
   import Notice from "#lib/components/Notice.svelte";
   import { count, date, plural } from "#lib/format.ts";
@@ -91,7 +93,36 @@
 <h1>Import and export</h1>
 
 <section class="card flex flex-col gap-4">
-  <h2>Import</h2>
+  <h2>Coming from Last.fm? Use ezcrobbler</h2>
+  <p class="text-small text-cloud">
+    <a class="link" href="https://github.com/fmtracker/ezcrobbler" rel="noreferrer">ezcrobbler</a>
+    is our importer for the terminal. It brings your Last.fm history straight here, and continues
+    where it stopped if interrupted.
+  </p>
+  <div class="flex flex-col gap-1">
+    <h3 class="text-small font-medium">Run it with Nix</h3>
+    <Copy
+      value="nix run github:fmtracker/ezcrobbler -- --url {PUBLIC_API_URL}"
+      label="the Nix command"
+    />
+  </div>
+  <div class="flex flex-col gap-1">
+    <h3 class="text-small font-medium">Or install it with Go, then run it</h3>
+    <Copy value="go install github.com/fmtracker/ezcrobbler@latest" label="the install command" />
+    <Copy value="ezcrobbler --url {PUBLIC_API_URL}" label="the run command" />
+  </div>
+  <p class="text-small text-cloud">
+    It asks for a
+    <a class="link" href="https://www.last.fm/api/account/create" rel="noreferrer">
+      Last.fm API key
+    </a>
+    and your username there. Your Last.fm recent listening must not be hidden while it runs. To sign
+    in here, use your password or a token from <a class="link" href="/settings/players">Players</a>.
+  </p>
+</section>
+
+<section class="card flex flex-col gap-4">
+  <h2>Import a file</h2>
   <label
     class={[
       "flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed px-4 py-10 text-center has-focus-visible:outline-2 has-focus-visible:outline-violet",
@@ -139,7 +170,7 @@
     <div>
       <dt class="font-medium text-white">Last.fm</dt>
       <dd>
-        Use an export tool such as
+        Without ezcrobbler, or for loved tracks, use an export tool such as
         <a class="link" href="https://lastfm.ghan.nl/export/" rel="noreferrer">lastfm.ghan.nl</a>
         (Scrobbles, CSV; loved tracks as JSON) or
         <a class="link" href="https://benjaminbenben.com/lastfm-to-csv/" rel="noreferrer">
