@@ -5,6 +5,8 @@ declare global {
   namespace App {
     interface Locals {
       femme: Femme;
+      /** femme without the session, for answers that are kept and shown to others. */
+      anonymous: Femme;
       /** Who is signed in, asked once per request. */
       getUser: () => Promise<User | null>;
       timeZone: string;

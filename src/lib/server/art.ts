@@ -1,3 +1,5 @@
+import type { Femme } from "./femme/client.ts";
+
 /**
  * femme fetches at most 8 covers at once and answers the rest with a placeholder that browsers
  * keep. So browsers ask this server, which queues and caches them.
@@ -85,6 +87,27 @@ export class ArtStore {
 }
 
 export const art = new ArtStore();
+
+export type ArtSize = "small" | "medium" | "large";
+
+/** Public art, which is the same whoever asks. */
+export function artOf(femme: Femme, kind: string, id: string | number, size: ArtSize) {
+  return art.get(`${kind}/${id}/${size}`, async (): Promise<Picture> => {
+    const response = await femme.stream(
+      `/v1/art/${kind}/${id}?size=${size}`,
+      AbortSignal.timeout(10_000),
+    );
+    if (response.headers.get("x-art-source") === "placeholder") {
+      await response.body?.cancel();
+      return placeholder;
+    }
+    return {
+      body: new Uint8Array(await response.arrayBuffer()),
+      type: response.headers.get("content-type") ?? "image/jpeg",
+      placeholder: false,
+    };
+  });
+}
 
 export function artResponse(picture: Picture, cacheControl: string): Response {
   return new Response(picture.body, {

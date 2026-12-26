@@ -4,6 +4,15 @@
   type Props = { title: string; description: string; image?: string | undefined };
   let { title, description, image }: Props = $props();
 
+  // Every page about someone has their picture; an error page may have nobody to show.
+  const username = $derived(page.error ? undefined : page.params.username);
+  const preview = $derived(
+    username &&
+      (page.params.span
+        ? `/user/${username}/wrapped/${page.params.span}/preview.png`
+        : `/user/${username}/preview.png`),
+  );
+  const picture = $derived(image ?? preview);
   const full = $derived(`${title} · fmtracker`);
 </script>
 
@@ -15,7 +24,12 @@
   <meta property="og:url" content={page.url.href} />
   <meta property="og:site_name" content="fmtracker" />
   <meta property="og:type" content="website" />
-  {#if image}
-    <meta property="og:image" content={new URL(image, page.url.origin).href} />
+  {#if picture}
+    <meta property="og:image" content={new URL(picture, page.url.origin).href} />
+  {/if}
+  {#if preview}
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
   {/if}
 </svelte:head>

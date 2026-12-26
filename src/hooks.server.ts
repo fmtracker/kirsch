@@ -28,8 +28,10 @@ function clientAddress(event: { getClientAddress: () => string }): string {
 
 export const handle: Handle = async ({ event, resolve }) => {
   const token = event.cookies.get(sessionCookie) ?? null;
-  const femme = createFemme({ baseUrl: FEMME_API_URL, token, address: clientAddress(event) });
+  const visitor = { baseUrl: FEMME_API_URL, address: clientAddress(event) };
+  const femme = createFemme({ ...visitor, token });
   event.locals.femme = femme;
+  event.locals.anonymous = createFemme({ ...visitor, token: null });
   event.locals.timeZone = knownTimeZone(event.cookies.get("tz"));
 
   let user: Promise<User | null> | undefined;
