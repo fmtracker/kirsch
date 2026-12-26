@@ -105,3 +105,22 @@ test("a page with 50 covers shows every one", async ({ page, request }) => {
       .toBeGreaterThan(0);
   }
 });
+
+test("the report can switch between days and months without a reload", async ({
+  page,
+  request,
+}) => {
+  const account = await newAccount(request);
+  await play(request, account, [{ artist: "Burial", title: "Archangel", ago: 3600 }]);
+  const errors: Error[] = [];
+  page.on("pageerror", (error) => errors.push(error));
+  await page.goto(`/user/${account.username}/report`);
+  const chart = page.getByRole("slider", { name: /^Plays by (day|month)$/ });
+  await expect(chart).toHaveAccessibleName("Plays by day");
+  await page.waitForLoadState("networkidle").catch(() => {});
+  await page.getByRole("link", { name: "All time" }).click();
+  await expect(chart).toHaveAccessibleName("Plays by month");
+  await page.getByRole("link", { name: "30 days" }).click();
+  await expect(chart).toHaveAccessibleName("Plays by day");
+  expect(errors).toEqual([]);
+});

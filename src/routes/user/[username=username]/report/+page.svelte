@@ -72,12 +72,12 @@
     <section class="flex flex-col gap-3">
       <h2>Plays over time</h2>
       <Block of={data.activity} height="h-56">
-        {#snippet children(buckets)}
+        {#snippet children(activity)}
           <div class="card">
             <Bars
-              name="Plays by {data.bucket}"
-              points={buckets.map((b) => ({
-                label: bucketLabel(b.bucket, data.bucket),
+              name="Plays by {activity.bucket}"
+              points={activity.values.map((b) => ({
+                label: bucketLabel(b.bucket, activity.bucket),
                 value: b.plays,
               }))}
             />

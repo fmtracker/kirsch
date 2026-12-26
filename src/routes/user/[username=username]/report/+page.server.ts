@@ -19,13 +19,15 @@ export const load: PageServerLoad = async ({ params, url, locals, depends }) => 
 
   return {
     period,
-    bucket,
     summary,
     previous: before ? settled(femme.summary(name, { ...before, tz: timeZone })) : null,
+    // The size travels with its values: on a period change the chart still draws the old ones for
+    // a moment, and a day read as a month is no date.
     activity: settled(
-      femme
-        .activity(name, bucket, range)
-        .then((buckets) => fillBuckets(buckets, { from, to: now, timeZone, bucket })),
+      femme.activity(name, bucket, range).then((buckets) => ({
+        bucket,
+        values: fillBuckets(buckets, { from, to: now, timeZone, bucket }),
+      })),
     ),
     hours: settled(
       femme.activity(name, "hour_of_day", range).then((buckets) => perNumber(buckets, 0, 24)),
