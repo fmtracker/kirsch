@@ -1,0 +1,40 @@
+<script lang="ts">
+  import { count, plural } from "#lib/format.ts";
+
+  /** Plays of each day of the week, from Monday. */
+  let { days }: { days: number[] } = $props();
+
+  const names = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  // Five digits and more are wider than a bar on a phone.
+  const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
+  const short = (plays: number) => (plays < 10_000 ? count(plays) : compact.format(plays));
+  const most = $derived(Math.max(1, ...days));
+  const total = $derived(days.reduce((sum, plays) => sum + plays, 0));
+</script>
+
+<ol class="flex h-full min-h-64 gap-2 sm:gap-3" aria-label="Plays by weekday">
+  {#each days as plays, index (index)}
+    <li
+      class="flex min-w-0 flex-1 flex-col text-center text-caption"
+      title="{names[index]}: {plural(plays, 'play')}, {Math.round(
+        (plays / Math.max(1, total)) * 100,
+      )}%"
+    >
+      <span class="basis-0" style:flex-grow={most - plays}></span>
+      <span class="whitespace-nowrap text-silver tabular-nums">
+        {short(plays)}<span class="sr-only">plays</span>
+      </span>
+      <span
+        class={[
+          "mt-1 min-h-0.5 basis-0 rounded-md",
+          plays === 0 ? "bg-graphite" : plays === most ? "bg-white" : "bg-accent",
+        ]}
+        style:flex-grow={plays}
+      ></span>
+      <span class="mt-2 text-smoke">
+        <span aria-hidden="true">{names[index]?.slice(0, 3)}</span>
+        <span class="sr-only">{names[index]}</span>
+      </span>
+    </li>
+  {/each}
+</ol>

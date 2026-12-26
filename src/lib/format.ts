@@ -5,6 +5,13 @@ export const count = (value: number) => numbers.format(value);
 export const plural = (value: number, one: string, many = `${one}s`) =>
   `${count(value)} ${value === 1 ? one : many}`;
 
+const ordinals = new Intl.PluralRules("en", { type: "ordinal" });
+const endings: Partial<Record<Intl.LDMLPluralRule, string>> = { one: "st", two: "nd", few: "rd" };
+
+/** A place, "3rd". */
+export const ordinal = (value: number) =>
+  `${count(value)}${endings[ordinals.select(value)] ?? "th"}`;
+
 /** A track's length, "3:45". */
 export function duration(ms: number): string {
   const seconds = Math.round(ms / 1000);

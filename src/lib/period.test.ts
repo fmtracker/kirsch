@@ -1,5 +1,14 @@
 import { describe, expect, test } from "vite-plus/test";
-import { fillBuckets, instantOf, nextDay, parsePeriod, previousRange, rangeOf } from "./period.ts";
+import {
+  fillBuckets,
+  instantOf,
+  lastMonths,
+  nextDay,
+  parsePeriod,
+  previousRange,
+  rangeOf,
+  sameDays,
+} from "./period.ts";
 
 const at = (iso: string) => Date.parse(iso) / 1000;
 const bucket = (label: string, plays: number) => ({
@@ -68,6 +77,36 @@ test("ranges start on the full hour and the one before ends where this begins", 
   });
   expect(rangeOf("all", now)).toEqual({});
   expect(previousRange("all", now)).toBeNull();
+});
+
+test("months follow the calendar of the time zone, across a year and a clock change", () => {
+  // Already January in Madrid.
+  expect(lastMonths(2, at("2025-12-31T23:30:00Z"), "Europe/Madrid")).toEqual([
+    { month: "2025-12", from: at("2025-11-30T23:00:00Z"), to: at("2025-12-31T23:00:00Z") },
+    { month: "2026-01", from: at("2025-12-31T23:00:00Z"), to: at("2026-01-31T23:00:00Z") },
+  ]);
+  // The 31st must not skip February.
+  const months = lastMonths(3, at("2026-03-31T12:00:00Z"), "Europe/Madrid");
+  expect(months.map(({ month }) => month)).toEqual(["2026-01", "2026-02", "2026-03"]);
+  expect(months[2]!.to).toBe(at("2026-03-31T22:00:00Z"));
+});
+
+test("this day in earlier years, back to the first play", () => {
+  const now = at("2026-12-26T12:00:00Z");
+  expect(sameDays(now, at("2024-12-27T12:00:00Z"), "Europe/Madrid")).toEqual([
+    {
+      years: 1,
+      date: "2025-12-26",
+      from: at("2025-12-25T23:00:00Z"),
+      to: at("2025-12-26T23:00:00Z"),
+    },
+  ]);
+  expect(sameDays(now, now - 3600, "UTC")).toEqual([]);
+});
+
+test("29 February only comes back in leap years", () => {
+  const days = sameDays(at("2028-02-29T12:00:00Z"), at("2023-01-01T00:00:00Z"), "UTC");
+  expect(days.map(({ date }) => date)).toEqual(["2024-02-29"]);
 });
 
 test("local times become instants on both sides of a clock change", () => {

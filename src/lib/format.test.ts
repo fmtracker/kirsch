@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import { duration, listeningTime, playedAt } from "./format.ts";
+import { duration, listeningTime, ordinal, playedAt } from "./format.ts";
 
 test("listening time says how much of it is known", () => {
   expect(listeningTime(468 * 3_600_000, 0, 9000)).toEqual({ value: "468\u00a0h", note: null });
@@ -12,6 +12,18 @@ test("listening time says how much of it is known", () => {
     note: "No play has a known length",
   });
   expect(listeningTime(0, 0, 0)).toEqual({ value: "0\u00a0min", note: null });
+});
+
+test("places", () => {
+  expect([1, 2, 3, 4, 11, 22, 113].map(ordinal)).toEqual([
+    "1st",
+    "2nd",
+    "3rd",
+    "4th",
+    "11th",
+    "22nd",
+    "113th",
+  ]);
 });
 
 test("lengths and times of plays", () => {

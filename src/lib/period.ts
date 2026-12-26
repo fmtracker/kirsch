@@ -130,6 +130,41 @@ export function instantOf(text: string, timeZone: string): number | null {
   return wall - offsetAt(guess, timeZone);
 }
 
+/** The last calendar months up to the running one, oldest first; `to` is where the next begins. */
+export function lastMonths(amount: number, now: number, timeZone: string) {
+  const at = calendarDate(now, timeZone);
+  at.setUTCDate(1);
+  at.setUTCMonth(at.getUTCMonth() - amount + 1);
+  return Array.from({ length: amount }, () => {
+    const from = at.toISOString().slice(0, 10);
+    at.setUTCMonth(at.getUTCMonth() + 1);
+    const to = at.toISOString().slice(0, 10);
+    return {
+      month: from.slice(0, 7),
+      from: instantOf(from, timeZone)!,
+      to: instantOf(to, timeZone)!,
+    };
+  });
+}
+
+/** Today's date in each earlier year back to `since`, the latest first; no 29 February in most. */
+export function sameDays(now: number, since: number, timeZone: string) {
+  const today = calendarDate(now, timeZone).toISOString().slice(0, 10);
+  const year = Number(today.slice(0, 4));
+  const first = calendarDate(since, timeZone).getUTCFullYear();
+  return Array.from({ length: Math.max(0, year - first) }, (_, index) => index + 1).flatMap(
+    (years) => {
+      const date = `${year - years}${today.slice(4)}`;
+      const next = nextDay(date);
+      // A date that does not exist reads as 1 March, whose next day is the 2nd.
+      if (today.endsWith("-02-29") && !next.endsWith("-03-01")) return [];
+      const from = instantOf(date, timeZone)!;
+      const to = instantOf(next, timeZone)!;
+      return to > since ? [{ years, date, from, to }] : [];
+    },
+  );
+}
+
 /** The date after "2026-03-29". */
 export function nextDay(date: string): string {
   return new Date(Date.parse(`${date}T00:00:00Z`) + day * 1000).toISOString().slice(0, 10);
