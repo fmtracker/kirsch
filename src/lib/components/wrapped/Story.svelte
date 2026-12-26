@@ -1,6 +1,7 @@
 <script lang="ts">
   import { ChevronLeft, ChevronRight, Download, Pause, Play, X } from "@lucide/svelte";
   import { goto } from "$app/navigation";
+  import { download } from "#lib/canvas.ts";
   import { drawCard } from "#lib/wrapped-card.ts";
   import type { Slide } from "#lib/wrapped.ts";
   import SlideView from "./SlideView.svelte";
@@ -47,11 +48,7 @@
     failed = false;
     try {
       const blob = await drawCard({ username, name, running, slides });
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = `${username}-wrapped-${name.replaceAll(" ", "-").toLowerCase()}.png`;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+      download(blob, `${username}-wrapped-${name.replaceAll(" ", "-").toLowerCase()}.png`);
     } catch (error) {
       console.error(error);
       failed = true;
