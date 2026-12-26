@@ -193,6 +193,16 @@
       </dd>
     </div>
     <div>
+      <dt class="font-medium text-white">Apple Music</dt>
+      <dd>
+        <code class="font-mono">Apple Music - Play History Daily Tracks.csv</code>, from the copy of
+        your data you can request at
+        <a class="link" href="https://privacy.apple.com/" rel="noreferrer">privacy.apple.com</a>. It
+        has no albums and only the hour of a play, so the minutes are made up. Do not import months
+        that are already here from another service, or they count twice.
+      </dd>
+    </div>
+    <div>
       <dt class="font-medium text-white">fmtracker or anything else</dt>
       <dd>
         Your export, or one JSON object per line with <code class="font-mono">artist</code>,
