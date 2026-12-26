@@ -16,6 +16,47 @@ test("now playing appears on an open profile without a reload", async ({ page, r
   await expect(panel).toBeVisible({ timeout: 3000 });
 });
 
+test("now playing takes the colour of the cover", async ({ page, request }) => {
+  const account = await newAccount(request);
+  await play(request, account, [{ artist: "Portishead", title: "Roads", ago: 4000 }]);
+  await page.goto("/login");
+  const cover = async (fill: string) =>
+    Buffer.from(
+      await page.evaluate(async (color) => {
+        const canvas = new OffscreenCanvas(56, 56);
+        const draw = canvas.getContext("2d")!;
+        draw.fillStyle = color;
+        draw.fillRect(0, 0, 56, 56);
+        return [...new Uint8Array(await (await canvas.convertToBlob()).arrayBuffer())];
+      }, fill),
+    );
+  const covers = [await cover("#e03020"), await cover("#20c040")];
+  let shown = 0;
+  await page.route(/\/art\/(albums|artists)\/\d+\?size=small/, (route) =>
+    route.fulfill({ body: covers[shown]!, contentType: "image/png" }),
+  );
+  const listen = (artist: string) =>
+    send(request, "PUT", "/v1/now-playing", account.token, { artist, title: "Hunter" });
+  await listen("Björk");
+  await page.goto(`/user/${account.username}`);
+  await page.waitForLoadState("networkidle").catch(() => {});
+
+  const panel = page.getByTestId("now-playing");
+  const color = () =>
+    panel.evaluate((element) =>
+      getComputedStyle(element).getPropertyValue("--ambient").match(/\d+/g)!.map(Number),
+    );
+  const strongest = async () => {
+    const parts = await color();
+    return parts.indexOf(Math.max(...parts));
+  };
+  await expect.poll(strongest).toBe(0);
+  shown = 1;
+  await listen("Autechre");
+  await expect(panel).toContainText("Autechre");
+  await expect.poll(strongest).toBe(1);
+});
+
 test("love stays, a play can be edited and deleted", async ({ page, request }) => {
   const account = await newAccount(request);
   await play(request, account, [

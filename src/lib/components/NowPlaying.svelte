@@ -1,11 +1,12 @@
 <script lang="ts">
   import { refreshAll } from "$app/navigation";
+  import { colorOf } from "#lib/picture.ts";
   import type { NowPlaying } from "#lib/server/femme/schemas.ts";
   import Art from "./Art.svelte";
-  import Meter from "./Meter.svelte";
+  import Visualizer from "./Visualizer.svelte";
 
-  type Props = { username: string; initial: NowPlaying | null };
-  let { username, initial }: Props = $props();
+  type Props = { username: string; initial: NowPlaying | null; class?: string };
+  let { username, initial, class: extra }: Props = $props();
 
   // What the page was loaded with, until the stream says otherwise.
   let current = $derived(initial);
@@ -15,10 +16,24 @@
       id: current.album?.id ?? current.artist.id,
     },
   );
-  // Blurred away, so the middle size is plenty.
-  const backdrop = $derived(
-    current?.cover?.replace(/^\/v1/, "") ?? (art && `/art/${art.kind}/${art.id}?size=medium`),
+  const picture = $derived(
+    current?.cover?.replace(/^\/v1/, "") ?? (art && `/art/${art.kind}/${art.id}?size=small`),
   );
+
+  // Of the cover. The last one stays until the next is known, and without one the accent shows.
+  let color = $state<string | null>(null);
+  $effect(() => {
+    if (!picture) return;
+    let stale = false;
+    const show = (next: string | null) => {
+      if (!stale) color = next;
+    };
+    // The placeholder for a missing cover is a drawing, which has no colour to give.
+    colorOf(picture).then(show, () => show(null));
+    return () => {
+      stale = true;
+    };
+  });
 
   $effect(() => {
     const url = `/api/now-playing/${encodeURIComponent(username)}`;
@@ -55,19 +70,16 @@
 <!-- Without a box of its own it leaves no gap while nothing plays. -->
 <div aria-live="polite" class="contents">
   {#if current && art}
-    <div class="relative isolate flex items-center gap-4 overflow-hidden rounded-xl bg-slate p-4">
-      <!-- Dimmed so that the text on it stays readable over a white cover. -->
-      <div class="absolute inset-0 -z-10 mask-r-from-0% mask-r-to-100%" aria-hidden="true">
-        <img
-          src={backdrop}
-          alt=""
-          class="h-full w-full scale-125 object-cover blur-2xl brightness-45 saturate-150"
-        />
-      </div>
+    <div
+      class={["ambient flex items-center gap-4 rounded-xl p-4", extra]}
+      style:--ambient={color}
+      data-testid="now-playing"
+    >
+      <div class="ambient-light" aria-hidden="true"></div>
+      <Visualizer />
       <Art kind={art.kind} id={art.id} cover={current.cover} size={56} eager />
       <div class="min-w-0 flex-1">
-        <p class="flex items-center gap-2 text-caption font-medium text-white">
-          <Meter />
+        <p class="truncate text-caption font-medium text-white">
           Listening now{current.client ? ` with ${current.client}` : ""}
         </p>
         <p class="truncate font-medium text-white">

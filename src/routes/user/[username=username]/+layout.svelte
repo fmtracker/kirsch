@@ -117,14 +117,20 @@
           </p>
         </div>
       </div>
-      <dl class="flex flex-wrap gap-x-10 gap-y-3">
-        <Stat label="Plays" icon={Play} value={profile.plays} />
-        <Stat label="Listening time" icon={Clock} {...time} />
-      </dl>
+      <div class="flex flex-wrap items-end gap-x-10 gap-y-5 max-sm:w-full">
+        {#key profile.username}
+          <NowPlaying
+            username={profile.username}
+            initial={profile.now_playing}
+            class="w-full sm:w-84"
+          />
+        {/key}
+        <dl class="flex flex-wrap gap-x-10 gap-y-3">
+          <Stat label="Plays" icon={Play} value={profile.plays} />
+          <Stat label="Listening time" icon={Clock} {...time} />
+        </dl>
+      </div>
     </div>
-    {#key profile.username}
-      <NowPlaying username={profile.username} initial={profile.now_playing} />
-    {/key}
     <Tabs label="Profile" {tabs} />
   </header>
   {@render children()}

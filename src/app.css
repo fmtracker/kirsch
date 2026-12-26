@@ -293,6 +293,44 @@
     font-size: var(--text-caption);
     pointer-events: none;
   }
+  /* A panel lit by `--ambient`, dark enough for white text whatever the colour. */
+  .ambient {
+    --ambient: var(--color-accent);
+    /* A yellow or white cover would be too bright. */
+    --lit: oklch(from var(--ambient) min(l, 0.72) c h);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: color-mix(in oklab, var(--lit) 22%, black);
+    transition: --ambient 1s;
+  }
+  .ambient-light {
+    position: absolute;
+    z-index: -1;
+    inset: -60%;
+    background:
+      radial-gradient(closest-side, color-mix(in oklab, var(--lit) 55%, transparent), transparent)
+        20% 30% / 55% 70% no-repeat,
+      radial-gradient(closest-side, color-mix(in oklab, var(--lit) 40%, black), transparent) 75%
+        65% / 60% 75% no-repeat;
+  }
+  .visualizer {
+    position: absolute;
+    z-index: -1;
+    inset: 35% 0 0;
+    display: flex;
+    gap: 3px;
+    padding-inline: 4px;
+    opacity: 0.45;
+    mask: linear-gradient(to top, black 20%, transparent);
+  }
+  .visualizer > span {
+    flex: 1;
+    border-radius: 3px 3px 0 0;
+    background: var(--lit);
+    transform: scaleY(calc(var(--peak) * 0.6));
+    transform-origin: bottom;
+  }
   .slider {
     appearance: none;
     width: 100%;
@@ -449,6 +487,12 @@
   .count-changing {
     animation: count-blur var(--count-duration) ease-out;
   }
+  .ambient-light {
+    animation: ambient 14s ease-in-out infinite alternate;
+  }
+  .visualizer > span {
+    animation: visualizer ease-in-out infinite;
+  }
   .meter > span {
     animation: meter 900ms ease-in-out infinite alternate;
   }
@@ -474,6 +518,41 @@
 @keyframes count-blur {
   25% {
     filter: blur(0.2em);
+  }
+}
+/* Known as a colour, so that it can fade from one cover's to the next. */
+@property --ambient {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #58bfff;
+}
+@keyframes ambient {
+  from {
+    transform: translate(-14%, -8%) rotate(-8deg) scale(0.95);
+  }
+  50% {
+    transform: translate(10%, 9%) rotate(10deg) scale(1.15);
+  }
+  to {
+    transform: translate(16%, -10%) rotate(-4deg) scale(1);
+  }
+}
+@keyframes visualizer {
+  0%,
+  100% {
+    transform: scaleY(calc(var(--peak) * 0.25));
+  }
+  20% {
+    transform: scaleY(var(--peak));
+  }
+  38% {
+    transform: scaleY(calc(var(--peak) * 0.45));
+  }
+  60% {
+    transform: scaleY(calc(var(--peak) * 0.85));
+  }
+  80% {
+    transform: scaleY(calc(var(--peak) * 0.35));
   }
 }
 @keyframes meter {
