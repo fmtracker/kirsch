@@ -1,4 +1,7 @@
 <script lang="ts">
+  // The widths femme serves. `small` really is that small, so it only suits tiny slots.
+  const widths = { small: 56, medium: 250, large: 1000 };
+
   type Props = {
     kind: "albums" | "artists";
     id: number | null | undefined;
@@ -26,10 +29,16 @@
 
   const own = $derived(cover ? cover.replace(/^\/v1/, "") : null);
   const base = $derived(id == null ? null : `/art/${kind}/${id}`);
-  const src = $derived(own ?? (base ? `${base}?size=${size > 250 ? "medium" : "small"}` : null));
+  const src = $derived(own ?? (base ? `${base}?size=medium` : null));
   const srcset = $derived(
-    !own && base ? `${base}?size=small 250w, ${base}?size=medium 500w` : undefined,
+    !own && base
+      ? Object.entries(widths)
+          .map(([name, width]) => `${base}?size=${name} ${width}w`)
+          .join(", ")
+      : undefined,
   );
+  // A lazy image can be measured where it lands; the length is for browsers that cannot.
+  const sizes = $derived(eager ? `${size}px` : `auto, ${size}px`);
 </script>
 
 <span
@@ -44,7 +53,7 @@
     <img
       {src}
       {srcset}
-      sizes={srcset ? `${size}px` : undefined}
+      sizes={srcset ? sizes : undefined}
       {alt}
       width={size}
       height={size}

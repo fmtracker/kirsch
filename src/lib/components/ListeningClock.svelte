@@ -72,7 +72,7 @@
     {#if cover}
       <clipPath id="{id}-middle"><circle r={inner - 6} /></clipPath>
       <image
-        href="/art/{cover.kind}/{cover.id}?size=small"
+        href="/art/{cover.kind}/{cover.id}?size=medium"
         x={6 - inner}
         y={6 - inner}
         width={(inner - 6) * 2}

@@ -8,6 +8,16 @@
 
   // What the page was loaded with, until the stream says otherwise.
   let current = $derived(initial);
+  const art = $derived(
+    current && {
+      kind: current.album ? ("albums" as const) : ("artists" as const),
+      id: current.album?.id ?? current.artist.id,
+    },
+  );
+  // Blurred away, so the middle size is plenty.
+  const backdrop = $derived(
+    current?.cover?.replace(/^\/v1/, "") ?? (art && `/art/${art.kind}/${art.id}?size=medium`),
+  );
 
   $effect(() => {
     const url = `/api/now-playing/${encodeURIComponent(username)}`;
@@ -42,17 +52,19 @@
 </script>
 
 <div aria-live="polite">
-  {#if current}
-    <div class="flex items-center gap-4 rounded-xl bg-slate p-4">
-      <Art
-        kind={current.album ? "albums" : "artists"}
-        id={current.album?.id ?? current.artist.id}
-        cover={current.cover}
-        size={56}
-        eager
-      />
+  {#if current && art}
+    <div class="relative isolate flex items-center gap-4 overflow-hidden rounded-xl bg-slate p-4">
+      <!-- Dimmed so that the text on it stays readable over a white cover. -->
+      <div class="absolute inset-0 -z-10 mask-r-from-0% mask-r-to-100%" aria-hidden="true">
+        <img
+          src={backdrop}
+          alt=""
+          class="h-full w-full scale-125 object-cover blur-2xl brightness-45 saturate-150"
+        />
+      </div>
+      <Art kind={art.kind} id={art.id} cover={current.cover} size={56} eager />
       <div class="min-w-0 flex-1">
-        <p class="flex items-center gap-2 text-caption font-medium text-cloud">
+        <p class="flex items-center gap-2 text-caption font-medium text-white">
           <span class="meter flex h-3 items-end gap-0.5" aria-hidden="true">
             <span class="h-full w-0.5 bg-teal"></span>
             <span class="h-2/3 w-0.5 bg-teal"></span>
@@ -63,7 +75,7 @@
         <p class="truncate font-medium text-white">
           <a class="quiet-link" href="/track/{current.track.id}">{current.track.title}</a>
         </p>
-        <p class="truncate text-small text-silver">
+        <p class="truncate text-small text-white">
           <a class="quiet-link" href="/artist/{current.artist.id}">{current.artist.name}</a>
         </p>
       </div>
