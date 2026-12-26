@@ -20,6 +20,7 @@
       { path: "/top/artists", name: "Top" },
       { path: "/report", name: "Report" },
       { path: "/loved", name: "Loved" },
+      { path: "/wrapped", name: "Wrapped" },
     ].map(({ path, name }) => ({
       href: base + path,
       name,

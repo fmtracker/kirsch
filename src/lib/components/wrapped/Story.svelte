@@ -1,0 +1,182 @@
+<script lang="ts">
+  import { ChevronLeft, ChevronRight, Download, Pause, Play, X } from "@lucide/svelte";
+  import { goto } from "$app/navigation";
+  import { drawCard } from "#lib/wrapped-card.ts";
+  import type { Slide } from "#lib/wrapped.ts";
+  import SlideView from "./SlideView.svelte";
+
+  type Props = {
+    username: string;
+    name: string;
+    /** The year or month is not over. */
+    running: boolean;
+    slides: Slide[];
+    back: string;
+  };
+  let { username, name, running, slides, back }: Props = $props();
+
+  let at = $state(0);
+  let paused = $state(false);
+  let saving = $state(false);
+  let failed = $state(false);
+
+  const slide = $derived(slides[at]);
+  const last = $derived(at === slides.length - 1);
+
+  const go = (step: number) => {
+    at = Math.max(0, Math.min(slides.length - 1, at + step));
+  };
+
+  /** A modal dialog keeps the keyboard and screen readers inside the story. */
+  function modal(dialog: HTMLDialogElement) {
+    dialog.close();
+    dialog.showModal();
+    dialog.focus();
+  }
+
+  function keys(event: KeyboardEvent) {
+    if (event.key === "ArrowRight") go(1);
+    else if (event.key === "ArrowLeft") go(-1);
+    else if (event.key === " " && !(event.target instanceof HTMLButtonElement)) paused = !paused;
+    else return;
+    event.preventDefault();
+  }
+
+  async function save() {
+    saving = true;
+    failed = false;
+    try {
+      const blob = await drawCard({ username, name, running, slides });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `${username}-wrapped-${name.replaceAll(" ", "-").toLowerCase()}.png`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+    } catch (error) {
+      console.error(error);
+      failed = true;
+    } finally {
+      saving = false;
+    }
+  }
+</script>
+
+<svelte:window onkeydown={keys} />
+
+<dialog
+  open
+  {@attach modal}
+  oncancel={(event) => {
+    event.preventDefault();
+    void goto(back);
+  }}
+  tabindex="-1"
+  aria-label="{username}'s {name} Wrapped"
+  class="fixed inset-0 z-50 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-void outline-none"
+>
+  <div class="relative mx-auto flex h-full w-full max-w-[560px] flex-col gap-3 p-4">
+    {#if slide}
+      <div class="flex gap-1" aria-hidden="true">
+        {#each slides as _, index (index)}
+          <span class="h-1 flex-1 overflow-hidden rounded-md bg-white/20">
+            {#if index < at || (last && index === at)}
+              <span class="block h-full bg-white"></span>
+            {:else if index === at}
+              <!-- Its end turns the page, so reduced motion, which has no animation, never does. -->
+              {#key at}
+                <span
+                  class="block h-full bg-white motion-safe:animate-progress motion-reduce:opacity-60"
+                  style:animation-play-state={paused ? "paused" : "running"}
+                  onanimationend={() => go(1)}
+                ></span>
+              {/key}
+            {/if}
+          </span>
+        {/each}
+      </div>
+    {/if}
+    <div class="flex items-center justify-between gap-3">
+      <p class="text-small font-medium text-white">{username} · {name}{running ? " so far" : ""}</p>
+      <div class="flex gap-1">
+        {#if slide && !last}
+          <button type="button" class="story-button" onclick={() => (paused = !paused)}>
+            {#if paused}<Play size={20} />{:else}<Pause size={20} />{/if}
+            <span class="sr-only">{paused ? "Play" : "Pause"}</span>
+          </button>
+        {/if}
+        <a class="story-button" href={back}><X size={20} /><span class="sr-only">Close</span></a>
+      </div>
+    </div>
+
+    {#if slide}
+      <div class="relative min-h-0 flex-1">
+        <!-- Taps for touch and mouse; the keyboard has the arrows and the buttons below. -->
+        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+        <div
+          class="absolute inset-0 overflow-y-auto"
+          onclick={(event) => {
+            const box = event.currentTarget.getBoundingClientRect();
+            go(event.clientX - box.left < box.width / 3 ? -1 : 1);
+          }}
+        >
+          {#key at}
+            <SlideView {slide} {username} {name} />
+          {/key}
+        </div>
+      </div>
+
+      {#if slide.kind === "summary"}
+        <button type="button" class="story-action" disabled={saving} onclick={save}>
+          <Download size={18} />
+          {saving ? "Making the image…" : "Download image"}
+        </button>
+        {#if failed}
+          <p class="text-small text-fault" role="alert">The image could not be made. Try again.</p>
+        {/if}
+      {/if}
+      <div class="flex items-center justify-between">
+        <button type="button" class="story-button" disabled={at === 0} onclick={() => go(-1)}>
+          <ChevronLeft size={24} /><span class="sr-only">Previous slide</span>
+        </button>
+        <p class="text-caption text-smoke" aria-live="polite">{at + 1} of {slides.length}</p>
+        <button type="button" class="story-button" disabled={last} onclick={() => go(1)}>
+          <ChevronRight size={24} /><span class="sr-only">Next slide</span>
+        </button>
+      </div>
+    {:else}
+      <p class="m-auto text-center text-silver">No plays in {name}, so there is no Wrapped.</p>
+    {/if}
+  </div>
+</dialog>
+
+<style>
+  :global(body:has(dialog[open] .story-button)) {
+    overflow: hidden;
+  }
+  .story-button {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50px;
+    color: var(--color-white);
+  }
+  .story-button:hover {
+    background: var(--color-graphite);
+  }
+  .story-button:disabled {
+    opacity: 0.3;
+  }
+  .story-action {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 50px;
+    background: var(--color-accent);
+    color: var(--color-void);
+    font-weight: 600;
+  }
+</style>

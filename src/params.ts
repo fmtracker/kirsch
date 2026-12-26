@@ -1,4 +1,5 @@
 import { defineParams } from "@sveltejs/kit/params";
+import { parseSpan } from "./lib/wrapped.ts";
 
 const oneOf =
   <const Value extends string>(...values: Value[]) =>
@@ -11,4 +12,5 @@ export const params = defineParams({
   item: oneOf("artists", "albums", "tracks"),
   top: oneOf("artists", "albums", "tracks", "genres", "countries", "years"),
   art: oneOf("albums", "artists"),
+  span: (param) => (parseSpan(param) ? param : undefined),
 });
