@@ -1,5 +1,6 @@
 <script lang="ts">
   import { plural } from "#lib/format.ts";
+  import { tip } from "#lib/tip.ts";
 
   type Props = {
     /** Plays of each hour of the day, 0 to 23. */
@@ -52,9 +53,8 @@
         <path
           d={sector(hour, inner + Math.max(3, (plays / most) * (outer - inner)))}
           class={hour === peak ? "fill-white" : "fill-accent"}
-        >
-          <title>{two(hour)}:00, {plural(plays, "play")}</title>
-        </path>
+          {@attach tip(`${two(hour)}:00, ${plural(plays, "play")}`)}
+        />
       {/if}
     {/each}
     {#each [0, 6, 12, 18] as hour (hour)}

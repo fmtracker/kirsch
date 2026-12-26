@@ -1,5 +1,6 @@
 <script lang="ts">
   import { count, plural } from "#lib/format.ts";
+  import { tip } from "#lib/tip.ts";
 
   /** Plays of each day of the week, from Monday. */
   let { days }: { days: number[] } = $props();
@@ -16,9 +17,9 @@
   {#each days as plays, index (index)}
     <li
       class="flex min-w-0 flex-1 flex-col text-center text-caption"
-      title="{names[index]}: {plural(plays, 'play')}, {Math.round(
-        (plays / Math.max(1, total)) * 100,
-      )}%"
+      {@attach tip(
+        `${names[index]}: ${plural(plays, "play")}, ${Math.round((plays / Math.max(1, total)) * 100)}%`,
+      )}
     >
       <span class="basis-0" style:flex-grow={most - plays}></span>
       <span class="whitespace-nowrap text-silver tabular-nums">

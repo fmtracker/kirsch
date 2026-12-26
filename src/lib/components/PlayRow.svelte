@@ -125,7 +125,7 @@
       bind:this={menu}
       id="{id}-menu"
       popover="auto"
-      class="m-0 w-56 rounded-xl bg-graphite p-1 text-silver shadow-raised [inset:auto] [position-area:bottom_span-left] [position-try-fallbacks:flip-block]"
+      class="popup w-56 [position-area:bottom_span-left]"
     >
       <button type="button" class={item} onclick={edit}>Edit</button>
       <a class={item} href={correction}>Always correct this name</a>

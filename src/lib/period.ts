@@ -117,13 +117,13 @@ function offsetAt(seconds: number, timeZone: string): number {
 }
 
 /**
- * The instant a clock in the time zone shows "2026-03-29" or "2026-03-29T14:05", in Unix seconds,
+ * The instant a clock in the time zone shows "2026-03-29" or "2026-03-29 14:05", in Unix seconds,
  * or null when that is not a date.
  */
 export function instantOf(text: string, timeZone: string): number | null {
-  const match = /^(\d{4}-\d{2}-\d{2})(T\d{2}:\d{2})?$/.exec(text);
+  const match = /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}))?$/.exec(text);
   if (!match) return null;
-  const wall = Date.parse(`${match[1]}${match[2] ?? "T00:00"}:00Z`) / 1000;
+  const wall = Date.parse(`${match[1]}T${match[2] ?? "00:00"}:00Z`) / 1000;
   if (Number.isNaN(wall)) return null;
   // The offset at the guess may differ from the one at the answer, around a clock change.
   const guess = wall - offsetAt(wall, timeZone);

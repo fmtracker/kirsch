@@ -36,10 +36,7 @@
               </span>
             {/if}
           </span>
-          <span
-            class="shrink-0 text-small text-cloud tabular-nums"
-            title={plural(item.count, unit)}
-          >
+          <span class="shrink-0 text-small text-cloud tabular-nums">
             {#if unit === "play"}
               {count(item.count)}<span class="sr-only">plays</span>
             {:else}

@@ -4,6 +4,7 @@
   import Field from "#lib/components/Field.svelte";
   import Head from "#lib/components/Head.svelte";
   import Notice from "#lib/components/Notice.svelte";
+  import Select from "#lib/components/Select.svelte";
 
   let { data, form } = $props();
 
@@ -11,6 +12,10 @@
   const failed = $derived(form && "message" in form ? form : null);
   const kept = $derived(failed && "from_artist" in failed ? failed : null);
   const names = { artists: "Artist", albums: "Album", tracks: "Track" };
+  const options = (["artists", "albums", "tracks"] as const).map((value) => ({
+    value,
+    name: names[value],
+  }));
   const written = (name: { artist: string; title?: string | null | undefined }) =>
     name.title ? `${name.title} by ${name.artist}` : name.artist;
 </script>
@@ -24,14 +29,7 @@
   <p class="text-small text-cloud">
     Past and new plays change. Plays that were corrected cannot be told apart from the others again.
   </p>
-  <label class="flex max-w-xs flex-col gap-1 text-small font-medium text-white">
-    Kind
-    <select name="kind" class="input" bind:value={kind}>
-      <option value="artists">Artist</option>
-      <option value="albums">Album</option>
-      <option value="tracks">Track</option>
-    </select>
-  </label>
+  <Select label="Kind" name="kind" {options} bind:value={kind} />
   <div class="grid gap-3 md:grid-cols-2">
     <fieldset class="flex flex-col gap-3">
       <legend class="mb-2 font-medium text-white">From</legend>

@@ -12,7 +12,7 @@
 
 <nav
   aria-label={label}
-  class={["relative flex gap-1 overflow-x-auto p-1", extra]}
+  class={["relative flex gap-1 overflow-x-auto p-1 [scrollbar-width:none]", extra]}
   {@attach (nav) => showCurrent(nav, tabs)}
 >
   {#each tabs as tab (tab.href)}

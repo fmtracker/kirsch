@@ -114,6 +114,7 @@ test("local times become instants on both sides of a clock change", () => {
   expect(instantOf("2026-03-30", "Europe/Madrid")).toBe(at("2026-03-30T00:00:00+02:00"));
   expect(instantOf("2026-10-25T12:30", "Europe/Madrid")).toBe(at("2026-10-25T12:30:00+01:00"));
   expect(instantOf("2026-01-01T09:00", "Asia/Kolkata")).toBe(at("2026-01-01T09:00:00+05:30"));
+  expect(instantOf("2026-01-01 09:00", "UTC")).toBe(at("2026-01-01T09:00:00Z"));
   expect(instantOf("yesterday", "UTC")).toBeNull();
   expect(nextDay("2026-02-28")).toBe("2026-03-01");
 });

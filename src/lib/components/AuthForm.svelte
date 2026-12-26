@@ -40,6 +40,7 @@
       name="username"
       value={form?.username ?? ""}
       hint={kind === "register" ? "2 to 32 letters, numbers, _ or -" : undefined}
+      unfit="2 to 32 letters, numbers, _ or -"
       autocomplete="username"
       autocapitalize="off"
       spellcheck="false"

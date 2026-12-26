@@ -117,6 +117,84 @@
   dialog::backdrop {
     background: rgb(0 0 0 / 0.75);
   }
+  ::selection {
+    background: rgb(88 191 255 / 0.35);
+    color: var(--color-white);
+  }
+  summary {
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  input[type="checkbox"] {
+    appearance: none;
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--radius-md);
+    background: var(--color-carbon) center / 14px no-repeat;
+    box-shadow: inset 0 0 0 1px var(--color-fog);
+    cursor: pointer;
+  }
+  input[type="checkbox"]:checked {
+    background-color: var(--color-accent);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+    box-shadow: none;
+  }
+  progress {
+    appearance: none;
+    height: 8px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 50px;
+    background: var(--color-graphite);
+  }
+  progress::-webkit-progress-bar {
+    background: var(--color-graphite);
+  }
+  progress::-webkit-progress-value {
+    background: var(--color-accent);
+  }
+  progress::-moz-progress-bar {
+    background: var(--color-accent);
+  }
+  input[type="search"]::-webkit-search-cancel-button {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-left: 8px;
+    background: var(--color-smoke);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E")
+      center / 18px no-repeat;
+    cursor: pointer;
+  }
+  input[type="search"]::-webkit-search-cancel-button:hover {
+    background: var(--color-white);
+  }
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 50px;
+    background: var(--color-steel) content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-fog);
+  }
+  /* Firefox only knows the standard properties, and with them Chrome would ignore the ones above. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-steel) transparent;
+    }
+  }
   table {
     border-collapse: collapse;
   }
@@ -163,6 +241,52 @@
     box-shadow: var(--shadow-hairline);
     padding: 10px 12px;
     min-height: 44px;
+  }
+  .input[aria-invalid="true"] {
+    box-shadow: inset 0 0 0 1px var(--color-fault);
+  }
+  /* The browser paints a filled in password over the background, so this paints over that. */
+  .input:-webkit-autofill {
+    box-shadow:
+      var(--shadow-hairline),
+      inset 0 0 0 100px var(--color-carbon);
+    -webkit-text-fill-color: var(--color-white);
+    caret-color: var(--color-white);
+  }
+  /* Grows with its text where the browser can, so it needs no handle to drag. */
+  @supports (field-sizing: content) {
+    textarea.input {
+      field-sizing: content;
+      min-height: 96px;
+      resize: none;
+    }
+  }
+  /* A menu, list or calendar that opens from a button, below it or above where there is no room. */
+  .popup {
+    inset: auto;
+    margin: 4px 0;
+    padding: 4px;
+    border-radius: var(--radius-xl);
+    background: var(--color-graphite);
+    box-shadow: var(--shadow-raised);
+    color: var(--color-silver);
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline;
+  }
+  .tip {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    max-width: min(320px, calc(100vw - 16px));
+    padding: 6px 10px;
+    border-radius: var(--radius-lg);
+    background: var(--color-graphite);
+    box-shadow: var(--shadow-raised);
+    color: var(--color-white);
+    font-size: var(--text-caption);
+    pointer-events: none;
   }
   .input::placeholder {
     color: var(--color-smoke);

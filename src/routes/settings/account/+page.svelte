@@ -23,12 +23,7 @@
 >
   <h2>Privacy</h2>
   <label class="flex items-center gap-3 text-white">
-    <input
-      type="checkbox"
-      name="private"
-      class="size-5 accent-accent"
-      checked={data.user.is_private}
-    />
+    <input type="checkbox" name="private" checked={data.user.is_private} />
     Private profile
   </label>
   <p class="text-small text-cloud">

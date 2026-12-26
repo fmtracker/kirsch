@@ -51,13 +51,17 @@
     A JPEG, PNG or WebP image of at most 1 MB. Only your plays show it.
   </p>
   <div class="flex flex-wrap items-center gap-3">
-    <input
-      type="file"
-      accept="image/jpeg,image/png,image/webp"
-      aria-labelledby="{id}-title"
-      onchange={choose}
-      class="text-small"
-    />
+    <label
+      class="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-graphite px-6 py-2 text-small font-medium text-white shadow-hairline hover:bg-ash has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+    >
+      {preview ? "Choose another image" : "Choose an image"}
+      <input
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        onchange={choose}
+        class="sr-only"
+      />
+    </label>
     {#if preview}
       <img
         src={preview}

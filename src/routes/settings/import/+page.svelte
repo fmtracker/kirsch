@@ -150,7 +150,7 @@
   {#if progress !== null}
     <label class="flex items-center gap-3 text-small text-silver">
       Uploading
-      <progress class="h-2 flex-1 accent-accent" max="100" value={progress}></progress>
+      <progress class="flex-1" max="100" value={progress}></progress>
       <span class="tabular-nums">{progress}%</span>
     </label>
   {/if}

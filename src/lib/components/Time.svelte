@@ -1,5 +1,6 @@
 <script lang="ts">
   import { dateFormat, playedAt } from "#lib/format.ts";
+  import { tip } from "#lib/tip.ts";
 
   type Props = { at: number; now: number; timeZone: string };
   let { at, now, timeZone }: Props = $props();
@@ -9,4 +10,6 @@
   );
 </script>
 
-<time datetime={new Date(at * 1000).toISOString()} title={full}>{playedAt(at, now, timeZone)}</time>
+<time datetime={new Date(at * 1000).toISOString()} {@attach tip(full)}>
+  {playedAt(at, now, timeZone)}
+</time>

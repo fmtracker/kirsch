@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tip } from "#lib/tip.ts";
   import Heart from "@lucide/svelte/icons/heart";
 
   type Props = {
@@ -34,7 +35,7 @@
     onclick={toggle}
     aria-pressed={shown}
     aria-label="Love {name}"
-    title={shown ? "Loved" : "Love"}
+    {@attach tip(shown ? "Loved" : "Love")}
     class={[
       "inline-flex min-h-9 min-w-9 items-center justify-center gap-2 rounded-full hover:bg-graphite",
       label && "bg-graphite px-4 text-small font-medium shadow-hairline",

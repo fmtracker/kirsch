@@ -1,6 +1,7 @@
 <script lang="ts">
   import Button from "#lib/components/Button.svelte";
   import Consent from "#lib/components/Consent.svelte";
+  import Field from "#lib/components/Field.svelte";
   import Head from "#lib/components/Head.svelte";
   import Notice from "#lib/components/Notice.svelte";
 
@@ -32,18 +33,16 @@
   {:else}
     <h1>Connect an app</h1>
     <form class="card flex flex-col gap-4">
-      <label class="flex flex-col gap-1 text-small font-medium text-white">
-        Code the app showed you
-        <input
-          class="input font-mono uppercase"
-          name="user_code"
-          value={data.code}
-          autocomplete="off"
-          autocapitalize="characters"
-          spellcheck="false"
-          required
-        />
-      </label>
+      <Field
+        label="Code the app showed you"
+        name="user_code"
+        value={data.code}
+        class="font-mono uppercase"
+        autocomplete="off"
+        autocapitalize="characters"
+        spellcheck="false"
+        required
+      />
       {#if data.problem}
         <Notice tone="error">{data.problem}</Notice>
       {/if}

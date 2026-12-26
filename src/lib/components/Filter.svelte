@@ -8,7 +8,7 @@
 
 <nav
   aria-label={label}
-  class="relative flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-lg bg-carbon p-1 shadow-hairline"
+  class="relative flex w-fit max-w-full gap-0.5 overflow-x-auto [scrollbar-width:none] rounded-lg bg-carbon p-1 shadow-hairline"
   {@attach (nav) => showCurrent(nav, options)}
 >
   {#each options as option (option.href)}
