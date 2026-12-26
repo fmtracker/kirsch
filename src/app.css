@@ -58,6 +58,8 @@
     color-scheme: dark;
   }
   body {
+    /* A full-width backdrop is wider than the page by the scrollbar. */
+    overflow-x: clip;
     font-family: var(--font-sans);
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);

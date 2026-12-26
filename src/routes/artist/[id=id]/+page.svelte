@@ -1,5 +1,6 @@
 <script lang="ts">
   import Art from "#lib/components/Art.svelte";
+  import Backdrop from "#lib/components/Backdrop.svelte";
   import ArtGrid from "#lib/components/ArtGrid.svelte";
   import DeleteMine from "#lib/components/DeleteMine.svelte";
   import Genres from "#lib/components/Genres.svelte";
@@ -31,7 +32,8 @@
 />
 
 <div class="sections">
-  <header class="flex flex-col items-start gap-6 md:flex-row md:items-center">
+  <header class="relative flex flex-col items-start gap-6 md:flex-row md:items-center">
+    <Backdrop kind="artists" id={artist.id} />
     <Art kind="artists" id={artist.id} size={220} alt={artist.name} eager />
     <div class="flex min-w-0 flex-col gap-4">
       <h1 class="text-head font-light">{artist.name}</h1>
