@@ -37,6 +37,7 @@ test("a stat counts up in the reader's format, and a new period blurs it over", 
   const plays = page.locator("dl").nth(1).locator("dd").first();
   // The number itself is there from the start, so the end of the count is when its copy is gone.
   const counting = plays.locator("[aria-hidden]");
+  await plays.scrollIntoViewIfNeeded();
   await expect(counting).toBeVisible();
   await expect(counting).toHaveCount(0);
   await expect(plays).toHaveText("1.234");

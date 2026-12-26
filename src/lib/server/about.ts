@@ -155,13 +155,64 @@ const options: sanitize.IOptions = {
   nestingLimit: 40,
 };
 
-export function renderAbout(source: string): string {
+/** Text of someone else's page: no HTML, no pictures, and nothing that is larger than the rest. */
+const plainMarkdown = new Marked({
+  gfm: true,
+  breaks: true,
+  async: false,
+  tokenizer: { table: () => undefined },
+  renderer: {
+    html: ({ text }) => escape(text),
+    heading({ tokens }) {
+      return `<p><strong>${this.parser.parseInline(tokens)}</strong></p>`;
+    },
+    image: ({ href, text }) => `<a href="${escape(href)}">${escape(text || href)}</a>`,
+  },
+});
+
+const shoutOptions: sanitize.IOptions = {
+  allowedTags: [
+    "p",
+    "br",
+    "hr",
+    "strong",
+    "em",
+    "del",
+    "code",
+    "pre",
+    "blockquote",
+    "ul",
+    "ol",
+    "li",
+    "a",
+  ],
+  allowedAttributes: { a: ["href", "rel", "target"], ol: ["start"] },
+  allowedSchemes: ["https", "http", "mailto"],
+  allowProtocolRelative: false,
+  transformTags: {
+    a: (tagName, { href = "" }) => ({
+      tagName,
+      attribs: { href, rel: "nofollow noopener noreferrer ugc", target: "_blank" },
+    }),
+  },
+  nestingLimit: 20,
+};
+
+const entities: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
+const escape = (text: string) => text.replace(/[&<>"]/g, (character) => entities[character]!);
+
+function render(source: string, parser: Marked, allowed: sanitize.IOptions): string {
   let html: string;
   try {
-    html = markdown.parse(source, { async: false });
+    html = parser.parse(source, { async: false });
   } catch {
     // Quotes nested by the thousand overflow the parser. Such a text shows as it was typed.
-    html = `<p>${sanitize(source, { allowedTags: [], disallowedTagsMode: "escape" })}</p>`;
+    html = `<p>${escape(source)}</p>`;
   }
-  return sanitize(html, options);
+  return sanitize(html, allowed);
 }
+
+export const renderAbout = (source: string) => render(source, markdown, options);
+
+/** What someone wrote on a profile: the formatting of Markdown, with any HTML shown as typed. */
+export const renderShout = (source: string) => render(source, plainMarkdown, shoutOptions);

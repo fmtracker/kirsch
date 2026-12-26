@@ -63,20 +63,7 @@
   </section>
 {/snippet}
 
-<div class="sections">
-  {#if data.about}
-    <div class="grid items-start gap-x-5 gap-y-12 lg:grid-cols-[3fr_2fr]">
-      <section class="flex min-w-0 flex-col gap-3">
-        <Title icon={UserCircle}>About me</Title>
-        <div class="card about" dir="auto">
-          <!-- eslint-disable-next-line svelte/no-at-html-tags -- `renderAbout` made it safe -->
-          {@html data.about}
-        </div>
-      </section>
-      {@render shouts()}
-    </div>
-  {/if}
-
+{#snippet lastPlays()}
   {#if data.profile.plays === 0}
     <Empty>
       {#if data.own}
@@ -87,6 +74,38 @@
       {/if}
     </Empty>
   {:else}
+    <section class="flex min-w-0 flex-col gap-3">
+      <div class="flex items-baseline justify-between">
+        <Title icon={History}>Last plays</Title>
+        <a class="link text-small" href="{base}/library">All plays</a>
+      </div>
+      <ul class="card">
+        {#each data.recent as play (play.id)}
+          <PlayRow {play} now={data.now} timeZone={data.timeZone} owner={data.own} />
+        {/each}
+      </ul>
+    </section>
+  {/if}
+{/snippet}
+
+<div class="sections">
+  <!-- The shouts keep their place: without a text about them, the last plays stand beside. -->
+  <div class="grid items-start gap-x-5 gap-y-12 lg:grid-cols-[3fr_2fr]">
+    {#if data.about}
+      <section class="flex min-w-0 flex-col gap-3">
+        <Title icon={UserCircle}>About me</Title>
+        <div class="card about" dir="auto">
+          <!-- eslint-disable-next-line svelte/no-at-html-tags -- `renderAbout` made it safe -->
+          {@html data.about}
+        </div>
+      </section>
+    {:else}
+      {@render lastPlays()}
+    {/if}
+    {@render shouts()}
+  </div>
+
+  {#if data.profile.plays > 0}
     <div class="flex flex-col gap-5">
       <PeriodPicker current={data.period} />
       {#if data.summary.plays === 0}
@@ -154,19 +173,7 @@
         </section>
       </div>
     {/if}
-
-    <section class="flex flex-col gap-3">
-      <div class="flex items-baseline justify-between">
-        <Title icon={History}>Last plays</Title>
-        <a class="link text-small" href="{base}/library">All plays</a>
-      </div>
-      <ul class="card">
-        {#each data.recent as play (play.id)}
-          <PlayRow {play} now={data.now} timeZone={data.timeZone} owner={data.own} />
-        {/each}
-      </ul>
-    </section>
   {/if}
 
-  {#if !data.about}{@render shouts()}{/if}
+  {#if data.about}{@render lastPlays()}{/if}
 </div>

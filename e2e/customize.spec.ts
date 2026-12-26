@@ -1,4 +1,13 @@
-import { callbackServer, expect, login, newAccount, send, signedIn, test } from "./fixtures.ts";
+import {
+  callbackServer,
+  expect,
+  login,
+  newAccount,
+  play,
+  send,
+  signedIn,
+  test,
+} from "./fixtures.ts";
 
 /** A drawing of `width` by `height`, as a file to choose. */
 const drawing = (width: number, height: number, color: string) => ({
@@ -105,9 +114,12 @@ test("a shout is left, answered and deleted", async ({ page, request }) => {
   await page.goto(`/user/${owner.username}`);
   await page.getByRole("button", { name: "Shout" }).click();
   await expect(page.getByRole("alert")).toHaveText("Fill this in");
-  await page.getByLabel(`Shout at ${owner.username}`).fill("+rep <b>great</b> taste\nsecond line");
+  await page
+    .getByLabel(`Shout at ${owner.username}`)
+    .fill("+rep <b>great</b> **taste**\nsecond line");
   await page.getByRole("button", { name: "Shout" }).click();
   await expect(page.getByText("+rep <b>great</b> taste")).toBeVisible();
+  await expect(page.locator(".about strong")).toHaveText("taste");
   await expect(page.getByLabel(`Shout at ${owner.username}`)).toHaveValue("");
 
   // Someone else sees no way to delete it.
@@ -123,6 +135,26 @@ test("a shout is left, answered and deleted", async ({ page, request }) => {
   await page.getByRole("button", { name: `Delete the shout by ${guest.username}` }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
   await expect(page.getByText("No shouts yet.")).toBeVisible();
+});
+
+test("shouts stay at the top, with or without a text about them", async ({ page, request }) => {
+  const account = await newAccount(request);
+  await play(request, account, [{ artist: "Burial", title: "Archangel", ago: 3600 }]);
+  const wide = page.viewportSize()!.width >= 1024;
+  for (const [about, beside] of [
+    ["", "Last plays"],
+    ["Hello", "About me"],
+  ] as const) {
+    await send(request, "PATCH", "/v1/me", account.token, { about });
+    await page.goto(`/user/${account.username}`);
+    const top = async (name: string) =>
+      (await page.getByRole("heading", { name, exact: true }).boundingBox())!.y;
+    const shouts = await top("Shouts");
+    if (wide) expect(Math.abs(shouts - (await top(beside)))).toBeLessThan(4);
+    else expect(shouts).toBeGreaterThan(await top(beside));
+    expect(shouts).toBeLessThan(await top("Top artists"));
+    await expect(page.getByRole("heading", { name: "Last plays" })).toHaveCount(1);
+  }
 });
 
 test("the account menu leads to the profile and out", async ({ page, request }) => {

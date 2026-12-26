@@ -12,7 +12,7 @@
   import Time from "./Time.svelte";
 
   type Props = {
-    items: Shout[];
+    items: (Shout & { html: string })[];
     /** Whose profile it is. */
     profile: { username: string; display_name: string | null };
     /** Who is looking. */
@@ -71,7 +71,7 @@
             : `Leave ${nameOf(profile)} a shout`
         }
         aria-invalid={empty ? "true" : undefined}
-        aria-describedby={empty ? `${id}-error` : undefined}
+        aria-describedby={empty ? `${id}-error` : `${id}-hint`}
         oninput={() => (empty = false)}
         oninvalid={(event) => {
           event.preventDefault();
@@ -82,6 +82,9 @@
       {#if empty}
         <span id="{id}-error" class="text-caption text-fault" role="alert">Fill this in</span>
       {/if}
+      <p id="{id}-hint" class="text-caption text-smoke">
+        Markdown works: **bold**, *italic*, [a link](https://…), lists and quotes.
+      </p>
       {#if message}<Notice tone="error">{message}</Notice>{/if}
       <Button type="submit" {busy}><Send size={18} aria-hidden="true" />Shout</Button>
     </form>
@@ -121,7 +124,10 @@
                 </button>
               {/if}
             </p>
-            <p class="whitespace-pre-line text-silver" dir="auto">{shout.body}</p>
+            <div class="about about-small" dir="auto">
+              <!-- eslint-disable-next-line svelte/no-at-html-tags -- `renderShout` made it safe -->
+              {@html shout.html}
+            </div>
           </div>
         </li>
       {/each}

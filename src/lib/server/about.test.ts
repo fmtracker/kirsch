@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import { renderAbout } from "./about.ts";
+import { renderAbout, renderShout } from "./about.ts";
 
 test("Markdown and harmless HTML come through", () => {
   expect(renderAbout("# Hi\n\n**bold** and\nnext ~~old~~")).toBe(
@@ -82,3 +82,41 @@ test.each(["> ", "[", "*a ", "<div>", "- ", "![", "`", "<a href='", "|a", "&#"])
     expect(performance.now() - start).toBeLessThan(1500);
   },
 );
+
+test("a shout has the formatting of Markdown", () => {
+  expect(renderShout("+rep **great** *taste*\nsecond ~~line~~")).toBe(
+    "<p>+rep <strong>great</strong> <em>taste</em><br />second <del>line</del></p>\n",
+  );
+  expect(renderShout("I <3 this & that")).toBe("<p>I &lt;3 this &amp; that</p>\n");
+  expect(renderShout("# Loud")).toBe("<p><strong>Loud</strong></p>");
+  expect(renderShout("[me](https://example.com)")).toBe(
+    '<p><a href="https://example.com" rel="nofollow noopener noreferrer ugc" target="_blank">me</a></p>\n',
+  );
+});
+
+test("a shout shows HTML as typed, and a picture as a link", () => {
+  expect(renderShout("<b>hi</b>")).toBe("<p>&lt;b&gt;hi&lt;/b&gt;</p>\n");
+  expect(renderShout("![cat](https://i.imgur.com/a.png)")).toBe(
+    '<p><a href="https://i.imgur.com/a.png" rel="nofollow noopener noreferrer ugc" target="_blank">cat</a></p>\n',
+  );
+  expect(renderShout('![a" onmouseover="x](https://example.com/"onclick="y)')).not.toMatch(
+    /<[^>]*\son\w+=/,
+  );
+});
+
+test.each([
+  "<script>alert(1)</script>",
+  '<div style="position:fixed;inset:0">\n\nx',
+  "<img src=x onerror=alert(1)>",
+  "[x](javascript:alert(1))",
+  "![x](javascript:alert(1))",
+  "[x](data:text/html,<script>alert(1)</script>)",
+  "<svg/onload=alert(1)>",
+  "`</code><script>alert(1)</script>`",
+  "> ".repeat(500),
+])("nothing unsafe comes out of the shout %s", (source) => {
+  const html = renderShout(source);
+  expect(html).not.toMatch(/<(script|img|svg|div|style)/i);
+  expect(html).not.toMatch(/href="(javascript|data)/i);
+  expect(html).not.toMatch(/<[^>]*\s(style|on\w+)=/i);
+});

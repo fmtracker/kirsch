@@ -367,6 +367,12 @@
   .about > * + * {
     margin-top: 16px;
   }
+  .about-small {
+    overflow-wrap: anywhere;
+  }
+  .about-small > * + * {
+    margin-top: 8px;
+  }
   .about h3 {
     font-size: 24px;
     line-height: 1.3;
