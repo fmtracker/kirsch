@@ -16,6 +16,7 @@ const cardOf = async ({ femme, getUser }: App.Locals, username: string) => {
   ]);
   return {
     ...profile,
+    canFollow: user !== null && !own,
     artists: artists?.items.map((artist) => artist.name) ?? [],
     sharedTaste: similarity?.shared_taste ?? null,
   };

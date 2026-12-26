@@ -3,13 +3,21 @@
   import UserMinus from "@tabler/icons-svelte-runes/icons/user-minus";
   import UserPlus from "@tabler/icons-svelte-runes/icons/user-plus";
   import Users from "@tabler/icons-svelte-runes/icons/users";
+  import { tick } from "svelte";
   import { refreshAll } from "$app/navigation";
   import { call, messageOf } from "#lib/api.ts";
   import Button from "./Button.svelte";
 
-  type Props = { username: string; name: string; follows: boolean; followedBy: boolean };
+  type Props = {
+    username: string;
+    name: string;
+    follows: boolean;
+    followedBy: boolean;
+    /** For what the page's own data does not cover. */
+    onchange?: () => Promise<void>;
+  };
   /** Says how the visitor and this person follow each other, and changes the visitor's side of it. */
-  let { username, name, follows, followedBy }: Props = $props();
+  let { username, name, follows, followedBy, onchange }: Props = $props();
 
   let busy = $state(false);
   let error = $state("");
@@ -28,15 +36,21 @@
   const leaving = $derived(follows && pointed);
 
   async function toggle() {
+    const focused = document.activeElement;
     busy = true;
     error = "";
     try {
       await call(follows ? "DELETE" : "PUT", `/api/following/${username}`);
-      await refreshAll();
+      await Promise.all([onchange?.(), refreshAll()]);
     } catch (cause) {
       error = messageOf(cause);
     } finally {
       busy = false;
+      await tick();
+      // A busy button is disabled, which takes the keyboard's place on the page away.
+      if (document.activeElement === document.body && focused instanceof HTMLElement) {
+        focused.focus({ preventScroll: true });
+      }
       pointed = false;
     }
   }

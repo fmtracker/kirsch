@@ -27,10 +27,18 @@ test("a name shows a card about the person, until the pointer leaves", async ({
   await name.hover();
   await expect(card).toBeVisible();
   await expect(card).toContainText(`@${guest.username}`);
-  await expect(card).toContainText("Follows you");
   await expect(card).toContainText("2 plays");
   await expect(card).toContainText(/Burial, Portishead|Portishead, Burial/);
   await card.hover();
+  await page.waitForTimeout(400);
+  await expect(card).toBeVisible();
+
+  const button = card.getByRole("button", { name: "Guest of honour" });
+  await expect(button).toHaveText("Follow back");
+  await expect(card).toContainText("0 followers");
+  await button.click();
+  await expect(button.getByText("Friends")).toBeVisible();
+  await expect(card).toContainText("1 follower");
   await page.waitForTimeout(400);
   await expect(card).toBeVisible();
   await page.mouse.move(2, 400);
@@ -54,6 +62,14 @@ test("a name shows a card about the person, until the pointer leaves", async ({
   await page.keyboard.press("Tab");
   await expect(name).toBeFocused();
   await expect(card).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(button).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(button).toHaveText("Follow back");
+  await expect(card).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(card).toBeHidden();
+  await expect(name).toBeFocused();
   await name.click();
   await expect(page).toHaveURL(new RegExp(`/user/${guest.username}$`));
   await expect(card).toBeHidden();

@@ -8,12 +8,13 @@
   import { nameOf, ownImage } from "#lib/people.ts";
   import type { PersonCard } from "../../routes/api/people/[username=username]/+server.ts";
   import Avatar from "./Avatar.svelte";
+  import FollowButton from "./FollowButton.svelte";
   import Meter from "./Meter.svelte";
 
   /**
    * A look at someone while the pointer or the keyboard is on their name or picture. The layout has
    * the only one, which finds people by the address of a link, so that no page has to ask for it.
-   * It repeats what the profile says, so screen readers and fingers go without.
+   * It repeats what the profile says, so fingers go without.
    */
   let { timeZone }: { timeZone: string } = $props();
 
@@ -26,19 +27,11 @@
   let card = $state<PersonCard | null>(null);
   /** Whose card is open or on its way. */
   let wanted: string | null = null;
+  /** What the card is about, where the keyboard returns to. */
+  let source: HTMLElement | null = null;
   let opening: ReturnType<typeof setTimeout> | undefined;
   let closing: ReturnType<typeof setTimeout> | undefined;
   const known = new Map<string, { at: number; card: Promise<PersonCard> }>();
-
-  const bond = $derived(
-    card?.you?.follows
-      ? card.you.followed_by
-        ? "Friends"
-        : "Following"
-      : card?.you?.followed_by
-        ? "Follows you"
-        : null,
-  );
 
   /** The person an element stands for. The menus and the profile that is open need no card. */
   function personAt(target: EventTarget | null) {
@@ -70,13 +63,23 @@
     box.hidePopover();
   }
 
+  /** Gets the card again after the visitor followed or unfollowed. */
+  async function renew() {
+    known.clear();
+    if (!card) return;
+    const found = await look(card.username).catch(() => null);
+    if (found?.username === card.username) card = found;
+  }
+
   async function open(username: string, element: HTMLElement) {
     // Someone who is gone or private has no card.
     const found = await look(username).catch(() => null);
     if (!found || wanted !== username || !element.isConnected) return;
     card = found;
     await tick();
-    box.showPopover();
+    source = element;
+    // With its source, the Tab key goes from the name into the card.
+    box.showPopover({ source: element });
     const at = element.getBoundingClientRect();
     const { clientWidth, clientHeight } = document.documentElement;
     const left = Math.min(at.left, clientWidth - box.offsetWidth - 8);
@@ -106,7 +109,11 @@
     }
   }
 
-  afterNavigate(hide);
+  afterNavigate(() => {
+    hide();
+    // The page before may have changed who follows whom.
+    known.clear();
+  });
 </script>
 
 <svelte:document
@@ -114,17 +121,21 @@
     if (event.pointerType !== "touch") point(event.target);
   }}
   onpointerleave={() => point(null)}
-  onpointerdowncapture={hide}
+  onpointerdowncapture={(event) => {
+    if (event.target instanceof Node && !box.contains(event.target)) hide();
+  }}
   onfocusin={(event) => {
     if (event.target instanceof Element && event.target.matches(":focus-visible")) {
       point(event.target);
     }
   }}
   onfocusout={(event) => {
-    if (event.relatedTarget === null) point(null);
+    if (event.relatedTarget === null && !box.matches(":hover")) point(null);
   }}
   onkeydown={(event) => {
-    if (event.key === "Escape") hide();
+    if (event.key !== "Escape") return;
+    if (box.contains(document.activeElement)) source?.focus();
+    hide();
   }}
   onscrollcapture={() => {
     if (isOpen()) hide();
@@ -134,7 +145,8 @@
 <div
   bind:this={box}
   popover="manual"
-  aria-hidden="true"
+  role="group"
+  aria-label={card ? `About ${nameOf(card)}` : undefined}
   data-testid="person-card"
   class="person-card"
   style={accentStyle(card?.accent_color ?? null)}
@@ -158,12 +170,21 @@
           </p>
         </div>
       </div>
-      {#if bond || card.sharedTaste !== null}
-        <p class="text-small text-accent">
-          {[bond, card.sharedTaste !== null && `${Math.round(card.sharedTaste)}% shared taste`]
-            .filter(Boolean)
-            .join(" · ")}
-        </p>
+      {#if card.canFollow}
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+          {#key card.username}
+            <FollowButton
+              username={card.username}
+              name={nameOf(card)}
+              follows={card.you?.follows ?? false}
+              followedBy={card.you?.followed_by ?? false}
+              onchange={renew}
+            />
+          {/key}
+          {#if card.sharedTaste !== null}
+            <span class="text-small text-accent">{Math.round(card.sharedTaste)}% shared taste</span>
+          {/if}
+        </div>
       {/if}
       {#if card.now_playing}
         <p class="flex items-center gap-2 text-small text-white">
