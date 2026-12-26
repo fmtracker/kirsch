@@ -29,7 +29,7 @@
   /** The one day that Tab reaches; arrows go on from it. */
   let stop = $state<number | null>(null);
   let frame: HTMLElement;
-  let place = $state({ x: 0, y: 0, width: 0 });
+  let place = $state({ x: 0, y: 0, width: 0, below: false });
   let tipWidth = $state(0);
   const links: Record<number, HTMLElement | SVGElement | null> = {};
 
@@ -81,10 +81,13 @@
   function show(index: number, cell: Element) {
     const box = cell.getBoundingClientRect();
     const around = frame.getBoundingClientRect();
+    // The box is about 95px tall, and above the chart it would cover the title of the section.
+    const below = box.y - around.y < 100;
     place = {
       x: box.x + box.width / 2 - around.x,
-      y: box.y - around.y,
+      y: below ? box.bottom - around.y + 6 : box.y - around.y - 6,
       width: around.width,
+      below,
     };
     active = index;
   }
@@ -194,8 +197,8 @@
         bind:clientWidth={tipWidth}
         class="pointer-events-none absolute z-10 w-max max-w-full rounded-lg bg-graphite px-3 py-2 text-caption text-cloud shadow-raised"
         style:left="{Math.max(0, Math.min(place.width - tipWidth, place.x - tipWidth / 2))}px"
-        style:top="{place.y - 6}px"
-        style:translate="0 -100%"
+        style:top="{place.y}px"
+        style:translate={place.below ? undefined : "0 -100%"}
         aria-hidden="true"
       >
         <p class="text-small font-medium text-white">{plays(shown)}</p>

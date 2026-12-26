@@ -1,50 +1,82 @@
 let box: HTMLElement | undefined;
+/** Takes the tip away from whatever shows it. There is one at a time. */
+let hide = () => {};
 
-function hide() {
-  box?.hidePopover();
-}
-
-function show(element: Element, text: string) {
+function show(text: string) {
   if (!box) {
     box = document.createElement("div");
     box.className = "tip";
     box.setAttribute("role", "tooltip");
+    box.popover = "manual";
     document.body.append(box);
-    document.addEventListener("scroll", hide, { capture: true, passive: true });
+    document.addEventListener("scroll", () => hide(), { capture: true, passive: true });
+    // A finger never leaves, so the next touch takes the tip of the last one away.
+    document.addEventListener("pointerdown", () => hide(), { capture: true, passive: true });
   }
   box.textContent = text;
   // Shown anew each time, so that it lies above a dialog that opened since.
-  box.popover = "manual";
-  hide();
+  box.hidePopover();
   box.showPopover();
-  const around = element.getBoundingClientRect();
+}
+
+function place({ clientX, clientY }: PointerEvent) {
+  if (!box) return;
   const { width, height } = box.getBoundingClientRect();
-  const left = around.x + around.width / 2 - width / 2;
-  const above = around.y - height - 6;
-  box.style.left = `${Math.max(8, Math.min(document.documentElement.clientWidth - width - 8, left))}px`;
-  box.style.top = `${above < 8 ? around.bottom + 6 : above}px`;
+  const right = document.documentElement.clientWidth - width - 8;
+  // Under the pointer where the sticky header would be behind it.
+  const top = clientY - height - 12;
+  box.style.left = `${Math.max(8, Math.min(right, clientX - width / 2))}px`;
+  box.style.top = `${top < 68 ? clientY + 20 : top}px`;
 }
 
 /**
- * A line of text over an element while the mouse is on it, in place of the browser's `title`. It
- * only repeats or adds detail: fingers and screen readers do not get it.
+ * A line of text at the pointer while it is on an element, in place of the browser's `title`.
+ * Screen readers do not get it, so it only repeats or adds detail. `touch` shows it for a tap too,
+ * for what does nothing else when tapped.
  */
-export const tip = (text: string) => (element: Element) => {
-  let shown = false;
-  const enter = (event: Event) => {
-    if (event instanceof PointerEvent && event.pointerType === "touch") return;
-    shown = true;
-    show(element, text);
+export const tip =
+  (text: string, { touch = false } = {}) =>
+  (element: Element) => {
+    let shown = false;
+    const gone = () => {
+      shown = false;
+      box?.hidePopover();
+    };
+    const listeners = new AbortController();
+    const on = (name: string, listener: (event: PointerEvent) => void) =>
+      element.addEventListener(
+        name,
+        (event) => {
+          if (event instanceof PointerEvent) listener(event);
+        },
+        { signal: listeners.signal },
+      );
+
+    on("pointerenter", (event) => {
+      // A tap enters before it presses, and the press would hide the tip again.
+      if (event.pointerType === "touch") return;
+      hide = gone;
+      shown = true;
+      show(text);
+      place(event);
+    });
+    on("pointermove", (event) => {
+      if (shown && event.pointerType !== "touch") place(event);
+    });
+    on("pointerleave", (event) => {
+      if (shown && event.pointerType !== "touch") gone();
+    });
+    if (touch) {
+      on("pointerup", (event) => {
+        if (event.pointerType !== "touch") return;
+        hide = gone;
+        shown = true;
+        show(text);
+        place(event);
+      });
+    }
+    return () => {
+      if (shown) gone();
+      listeners.abort();
+    };
   };
-  const leave = () => {
-    if (shown) hide();
-    shown = false;
-  };
-  element.addEventListener("pointerenter", enter);
-  element.addEventListener("pointerleave", leave);
-  return () => {
-    leave();
-    element.removeEventListener("pointerenter", enter);
-    element.removeEventListener("pointerleave", leave);
-  };
-};

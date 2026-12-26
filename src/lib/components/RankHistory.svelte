@@ -2,6 +2,7 @@
   import { bucketLabel, dateFormat, ordinal, plural } from "#lib/format.ts";
   import { palette } from "#lib/palette.ts";
   import { type Place, rankLines } from "#lib/ranks.ts";
+  import { tip } from "#lib/tip.ts";
 
   type Artist = { id?: number | undefined; name: string; plays: number };
   /** Calendar months without gaps, oldest first, each with its top artists. */
@@ -15,7 +16,8 @@
   const top = 34;
   const names = 170;
 
-  let active = $state<{ artist: number; month: number } | null>(null);
+  /** With `line`, the line above shows it: the keyboard and a finger have no pointer to show it at. */
+  let active = $state<{ artist: number; month: number; line: boolean } | null>(null);
 
   const lines = $derived(rankLines(months.map(({ items }) => items)));
   const rows = $derived(Math.max(0, ...months.map(({ items }) => items.length)));
@@ -29,13 +31,15 @@
   );
   const lit = $derived(lines.find((line) => line.id === active?.artist));
   const shown = $derived.by(() => {
-    if (!active) return null;
+    if (!active?.line) return null;
     const { artist, month } = active;
     const line = lines.find((entry) => entry.id === artist);
     const place = line?.places.find((entry) => entry.month === month);
-    return line && place ? { name: line.name, ...place } : null;
+    return line && place ? describe(line.name, place) : null;
   });
 
+  const describe = (name: string, { rank, month, plays }: Place) =>
+    `${name}: ${ordinal(rank)} in ${bucketLabel(months[month]!.month, "month")}, ${plural(plays, "play")}`;
   const x = (month: number) => left + month * column;
   const y = (rank: number) => top + (rank - 0.5) * row;
   const monthName = (month: string) =>
@@ -59,15 +63,14 @@
     const touch = event instanceof PointerEvent && event.pointerType === "touch";
     if (!touch || (active?.artist === artist && active.month === month)) return;
     event.preventDefault();
-    active = { artist, month };
+    active = { artist, month, line: true };
   }
 </script>
 
 <figure class="flex min-w-0 flex-col gap-3">
   <p class="min-h-5 text-small text-cloud tabular-nums" aria-hidden="true">
     {#if shown}
-      {shown.name}: {ordinal(shown.rank)} in {bucketLabel(months[shown.month]!.month, "month")},
-      {plural(shown.plays, "play")}
+      {shown}
     {:else}
       The {rows} most played artists of each month
     {/if}
@@ -113,12 +116,14 @@
               aria-label="{line.name}, {ordinal(place.rank)} this month"
               onclick={(event) => onclick(event, line.id, place.month)}
               onpointerenter={(event) =>
-                event.pointerType !== "touch" && (active = { artist: line.id, month: place.month })
+                event.pointerType !== "touch" &&
+                (active = { artist: line.id, month: place.month, line: false })
               }
+              {@attach tip(describe(line.name, place))}
               onpointerleave={(event) => event.pointerType !== "touch" && (active = null)}
               onfocus={(event) =>
                 event.currentTarget.matches(":focus-visible") &&
-                (active = { artist: line.id, month: place.month })
+                (active = { artist: line.id, month: place.month, line: true })
               }
               onblur={() => (active = null)}
             >

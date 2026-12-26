@@ -1,6 +1,7 @@
 <script lang="ts">
   import { countryName, isOnMap } from "#lib/countries.ts";
   import { count, plural } from "#lib/format.ts";
+  import { tip } from "#lib/tip.ts";
   import { rampPosition, rampTicks } from "#lib/ramp.ts";
   import world from "#lib/world.svg";
 
@@ -31,9 +32,7 @@
 
 <figure class="flex min-w-0 flex-col gap-4">
   <p class="text-small text-cloud tabular-nums" aria-hidden="true">
-    {shown
-      ? `${countryName(shown.name)}: ${plural(shown.plays, "play")}`
-      : `${plural(total, "play")} from ${plural(countries.length, "country", "countries")}`}
+    {plural(total, "play")} from {plural(countries.length, "country", "countries")}
   </p>
   <svg viewBox="0 0 1000 454" class="block w-full" aria-hidden="true">
     <use href="{world}#land" class="fill-graphite stroke-obsidian" stroke-width="0.6" />
@@ -47,6 +46,9 @@
         onpointerenter={() => (active = country.name)}
         onpointerleave={() => (active = null)}
         role="presentation"
+        {@attach tip(`${countryName(country.name)}: ${plural(country.plays, "play")}`, {
+          touch: true,
+        })}
       />
     {/each}
   </svg>

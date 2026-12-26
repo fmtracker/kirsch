@@ -1,12 +1,15 @@
 <script lang="ts">
   import { plural } from "#lib/format.ts";
+  import { tip } from "#lib/tip.ts";
 
   type Props = { name: string; points: { label: string; value: number }[] };
   let { name, points }: Props = $props();
 
   let active = $state<number | null>(null);
+  /** The keyboard has no pointer to show the value at, so the line above does. */
+  let keyed = $state(false);
   const most = $derived(Math.max(1, ...points.map((point) => point.value)));
-  const shown = $derived(active === null ? null : points[active]);
+  const shown = $derived(!keyed || active === null ? null : points[active]);
   const total = $derived(points.reduce((sum, point) => sum + point.value, 0));
 
   function describe(point: { label: string; value: number }) {
@@ -28,6 +31,7 @@
               : null;
     if (to === null) return;
     event.preventDefault();
+    keyed = true;
     active = Math.min(last, Math.max(0, to));
   }
 </script>
@@ -74,7 +78,11 @@
           width="10"
           height="100"
           fill="transparent"
-          onpointerenter={() => (active = index)}
+          onpointerenter={() => {
+            keyed = false;
+            active = index;
+          }}
+          {@attach tip(describe(point), { touch: true })}
           role="presentation"
         />
       {/each}
