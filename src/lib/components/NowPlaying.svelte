@@ -2,6 +2,7 @@
   import { refreshAll } from "$app/navigation";
   import type { NowPlaying } from "#lib/server/femme/schemas.ts";
   import Art from "./Art.svelte";
+  import Meter from "./Meter.svelte";
 
   type Props = { username: string; initial: NowPlaying | null };
   let { username, initial }: Props = $props();
@@ -66,11 +67,7 @@
       <Art kind={art.kind} id={art.id} cover={current.cover} size={56} eager />
       <div class="min-w-0 flex-1">
         <p class="flex items-center gap-2 text-caption font-medium text-white">
-          <span class="meter flex h-3 items-end gap-0.5" aria-hidden="true">
-            <span class="h-full w-0.5 bg-accent"></span>
-            <span class="h-2/3 w-0.5 bg-accent"></span>
-            <span class="h-1/2 w-0.5 bg-accent"></span>
-          </span>
+          <Meter />
           Listening now{current.client ? ` with ${current.client}` : ""}
         </p>
         <p class="truncate font-medium text-white">

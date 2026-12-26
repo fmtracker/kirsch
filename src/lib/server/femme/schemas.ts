@@ -46,8 +46,64 @@ export const profile = v.object({
   about: v.nullable(text),
   created_at: int,
   ...totals,
+  followers: int,
+  following: int,
+  you: v.nullable(v.object({ follows: v.boolean(), followed_by: v.boolean() })),
   now_playing: v.nullable(nowPlaying),
 });
+
+export const followed = v.object({
+  items: v.array(v.object({ ...person, followed_at: int })),
+  next: v.nullable(int),
+});
+export const followingActivity = v.object({
+  items: v.array(
+    v.object({
+      ...person,
+      now_playing: v.nullable(nowPlaying),
+      last_play: v.nullable(
+        v.object({ artist: named, track: titled, album: v.nullable(titled), listened_at: int }),
+      ),
+    }),
+  ),
+});
+
+const playlistFields = {
+  id: int,
+  title: text,
+  description: v.nullable(text),
+  is_private: v.boolean(),
+  owner: v.object(person),
+  updated_at: int,
+};
+export const playlistSummaries = v.object({
+  items: v.array(
+    v.object({
+      ...playlistFields,
+      tracks: int,
+      artists: v.array(int),
+      has: v.nullable(v.boolean()),
+    }),
+  ),
+});
+export const playlist = v.object({
+  ...playlistFields,
+  members: v.array(v.object(person)),
+  your_role: v.nullable(v.picklist(["owner", "member"])),
+  invite: v.nullable(text),
+  created_at: int,
+  tracks: v.array(
+    v.object({
+      ...titled.entries,
+      artist: named,
+      duration_ms: v.nullable(int),
+      added_at: int,
+      added_by: v.nullable(v.object(person)),
+    }),
+  ),
+});
+export const created = v.object({ id: int });
+export const invitation = v.object({ invite: text });
 
 export const scrobble = v.object({
   id: int,
@@ -207,6 +263,9 @@ export const authorizations = v.object({
 });
 
 export type User = v.InferOutput<typeof user>;
+export type Playlist = v.InferOutput<typeof playlist>;
+export type PlaylistSummary = v.InferOutput<typeof playlistSummaries>["items"][number];
+export type FollowedActivity = v.InferOutput<typeof followingActivity>["items"][number];
 export type Shout = v.InferOutput<typeof shout>;
 export type NowPlaying = v.InferOutput<typeof nowPlaying>;
 export type Profile = v.InferOutput<typeof profile>;

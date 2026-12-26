@@ -2,6 +2,7 @@
   import { refreshAll } from "$app/navigation";
   import Ellipsis from "@lucide/svelte/icons/ellipsis";
   import type { Scrobble } from "#lib/server/femme/schemas.ts";
+  import AddToPlaylist from "./AddToPlaylist.svelte";
   import Art from "./Art.svelte";
   import Button from "./Button.svelte";
   import Confirm from "./Confirm.svelte";
@@ -24,6 +25,7 @@
   let menu = $state<HTMLElement>();
   let editor = $state<HTMLDialogElement>();
   let removal = $state<Confirm>();
+  let adder = $state<AddToPlaylist>();
   let artist = $state("");
   let title = $state("");
   let album = $state("");
@@ -127,6 +129,16 @@
       popover="auto"
       class="popup w-56 [position-area:bottom_span-left]"
     >
+      <button
+        type="button"
+        class={item}
+        onclick={() => {
+          menu?.hidePopover();
+          adder?.open();
+        }}
+      >
+        Add to playlist
+      </button>
       <button type="button" class={item} onclick={edit}>Edit</button>
       <a class={item} href={correction}>Always correct this name</a>
       <button
@@ -164,6 +176,7 @@
         </div>
       </form>
     </dialog>
+    <AddToPlaylist bind:this={adder} track={play.track} hidden />
     <Confirm bind:this={removal} title="Delete this play?" confirm="Delete" onconfirm={remove}>
       {play.track.title} by {play.artist.name} is removed from your history for good.
     </Confirm>

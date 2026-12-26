@@ -185,6 +185,44 @@ export function createFemme(options: {
     shout: (username: string, body: string) =>
       read(s.shout, "POST", `${user(username)}/shouts`, { json: { body } }),
     deleteShout: (id: number) => done("DELETE", `/v1/shouts/${id}`),
+    follow: (username: string) => done("PUT", `/v1/me/following/${encodeURIComponent(username)}`),
+    unfollow: (username: string) =>
+      done("DELETE", `/v1/me/following/${encodeURIComponent(username)}`),
+    followingActivity: (limit: number) =>
+      read(s.followingActivity, "GET", "/v1/me/following/activity", { query: { limit } }),
+    listFollows: (
+      username: string,
+      side: "followers" | "following",
+      query: { limit: number; before?: number | undefined },
+    ) => read(s.followed, "GET", `${user(username)}/${side}`, { query }),
+
+    listPlaylists: (username: string) =>
+      read(s.playlistSummaries, "GET", `${user(username)}/playlists`),
+    /** Those the user may change, and whether each has the track. */
+    myPlaylists: (track: number) =>
+      read(s.playlistSummaries, "GET", "/v1/me/playlists", { query: { track } }),
+    createPlaylist: (json: { title: string; description: string; is_private: boolean }) =>
+      read(s.created, "POST", "/v1/me/playlists", { json }),
+    getPlaylist: (id: number, invite?: string) =>
+      read(s.playlist, "GET", `/v1/playlists/${id}`, { query: { invite } }),
+    updatePlaylist: (
+      id: number,
+      json: { title: string; description: string; is_private: boolean },
+    ) => done("PATCH", `/v1/playlists/${id}`, { json }),
+    deletePlaylist: (id: number) => done("DELETE", `/v1/playlists/${id}`),
+    addToPlaylist: (id: number, track: number) =>
+      done("PUT", `/v1/playlists/${id}/tracks/${track}`),
+    moveInPlaylist: (id: number, track: number, position: number) =>
+      done("PATCH", `/v1/playlists/${id}/tracks/${track}`, { json: { position } }),
+    removeFromPlaylist: (id: number, track: number) =>
+      done("DELETE", `/v1/playlists/${id}/tracks/${track}`),
+    inviteToPlaylist: (id: number) => read(s.invitation, "POST", `/v1/playlists/${id}/invite`),
+    closeInvitation: (id: number) => done("DELETE", `/v1/playlists/${id}/invite`),
+    joinPlaylist: (id: number, invite: string) =>
+      done("POST", `/v1/playlists/${id}/members`, { json: { invite } }),
+    removeMember: (id: number, username: string) =>
+      done("DELETE", `/v1/playlists/${id}/members/${encodeURIComponent(username)}`),
+
     listLoves: (
       username: string,
       kind: Item,

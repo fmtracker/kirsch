@@ -13,6 +13,7 @@ export const params = defineParams({
   top: oneOf("artists", "albums", "tracks", "genres", "countries", "years"),
   art: oneOf("albums", "artists"),
   own: oneOf("covers", "profiles"),
+  follows: oneOf("followers", "following"),
   picture: oneOf("avatar", "banner"),
   span: (param) => (parseSpan(param) ? param : undefined),
 });

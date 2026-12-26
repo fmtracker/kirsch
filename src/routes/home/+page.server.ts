@@ -31,6 +31,7 @@ export const load: PageServerLoad = async (event) => {
         trend(femme, name, { period: "7d", now, timeZone: tz, firstAt: summary.first_at }),
       ),
       onThisDay: settled(onThisDay(femme, name, now, tz)),
+      following: settled(femme.followingActivity(9)),
       artists: settled(femme.top(name, "artists", { ...week, limit: 9 })),
       recommended: settled(femme.recommendations("artists", 6)),
       people: settled(femme.neighbours()),

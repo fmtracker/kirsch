@@ -127,6 +127,12 @@
         <Avatar person={user} size={32} />
         <span class="truncate">{nameOf(user)}</span>
       </a>
+      <a
+        href="/user/{user.username}/playlists"
+        class="rounded-lg px-3 py-3 text-white hover:bg-graphite"
+      >
+        Your playlists
+      </a>
       <a href="/settings" class="rounded-lg px-3 py-3 text-white hover:bg-graphite">Settings</a>
       <form method="POST" action="/logout">
         <button

@@ -3,6 +3,7 @@
   import Block from "#lib/components/Block.svelte";
   import Compared from "#lib/components/Compared.svelte";
   import Count from "#lib/components/Count.svelte";
+  import Following from "#lib/components/Following.svelte";
   import Head from "#lib/components/Head.svelte";
   import NowPlaying from "#lib/components/NowPlaying.svelte";
   import OnThisDay from "#lib/components/OnThisDay.svelte";
@@ -69,6 +70,25 @@
           <PlayRow {play} now={data.now} timeZone={data.timeZone} owner />
         {/each}
       </ul>
+    </section>
+
+    <section class="flex flex-col gap-3">
+      <div class="flex items-baseline justify-between">
+        <h2>People you follow</h2>
+        <a class="link text-small" href="/user/{data.name}/following">Everyone</a>
+      </div>
+      <Block of={week.following}>
+        {#snippet children(following)}
+          {#if following.items.length > 0}
+            <Following people={following.items} now={data.now} timeZone={data.timeZone} />
+          {:else}
+            <p class="text-cloud">
+              Follow someone on their profile to see here what they play.
+              <a class="link" href="/discover">Find people with your taste</a>
+            </p>
+          {/if}
+        {/snippet}
+      </Block>
     </section>
 
     {#await week.onThisDay then days}

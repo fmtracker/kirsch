@@ -1,5 +1,6 @@
 <script lang="ts">
   import Art from "#lib/components/Art.svelte";
+  import AddToPlaylist from "#lib/components/AddToPlaylist.svelte";
   import Backdrop from "#lib/components/Backdrop.svelte";
   import DeleteMine from "#lib/components/DeleteMine.svelte";
   import Genres from "#lib/components/Genres.svelte";
@@ -68,6 +69,7 @@
             name={track.title}
             label
           />
+          <AddToPlaylist {track} />
           {#if track.you.plays > 0}
             <DeleteMine kind="track" id={track.id} plays={track.you.plays} name={track.title} />
           {/if}

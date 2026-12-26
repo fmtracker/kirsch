@@ -1,11 +1,12 @@
 <script lang="ts">
   import { page } from "$app/state";
   import Avatar from "#lib/components/Avatar.svelte";
+  import FollowButton from "#lib/components/FollowButton.svelte";
   import Backdrop from "#lib/components/Backdrop.svelte";
   import NowPlaying from "#lib/components/NowPlaying.svelte";
   import Stat from "#lib/components/Stat.svelte";
   import Tabs from "#lib/components/Tabs.svelte";
-  import { date, listeningTime } from "#lib/format.ts";
+  import { count, date, listeningTime } from "#lib/format.ts";
   import { nameOf, ownImage } from "#lib/people.ts";
 
   let { data, children } = $props();
@@ -22,6 +23,7 @@
       { path: "/top/artists", name: "Top" },
       { path: "/report", name: "Report" },
       { path: "/loved", name: "Loved" },
+      { path: "/playlists", name: "Playlists" },
       { path: "/wrapped", name: "Wrapped" },
     ].map(({ path, name }) => ({
       href: base + path,
@@ -60,6 +62,19 @@
             {#if profile.display_name}@{profile.username} ·{/if}
             Member since {date(profile.created_at, data.timeZone)}
           </p>
+          <p class="flex flex-wrap items-center gap-x-4 gap-y-1 text-small text-cloud">
+            <a class="quiet-link" href="{base}/followers">
+              <span class="font-medium text-white tabular-nums">{count(profile.followers)}</span>
+              {profile.followers === 1 ? "follower" : "followers"}
+            </a>
+            <a class="quiet-link" href="{base}/following">
+              <span class="font-medium text-white tabular-nums">{count(profile.following)}</span>
+              following
+            </a>
+            {#if profile.you?.followed_by}
+              <span class="chip">{profile.you.follows ? "Friends" : "Follows you"}</span>
+            {/if}
+          </p>
           {#if data.sharedTaste !== null}
             <p class="text-small text-accent">
               {Math.round(data.sharedTaste)}% shared taste with you
@@ -73,6 +88,15 @@
               · <a class="link" href="/settings/profile">Edit profile</a>
             {/if}
           </p>
+          {#if data.username && !data.own}
+            <div class="mt-3">
+              <FollowButton
+                username={profile.username}
+                name={nameOf(profile)}
+                follows={profile.you?.follows ?? false}
+              />
+            </div>
+          {/if}
         </div>
       </div>
       <dl class="flex flex-wrap gap-x-10 gap-y-3">

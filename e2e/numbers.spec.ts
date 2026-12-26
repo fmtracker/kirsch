@@ -67,6 +67,7 @@ test("charts of the report go from the old number to the new one", async ({ page
   await page.goto(`/user/${account.username}/report`);
   const total = page.locator("figure", { has: page.getByRole("slider") }).locator("p");
   const counting = total.locator("[aria-hidden]");
+  await total.scrollIntoViewIfNeeded();
   await expect(counting).toBeVisible();
   await expect(counting).toHaveCount(0);
   await expect(total).toHaveText("400 plays");

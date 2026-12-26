@@ -41,6 +41,7 @@
 >
   <p class="truncate px-3 pt-2 pb-1 text-caption text-smoke">@{user.username}</p>
   <a class={item} href="/user/{user.username}">Your profile</a>
+  <a class={item} href="/user/{user.username}/playlists">Your playlists</a>
   <a class={item} href="/settings/profile">Edit profile</a>
   <a class={item} href="/settings">Settings</a>
   <form method="POST" action="/logout" class="mt-1 border-t border-ash pt-1">
