@@ -1,4 +1,5 @@
 /** The picture a shared link to a profile or a Wrapped shows, as an SVG. */
+import { defaultAccent, mix, readable } from "../../accent.ts";
 import { plural } from "../../format.ts";
 
 export const previewSize = { width: 1200, height: 630 };
@@ -11,6 +12,8 @@ export type Preview = {
   artists: string[];
   /** The first artist's picture as a data URI. */
   face: string | null;
+  /** The colour of the profile, or null for the site's own. */
+  accent: string | null;
 };
 
 /** What Manrope has letters for. Anything else would come out as blocks. */
@@ -20,7 +23,8 @@ const writable =
 const escapes: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
 const escaped = (text: string) => text.replace(/[&<>"]/g, (sign) => escapes[sign]!);
 
-export function previewSvg({ label, title, plays, artists, face }: Preview): string {
+export function previewSvg({ label, title, plays, artists, face, accent }: Preview): string {
+  const color = readable(accent ?? defaultAccent);
   const { width, height } = previewSize;
   const rows = artists
     .map((name, index) => ({ place: index + 1, name: name.normalize("NFC") }))
@@ -37,7 +41,7 @@ export function previewSvg({ label, title, plays, artists, face }: Preview): str
   // The background is the same along each row: a round glow made the file half as large again.
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
 <defs>
-<linearGradient id="glow" x2="0" y2="1"><stop offset="0" stop-color="#1a3850"/><stop offset="1" stop-color="#000000"/></linearGradient>
+<linearGradient id="glow" x2="0" y2="1"><stop offset="0" stop-color="${mix(color, "#000000", 0.3)}"/><stop offset="1" stop-color="#000000"/></linearGradient>
 <linearGradient id="name" gradientUnits="userSpaceOnUse" x1="600" y1="0" x2="680" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
 <clipPath id="round"><circle cx="938" cy="290" r="190"/></clipPath>
 </defs>
@@ -47,7 +51,7 @@ ${face ? `<image href="${face}" x="748" y="100" width="380" height="380" preserv
 <text x="72" y="100" font-size="30" fill="#a1a1aa">${escaped(label)}</text>
 <text x="70" y="200" font-size="${titleSize}" font-weight="300" fill="#ffffff">${escaped(title)}</text>
 ${rows.length > 0 ? `<text x="72" y="272" font-size="24" fill="#a1a1aa">Top artists</text>${rows.join("")}` : ""}
-<text x="72" y="580" font-size="36" fill="#58bfff">${plural(plays, "play")}</text>
+<text x="72" y="580" font-size="36" fill="${color}">${plural(plays, "play")}</text>
 <text x="1128" y="580" font-size="28" text-anchor="end" fill="#a1a1aa">fm.elisiei.cc</text>
 </g>
 </svg>`;

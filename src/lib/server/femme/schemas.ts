@@ -3,6 +3,8 @@ import * as v from "valibot";
 
 const int = v.pipe(v.number(), v.integer());
 const text = v.string();
+/** Goes into styles and drawings as it is. */
+const color = v.pipe(v.string(), v.regex(/^#[0-9a-f]{6}$/));
 const named = v.object({ id: int, name: text });
 const titled = v.object({ id: int, title: text });
 const playRow = v.object({ id: int, name: text, plays: int, listeners: int });
@@ -16,6 +18,8 @@ const person = { username: text, display_name: v.nullable(text), avatar: v.nulla
 export const user = v.object({
   ...person,
   banner: v.nullable(text),
+  accent: v.nullable(v.union([v.literal("banner"), color])),
+  banner_color: v.nullable(color),
   is_private: v.boolean(),
   created_at: int,
 });
@@ -44,6 +48,7 @@ export const profile = v.object({
   banner: v.nullable(text),
   /** As it was typed. Only `renderAbout` makes it fit to show. */
   about: v.nullable(text),
+  accent_color: v.nullable(color),
   created_at: int,
   ...totals,
   followers: int,

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { refreshAll } from "$app/navigation";
   import { ownImage, type Person } from "#lib/people.ts";
-  import { fit, type PictureKind } from "#lib/picture.ts";
+  import { colorOf, fit, type PictureKind } from "#lib/picture.ts";
   import Avatar from "./Avatar.svelte";
   import Button from "./Button.svelte";
 
@@ -28,7 +28,13 @@
         message = "This is not an image your browser can read";
         return;
       }
-      const response = await fetch(`/api/me/${kind}`, { method: file ? "PUT" : "DELETE", body });
+      // Without its colour a banner still works, and the profile keeps the site's own.
+      const color = body && kind === "banner" ? await colorOf(body).catch(() => null) : null;
+      const query = color ? `?${new URLSearchParams({ color })}` : "";
+      const response = await fetch(`/api/me/${kind}${query}`, {
+        method: file ? "PUT" : "DELETE",
+        body,
+      });
       if (!response.ok) {
         const answer: { message?: string } | null = await response.json().catch(() => null);
         message = answer?.message ?? "Something broke on our side";

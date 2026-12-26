@@ -1,9 +1,16 @@
 /** The summary of a Wrapped as a 1080 × 1920 picture, drawn in the browser. */
+import { defaultAccent, mix, readable } from "./accent.ts";
 import { picture, sheet } from "./canvas.ts";
 import { count } from "./format.ts";
 import type { Entry, Slide } from "./wrapped.ts";
 
-type Card = { username: string; name: string; running: boolean; slides: Slide[] };
+type Card = {
+  username: string;
+  name: string;
+  running: boolean;
+  slides: Slide[];
+  accent: string | null;
+};
 
 const width = 1080;
 const height = 1920;
@@ -13,7 +20,8 @@ function find<Kind extends Slide["kind"]>(slides: Slide[], kind: Kind) {
   return slides.find((slide): slide is Extract<Slide, { kind: Kind }> => slide.kind === kind);
 }
 
-export async function drawCard({ username, name, running, slides }: Card): Promise<Blob> {
+export async function drawCard({ username, name, running, slides, accent }: Card): Promise<Blob> {
+  const color = readable(accent ?? defaultAccent);
   const artist = find(slides, "artist")?.artist;
   const artists = find(slides, "artists")?.entries ?? (artist ? [artist] : []);
   const tracks = find(slides, "tracks")?.entries ?? [];
@@ -25,7 +33,7 @@ export async function drawCard({ username, name, running, slides }: Card): Promi
   const { draw, text, square, finish } = await sheet(width, height);
 
   const glow = draw.createRadialGradient(width / 2, 500, 0, width / 2, 500, 1100);
-  glow.addColorStop(0, "#13283a");
+  glow.addColorStop(0, mix(color, "#000000", 0.22));
   glow.addColorStop(1, "#000000");
   draw.fillStyle = glow;
   draw.fillRect(0, 0, width, height);
@@ -55,10 +63,10 @@ export async function drawCard({ username, name, running, slides }: Card): Promi
   list("Top tracks", tracks, width / 2 + 20);
 
   text("Plays", edge, 1500, 32, "#a1a1aa");
-  text(count(plays), edge, 1600, 96, "#58bfff", 300, width / 2 - edge);
+  text(count(plays), edge, 1600, 96, color, 300, width / 2 - edge);
   if (genre) {
     text("Top genre", width / 2 + 20, 1500, 32, "#a1a1aa");
-    text(genre.name, width / 2 + 20, 1590, 56, "#58bfff", 300);
+    text(genre.name, width / 2 + 20, 1590, 56, color, 300);
   }
   text("fm.elisiei.cc", edge, height - 90, 32, "#8d8d96");
 

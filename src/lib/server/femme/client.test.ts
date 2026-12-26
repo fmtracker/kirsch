@@ -9,6 +9,8 @@ const ada = {
   display_name: null,
   avatar: null,
   banner: null,
+  accent: null,
+  banner_color: null,
   is_private: false,
   created_at: 1,
 };

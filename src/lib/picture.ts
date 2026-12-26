@@ -1,8 +1,23 @@
+import { standingOut } from "./accent.ts";
+
 export const pictures = {
   avatar: { width: 512, height: 512 },
   banner: { width: 1600, height: 400 },
 };
 export type PictureKind = keyof typeof pictures;
+
+/** The colour that stands out in an image. */
+export async function colorOf(source: Blob | string): Promise<string> {
+  const blob = typeof source === "string" ? await (await fetch(source)).blob() : source;
+  const image = await createImageBitmap(blob);
+  const canvas = document.createElement("canvas");
+  [canvas.width, canvas.height] = [96, 24];
+  const draw = canvas.getContext("2d", { willReadFrequently: true });
+  if (!draw) throw new Error("this browser cannot draw");
+  draw.drawImage(image, 0, 0, canvas.width, canvas.height);
+  image.close();
+  return standingOut(draw.getImageData(0, 0, canvas.width, canvas.height).data);
+}
 
 /**
  * The middle of an image in the shape a profile shows, and no larger than needed. Drawing it anew

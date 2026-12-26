@@ -1,7 +1,14 @@
 import { expect, test } from "vite-plus/test";
 import { previewSvg } from "./svg.ts";
 
-const base = { label: "Listening on fmtracker", title: "elis", plays: 1, artists: [], face: null };
+const base = {
+  label: "Listening on fmtracker",
+  title: "elis",
+  plays: 1,
+  artists: [],
+  face: null,
+  accent: null,
+};
 
 test("names the font cannot write are left out, and the others keep their places", () => {
   const svg = previewSvg({ ...base, artists: ["Björk", "米津玄師", "КОНЕЦ", "🔥", "Łódź"] });

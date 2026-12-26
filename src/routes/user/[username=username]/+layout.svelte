@@ -22,6 +22,7 @@
   import NowPlaying from "#lib/components/NowPlaying.svelte";
   import Stat from "#lib/components/Stat.svelte";
   import Tabs from "#lib/components/Tabs.svelte";
+  import { accentStyle } from "#lib/accent.ts";
   import { count, date, listeningTime } from "#lib/format.ts";
   import { nameOf, ownImage } from "#lib/people.ts";
 
@@ -56,7 +57,7 @@
   );
 </script>
 
-<div class="flex flex-col gap-8">
+<div class="flex flex-col gap-8" style={accentStyle(profile.accent_color)}>
   <header class="relative flex flex-col gap-5">
     {#if profile.banner}
       <Backdrop image={profile.banner} />

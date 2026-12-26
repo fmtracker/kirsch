@@ -1,5 +1,6 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
+  import AccentForm from "#lib/components/AccentForm.svelte";
   import Button from "#lib/components/Button.svelte";
   import Field from "#lib/components/Field.svelte";
   import Head from "#lib/components/Head.svelte";
@@ -65,6 +66,8 @@
     current={data.user.banner}
   />
 </section>
+
+<AccentForm user={data.user} failed={failed("accent")} saved={saved("accent") === true} />
 
 <form
   method="POST"

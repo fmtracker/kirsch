@@ -29,6 +29,23 @@ export const actions: Actions = {
     );
   },
 
+  accent: async (event) => {
+    await requireUser(event);
+    const form = await event.request.formData();
+    const choice = field(form, "accent");
+    const bannerColor = field(form, "banner_color");
+    return attempt(
+      async () => {
+        await event.locals.femme.updateMe({
+          accent: choice === "custom" ? field(form, "custom") : choice,
+          ...(bannerColor ? { banner_color: bannerColor } : {}),
+        });
+        return { saved: "accent" };
+      },
+      { of: "accent" },
+    );
+  },
+
   about: async (event) => {
     await requireUser(event);
     const form = await event.request.formData();

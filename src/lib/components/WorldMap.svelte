@@ -18,9 +18,9 @@
   const total = $derived(countries.reduce((sum, country) => sum + country.plays, 0));
   const shown = $derived(countries.find((country) => country.name === active));
 
-  const low = "#17405c";
   const middle = "var(--color-accent)";
-  const high = "#eaf7ff";
+  const low = `color-mix(in oklab, ${middle} 45%, black)`;
+  const high = `color-mix(in oklab, ${middle} 10%, white)`;
 
   /** The same colour as the legend's gradient at that place. */
   function shade(plays: number) {

@@ -5,6 +5,7 @@ import { read } from "$app/server";
 import { type Span, spanKey, spanName, spanRange } from "../../wrapped.ts";
 import { ArtStore, artOf, artResponse } from "../art.ts";
 import type { Femme } from "../femme/client.ts";
+import type { Profile } from "../femme/schemas.ts";
 import { withLocale } from "../locale.ts";
 import light from "./manrope-light.ttf?url";
 import medium from "./manrope-medium.ttf?url";
@@ -41,7 +42,12 @@ async function draw(preview: Preview): Promise<Uint8Array<ArrayBuffer>> {
   }
 }
 
-async function load(femme: Femme, username: string, span: Span | null, now: number) {
+async function load(
+  femme: Femme,
+  { username, accent_color }: Pick<Profile, "username" | "accent_color">,
+  span: Span | null,
+  now: number,
+) {
   // Everyone gets the same picture, so it cannot follow the visitor's time zone.
   const range = span ? { ...spanRange(span, "UTC"), tz: "UTC" } : {};
   const [summary, { items }] = await Promise.all([
@@ -60,6 +66,7 @@ async function load(femme: Femme, username: string, span: Span | null, now: numb
       title: span ? spanName(span) : username,
       plays: summary.plays,
       artists: items.map((artist) => artist.name),
+      accent: accent_color,
       face: shown && `data:${shown.type};base64,${Buffer.from(shown.body).toString("base64")}`,
     }),
     type: "image/png",
@@ -73,8 +80,8 @@ export async function previewResponse(femme: Femme, name: string, span: Span | n
   const now = Math.floor(Date.now() / 1000);
   if (span && spanRange(span, "UTC").from > now) error(404, "That time has not come yet");
   // Asked every time, so a profile that became private or was deleted is gone at once.
-  const { username } = await femme.getProfile(name);
-  const key = `${username} ${span ? spanKey(span) : ""}`;
-  const picture = await previews.get(key, () => load(femme, username, span, now));
+  const profile = await femme.getProfile(name);
+  const key = `${profile.username} ${span ? spanKey(span) : ""} ${profile.accent_color}`;
+  const picture = await previews.get(key, () => load(femme, profile, span, now));
   return artResponse(picture, `public, max-age=${picture.placeholder ? 300 : 3600}`);
 }

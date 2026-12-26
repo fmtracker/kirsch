@@ -128,6 +128,9 @@ export function createFemme(options: {
       username?: string;
       display_name?: string;
       about?: string;
+      /** `default`, `banner` or a colour. */
+      accent?: string;
+      banner_color?: string;
     }) => read(s.user, "PATCH", "/v1/me", { json }),
     setPicture: (kind: "avatar" | "banner", body: Uint8Array<ArrayBuffer>) =>
       done("PUT", `/v1/me/${kind}`, { body }),
