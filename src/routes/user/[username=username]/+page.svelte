@@ -23,7 +23,7 @@
 
 <Head
   title={name}
-  description="What {name} listens to: {count(data.profile.plays)} plays on fmtracker."
+  description="What {name} listens to: {plural(data.profile.plays, 'play')} on fmtracker."
 />
 
 {#if data.profile.plays === 0}

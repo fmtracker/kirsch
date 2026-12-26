@@ -17,9 +17,10 @@
 
 <Head
   title="{album.title} by {album.artist.name}"
-  description="{album.title} by {album.artist.name}: {count(album.plays)} plays by {count(
+  description="{album.title} by {album.artist.name}: {plural(album.plays, 'play')} by {plural(
     album.listeners,
-  )} listeners."
+    'listener',
+  )}."
   image="/art/albums/{album.id}?size=large"
 />
 

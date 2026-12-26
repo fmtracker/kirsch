@@ -11,7 +11,7 @@
   import Stat from "#lib/components/Stat.svelte";
   import YourPlays from "#lib/components/YourPlays.svelte";
   import { countryName } from "#lib/countries.ts";
-  import { count } from "#lib/format.ts";
+  import { count, plural } from "#lib/format.ts";
 
   let { data } = $props();
 
@@ -20,9 +20,10 @@
 
 <Head
   title={artist.name}
-  description="{artist.name} on fmtracker: {count(artist.plays)} plays by {count(
+  description="{artist.name} on fmtracker: {plural(artist.plays, 'play')} by {plural(
     artist.listeners,
-  )} listeners."
+    'listener',
+  )}."
   image="/art/artists/{artist.id}?size=large"
 />
 

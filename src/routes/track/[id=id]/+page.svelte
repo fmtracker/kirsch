@@ -9,7 +9,7 @@
   import OwnCover from "#lib/components/OwnCover.svelte";
   import Stat from "#lib/components/Stat.svelte";
   import YourPlays from "#lib/components/YourPlays.svelte";
-  import { count, duration } from "#lib/format.ts";
+  import { count, duration, plural } from "#lib/format.ts";
 
   let { data } = $props();
 
@@ -23,9 +23,10 @@
 
 <Head
   title="{track.title} by {track.artist.name}"
-  description="{track.title} by {track.artist.name}: {count(track.plays)} plays by {count(
+  description="{track.title} by {track.artist.name}: {plural(track.plays, 'play')} by {plural(
     track.listeners,
-  )} listeners."
+    'listener',
+  )}."
   image="/art/{art.kind}/{art.id}?size=large"
 />
 
