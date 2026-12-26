@@ -1,0 +1,123 @@
+<script lang="ts">
+  import { page } from "$app/state";
+  import Art from "#lib/components/Art.svelte";
+  import Button from "#lib/components/Button.svelte";
+  import Empty from "#lib/components/Empty.svelte";
+  import Head from "#lib/components/Head.svelte";
+  import Tabs from "#lib/components/Tabs.svelte";
+  import { withQuery } from "#lib/page.ts";
+
+  let { data } = $props();
+
+  const kinds = [
+    { kind: null, name: "All" },
+    { kind: "artists", name: "Artists" },
+    { kind: "albums", name: "Albums" },
+    { kind: "tracks", name: "Tracks" },
+    { kind: "users", name: "Listeners" },
+  ];
+  const groups = $derived(
+    data.found
+      ? [
+          {
+            name: "Artists",
+            rows: data.found.artists.map((a) => ({
+              href: `/artist/${a.id}`,
+              name: a.name,
+              sub: "",
+              art: { kind: "artists" as const, id: a.id },
+            })),
+          },
+          {
+            name: "Albums",
+            rows: data.found.albums.map((a) => ({
+              href: `/album/${a.id}`,
+              name: a.name,
+              sub: a.artist?.name ?? "",
+              art: { kind: "albums" as const, id: a.id },
+            })),
+          },
+          {
+            name: "Tracks",
+            rows: data.found.tracks.map((t) => ({
+              href: `/track/${t.id}`,
+              name: t.name,
+              sub: t.artist?.name ?? "",
+              art: undefined,
+            })),
+          },
+          {
+            name: "Listeners",
+            rows: data.found.users.map((u) => ({
+              href: `/user/${u.username}`,
+              name: u.username,
+              sub: "",
+              art: undefined,
+            })),
+          },
+        ].filter((group) => group.rows.length > 0)
+      : [],
+  );
+</script>
+
+<Head
+  title={data.q ? `Search for ${data.q}` : "Search"}
+  description="Search artists, albums, tracks and listeners."
+/>
+
+<div class="flex flex-col gap-5">
+  <h1>Search</h1>
+  <form role="search" action="/search" class="flex max-w-xl gap-2">
+    <input
+      class="input"
+      type="search"
+      name="q"
+      value={data.q}
+      aria-label="Search fmtracker"
+      placeholder="Artists, albums, tracks, listeners"
+    />
+    {#if data.kind}
+      <input type="hidden" name="kind" value={data.kind} />
+    {/if}
+    <Button type="submit">Search</Button>
+  </form>
+
+  {#if data.found}
+    <Tabs
+      label="Kind"
+      tabs={kinds.map(({ kind, name }) => ({
+        href: withQuery(page.url, { kind }),
+        name,
+        current: kind === data.kind,
+      }))}
+    />
+    {#if groups.length === 0}
+      <Empty>Nothing found for "{data.q}".</Empty>
+    {/if}
+    {#each groups as group (group.name)}
+      <section class="flex flex-col gap-3">
+        <h2>{group.name}</h2>
+        <ul class="card grid gap-x-5 md:grid-cols-2">
+          {#each group.rows as row (row.href)}
+            <li class="min-w-0">
+              <a
+                href={row.href}
+                class="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-graphite"
+              >
+                {#if row.art}
+                  <Art kind={row.art.kind} id={row.art.id} size={44} />
+                {/if}
+                <span class="min-w-0">
+                  <span class="block truncate text-white">{row.name}</span>
+                  {#if row.sub}
+                    <span class="block truncate text-small text-cloud">{row.sub}</span>
+                  {/if}
+                </span>
+              </a>
+            </li>
+          {/each}
+        </ul>
+      </section>
+    {/each}
+  {/if}
+</div>

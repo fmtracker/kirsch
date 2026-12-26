@@ -1,0 +1,3 @@
+[install]
+# Releases younger than a day are not installed.
+minimumReleaseAge = 86400

@@ -1,0 +1,102 @@
+<script lang="ts">
+  import ArtGrid from "#lib/components/ArtGrid.svelte";
+  import Block from "#lib/components/Block.svelte";
+  import Empty from "#lib/components/Empty.svelte";
+  import Head from "#lib/components/Head.svelte";
+  import ListeningClock from "#lib/components/ListeningClock.svelte";
+  import PeriodPicker from "#lib/components/PeriodPicker.svelte";
+  import PlayRow from "#lib/components/PlayRow.svelte";
+  import RankList from "#lib/components/RankList.svelte";
+  import Stat from "#lib/components/Stat.svelte";
+  import { count, plural } from "#lib/format.ts";
+  import { periodNames } from "#lib/period.ts";
+  import { ranked } from "#lib/ranked.ts";
+
+  let { data } = $props();
+
+  const name = $derived(data.profile.username);
+  const span = $derived(
+    data.period === "all" ? "" : ` in the last ${periodNames[data.period].toLowerCase()}`,
+  );
+</script>
+
+<Head
+  title={name}
+  description="What {name} listens to: {count(data.profile.plays)} plays on fmtracker."
+/>
+
+{#if data.profile.plays === 0}
+  <Empty>
+    {#if data.own}
+      No plays yet. <a class="link" href="/settings/players">Connect a player</a> or
+      <a class="link" href="/settings/import">import your history</a>.
+    {:else}
+      {name} has not played anything yet.
+    {/if}
+  </Empty>
+{:else}
+  <div class="sections">
+    <div class="flex flex-col gap-5">
+      <PeriodPicker current={data.period} />
+      {#if data.summary.plays === 0}
+        <Empty>No plays{span}. <a class="link" href="?period=all">See all time</a></Empty>
+      {:else}
+        <dl class="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6">
+          <Stat label="Plays" value={count(data.summary.plays)} />
+          <Stat label="Artists" value={count(data.summary.artists)} />
+          <Stat label="Albums" value={count(data.summary.albums)} />
+          <Stat label="Tracks" value={count(data.summary.tracks)} />
+          <Stat label="Longest streak" value={plural(data.summary.longest_streak_days, "day")} />
+          <Stat label="Current streak" value={plural(data.summary.current_streak_days, "day")} />
+        </dl>
+      {/if}
+    </div>
+
+    {#if data.summary.plays > 0}
+      <section class="flex flex-col gap-3">
+        <h2>Top artists</h2>
+        <Block of={data.artists} height="h-80">
+          {#snippet children(top)}<ArtGrid items={ranked("artists", top.items)} />{/snippet}
+        </Block>
+      </section>
+
+      <section class="flex flex-col gap-3">
+        <h2>Top albums</h2>
+        <Block of={data.albums} height="h-80">
+          {#snippet children(top)}<ArtGrid items={ranked("albums", top.items)} />{/snippet}
+        </Block>
+      </section>
+
+      <div class="grid gap-5 lg:grid-cols-2">
+        <section class="flex min-w-0 flex-col gap-3">
+          <h2>Top tracks</h2>
+          <Block of={data.tracks} height="h-96">
+            {#snippet children(top)}
+              <div class="card"><RankList items={ranked("tracks", top.items)} /></div>
+            {/snippet}
+          </Block>
+        </section>
+        <section class="flex min-w-0 flex-col gap-3">
+          <h2>Listening clock</h2>
+          <Block of={data.hours} height="h-96">
+            {#snippet children(hours)}
+              <div class="card"><ListeningClock {hours} class="mx-auto max-w-sm" /></div>
+            {/snippet}
+          </Block>
+        </section>
+      </div>
+    {/if}
+
+    <section class="flex flex-col gap-3">
+      <div class="flex items-baseline justify-between">
+        <h2>Last plays</h2>
+        <a class="link text-small" href="/user/{name}/library">All plays</a>
+      </div>
+      <ul class="card">
+        {#each data.recent as play (play.id)}
+          <PlayRow {play} now={data.now} timeZone={data.timeZone} owner={data.own} />
+        {/each}
+      </ul>
+    </section>
+  </div>
+{/if}

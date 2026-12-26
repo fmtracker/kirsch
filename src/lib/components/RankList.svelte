@@ -1,0 +1,55 @@
+<script lang="ts">
+  import { count, plural } from "#lib/format.ts";
+  import type { Ranked } from "#lib/items.ts";
+  import Art from "./Art.svelte";
+
+  type Props = { items: Ranked[]; start?: number; unit?: string };
+  let { items, start = 1, unit = "play" }: Props = $props();
+
+  const most = $derived(Math.max(1, ...items.map((item) => item.count)));
+</script>
+
+<ol class="flex flex-col" {start}>
+  {#each items as item, index (item.key)}
+    <li class="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-graphite">
+      <span class="w-7 shrink-0 text-right text-small text-smoke tabular-nums">
+        {start + index}
+      </span>
+      {#if item.art}
+        <Art kind={item.art.kind} id={item.art.id} size={40} />
+      {/if}
+      <span class="min-w-0 flex-1">
+        <span class="flex items-baseline justify-between gap-3">
+          <span class="min-w-0 truncate">
+            {#if item.href}
+              <a class="quiet-link text-white" href={item.href}>{item.name}</a>
+            {:else}
+              <span class="text-white">{item.name}</span>
+            {/if}
+            {#if item.sub}
+              <span class="text-small text-cloud">
+                {#if item.subHref}
+                  <a class="quiet-link" href={item.subHref}>{item.sub}</a>
+                {:else}
+                  {item.sub}
+                {/if}
+              </span>
+            {/if}
+          </span>
+          <span
+            class="shrink-0 text-small text-cloud tabular-nums"
+            title={plural(item.count, unit)}
+          >
+            {count(item.count)}<span class="sr-only">{unit}s</span>
+          </span>
+        </span>
+        <span class="mt-1 block h-1 rounded-full bg-graphite" aria-hidden="true">
+          <span
+            class="block h-full rounded-full bg-teal"
+            style:width="{(item.count / most) * 100}%"
+          ></span>
+        </span>
+      </span>
+    </li>
+  {/each}
+</ol>

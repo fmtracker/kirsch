@@ -1,0 +1,55 @@
+<script lang="ts">
+  import { page } from "$app/state";
+  import NowPlaying from "#lib/components/NowPlaying.svelte";
+  import Stat from "#lib/components/Stat.svelte";
+  import Tabs from "#lib/components/Tabs.svelte";
+  import { count, date, listeningTime } from "#lib/format.ts";
+
+  let { data, children } = $props();
+
+  const profile = $derived(data.profile);
+  const time = $derived(
+    listeningTime(profile.listening_ms, profile.unknown_duration_plays, profile.plays),
+  );
+  const base = $derived(`/user/${profile.username}`);
+  const tabs = $derived(
+    [
+      { path: "", name: "Overview" },
+      { path: "/library", name: "Library" },
+      { path: "/top/artists", name: "Top" },
+      { path: "/report", name: "Report" },
+      { path: "/loved", name: "Loved" },
+    ].map(({ path, name }) => ({
+      href: base + path,
+      name,
+      current: path.startsWith("/top")
+        ? page.url.pathname.startsWith(`${base}/top/`)
+        : page.url.pathname === base + path,
+    })),
+  );
+</script>
+
+<div class="flex flex-col gap-8">
+  <header class="flex flex-col gap-5">
+    <div class="flex flex-wrap items-end justify-between gap-5">
+      <div>
+        <h1 class="text-head font-light">{profile.username}</h1>
+        <p class="text-small text-smoke">Member since {date(profile.created_at, data.timeZone)}</p>
+        {#if data.sharedTaste !== null}
+          <p class="text-small text-violet">
+            {Math.round(data.sharedTaste)}% shared taste with you
+          </p>
+        {/if}
+      </div>
+      <dl class="flex gap-10">
+        <Stat label="Plays" value={count(profile.plays)} />
+        <Stat label="Listening time" value={time.value} note={time.note} />
+      </dl>
+    </div>
+    {#key profile.username}
+      <NowPlaying username={profile.username} initial={profile.now_playing} />
+    {/key}
+    <Tabs label="Profile" {tabs} />
+  </header>
+  {@render children()}
+</div>

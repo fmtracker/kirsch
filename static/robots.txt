@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /settings
+Disallow: /oauth
+Disallow: /connect
+Disallow: /api

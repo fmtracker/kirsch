@@ -1,0 +1,25 @@
+import { expect, test } from "vite-plus/test";
+import { duration, listeningTime, playedAt } from "./format.ts";
+
+test("listening time says how much of it is known", () => {
+  expect(listeningTime(468 * 3_600_000, 0, 9000)).toEqual({ value: "468 h", note: null });
+  expect(listeningTime(468 * 3_600_000, 150_975, 158_532)).toEqual({
+    value: "at least 468 h",
+    note: "Length unknown for 95% of plays",
+  });
+  expect(listeningTime(0, 12, 12)).toEqual({
+    value: "Unknown",
+    note: "No play has a known length",
+  });
+  expect(listeningTime(0, 0, 0)).toEqual({ value: "0 min", note: null });
+});
+
+test("lengths and times of plays", () => {
+  expect(duration(225_000)).toBe("3:45");
+  expect(duration(3_723_000)).toBe("1:02:03");
+  const now = Date.parse("2026-03-10T12:00:00Z") / 1000;
+  expect(playedAt(now - 30, now, "UTC")).toBe("just now");
+  expect(playedAt(now - 7200, now, "UTC")).toBe("2 h ago");
+  expect(playedAt(now - 3 * 86_400, now, "Asia/Tokyo")).toBe("Mar 7, 21:00");
+  expect(playedAt(now - 400 * 86_400, now, "UTC")).toBe("Feb 3, 2025");
+});

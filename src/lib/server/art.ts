@@ -1,0 +1,98 @@
+/**
+ * femme fetches at most 8 covers at once and answers the rest with a placeholder that browsers
+ * keep. So browsers ask this server, which queues and caches them.
+ */
+export type Picture = { body: Uint8Array<ArrayBuffer>; type: string; placeholder: boolean };
+
+const hour = 3_600_000;
+
+export const placeholder: Picture = {
+  body: new TextEncoder().encode(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#0e0f11"/><g fill="none" stroke="#303438" stroke-width="2"><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="18"/><circle cx="50" cy="50" r="6"/></g></svg>',
+  ),
+  type: "image/svg+xml",
+  placeholder: true,
+};
+
+export class ArtStore {
+  readonly #limit: number;
+  readonly #maxBytes: number;
+  readonly #now: () => number;
+  /** Oldest use first, which is the order a Map keeps. */
+  readonly #cache = new Map<string, { picture: Picture; expires: number }>();
+  readonly #loading = new Map<string, Promise<Picture>>();
+  readonly #waiting: (() => void)[] = [];
+  #running = 0;
+  #bytes = 0;
+
+  constructor({ limit = 6, maxBytes = 64 * 1024 * 1024, now = Date.now } = {}) {
+    this.#limit = limit;
+    this.#maxBytes = maxBytes;
+    this.#now = now;
+  }
+
+  async get(key: string, load: () => Promise<Picture>): Promise<Picture> {
+    const cached = this.#cache.get(key);
+    if (cached) {
+      this.#cache.delete(key);
+      if (cached.expires > this.#now()) {
+        this.#cache.set(key, cached);
+        return cached.picture;
+      }
+      this.#bytes -= cached.picture.body.byteLength;
+    }
+    let loading = this.#loading.get(key);
+    if (!loading) {
+      loading = this.#queued(key, load).finally(() => this.#loading.delete(key));
+      this.#loading.set(key, loading);
+    }
+    return loading;
+  }
+
+  async #queued(key: string, load: () => Promise<Picture>): Promise<Picture> {
+    if (this.#running >= this.#limit) {
+      // Whoever finishes hands its place over.
+      await new Promise<void>((resolve) => this.#waiting.push(resolve));
+    } else {
+      this.#running += 1;
+    }
+    try {
+      const picture = await load();
+      this.#keep(key, picture);
+      return picture;
+    } finally {
+      const next = this.#waiting.shift();
+      if (next) next();
+      else this.#running -= 1;
+    }
+  }
+
+  #keep(key: string, picture: Picture) {
+    const size = picture.body.byteLength;
+    if (size > this.#maxBytes) return;
+    this.#cache.set(key, {
+      picture,
+      // Art that is missing now may be found soon.
+      expires: this.#now() + (picture.placeholder ? hour / 12 : 24 * hour),
+    });
+    this.#bytes += size;
+    for (const [oldest, entry] of this.#cache) {
+      if (this.#bytes <= this.#maxBytes) break;
+      this.#cache.delete(oldest);
+      this.#bytes -= entry.picture.body.byteLength;
+    }
+  }
+}
+
+export const art = new ArtStore();
+
+export function artResponse(picture: Picture, cacheControl: string): Response {
+  return new Response(picture.body, {
+    headers: {
+      "content-type": picture.type,
+      "cache-control": cacheControl,
+      // An image from femme is shown, never run.
+      "content-security-policy": "default-src 'none'",
+    },
+  });
+}

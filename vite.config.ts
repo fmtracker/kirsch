@@ -1,0 +1,36 @@
+import adapter from "@sveltejs/adapter-node";
+import { sveltekit } from "@sveltejs/kit/vite";
+import tailwindcss from "@tailwindcss/vite";
+import { defineConfig } from "vite-plus";
+
+export default defineConfig({
+  plugins: [
+    tailwindcss(),
+    sveltekit({
+      adapter: adapter(),
+      compilerOptions: {
+        runes: ({ filename }) =>
+          filename.split(/[/\\]/).includes("node_modules") ? undefined : true,
+      },
+      // No form-action: approving an app redirects a form post to that app's address.
+      csp: {
+        mode: "auto",
+        directives: {
+          "default-src": ["self"],
+          "img-src": ["self", "data:", "blob:"],
+          "style-src": ["self", "unsafe-inline"],
+          "object-src": ["none"],
+          "base-uri": ["none"],
+          "frame-ancestors": ["none"],
+        },
+      },
+    }),
+  ],
+  test: { include: ["src/**/*.test.ts"] },
+  fmt: { ignorePatterns: ["DESIGN.md", "design-tokens.json"] },
+  lint: {
+    options: { typeAware: true },
+    rules: { "no-console": ["error", { allow: ["error"] }] },
+    overrides: [{ files: ["**/*.svelte", "**/*.svelte.ts"], env: { svelte: true } }],
+  },
+});

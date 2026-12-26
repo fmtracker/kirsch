@@ -1,0 +1,107 @@
+import { expect, login, newAccount, play, send, signedIn, test } from "./fixtures.ts";
+
+test("now playing appears on an open profile without a reload", async ({ page, request }) => {
+  const account = await newAccount(request);
+  await play(request, account, [{ artist: "Portishead", title: "Roads", ago: 4000 }]);
+  await page.goto(`/user/${account.username}`);
+  const panel = page.getByText("Listening now with e2e");
+  await expect(panel).toBeHidden();
+  await page.waitForLoadState("networkidle").catch(() => {});
+
+  await send(request, "PUT", "/v1/now-playing", account.token, {
+    artist: "Björk",
+    title: "Hunter",
+    client: "e2e",
+  });
+  await expect(panel).toBeVisible({ timeout: 3000 });
+});
+
+test("love stays, a play can be edited and deleted", async ({ page, request }) => {
+  const account = await newAccount(request);
+  await play(request, account, [
+    { artist: "Burial", title: "Archangel", ago: 600 },
+    { artist: "Burial", title: "Near Dark", ago: 1200 },
+  ]);
+  await signedIn(page, account);
+  await page.goto(`/user/${account.username}/library`);
+
+  const love = page.getByRole("button", { name: "Love Archangel" });
+  const stored = page.waitForResponse((response) => response.url().includes("/api/loves/"));
+  await love.click();
+  expect((await stored).status()).toBe(204);
+  await page.reload();
+  await expect(love).toHaveAttribute("aria-pressed", "true");
+
+  await page.getByRole("button", { name: "Change this play of Near Dark" }).click();
+  await page.getByRole("button", { name: "Edit" }).click();
+  const editor = page.getByRole("dialog", { name: "Edit this play" });
+  await editor.getByLabel("Track").fill("Ghost Hardware");
+  await editor.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("link", { name: "Ghost Hardware" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Change this play of Ghost Hardware" }).click();
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Delete this play?" })
+    .getByRole("button", { name: "Delete" })
+    .click();
+  await expect(page.getByRole("link", { name: "Ghost Hardware" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Archangel" })).toBeVisible();
+});
+
+test("the period changes the numbers, and going back brings the old ones", async ({
+  page,
+  request,
+}) => {
+  const account = await newAccount(request);
+  await play(request, account, [
+    { artist: "Burial", title: "Archangel", ago: 3600 },
+    { artist: "Burial", title: "Near Dark", ago: 20 * 86_400 },
+  ]);
+  await page.goto(`/user/${account.username}`);
+  // The number under the label "Plays" of the period, not of the whole profile.
+  const plays = page.locator("dl").nth(1).locator("dd").first();
+  await expect(plays).toHaveText("2");
+  await page.getByRole("link", { name: "7 days" }).click();
+  await expect(page).toHaveURL(/period=7d/);
+  await expect(plays).toHaveText("1");
+  await page.goBack();
+  await expect(plays).toHaveText("2");
+});
+
+test("a private profile is missing to everyone but its owner", async ({ page, request }) => {
+  const visitor = await page.goto("/user/pia");
+  expect(visitor?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "Nothing here" })).toBeVisible();
+
+  await signedIn(page, await login(request, "ada"));
+  expect((await page.goto("/user/pia"))?.status()).toBe(404);
+
+  await page.context().clearCookies();
+  await signedIn(page, await login(request, "pia"));
+  expect((await page.goto("/user/pia"))?.status()).toBe(200);
+  await expect(page.getByRole("heading", { name: "pia" })).toBeVisible();
+});
+
+test("a page with 50 covers shows every one", async ({ page, request }) => {
+  const account = await newAccount(request);
+  await play(
+    request,
+    account,
+    Array.from({ length: 50 }, (_, i) => ({
+      artist: `Cover Artist ${i}`,
+      title: "Song",
+      album: `Cover Album ${i}`,
+      ago: 600 + i * 300,
+    })),
+  );
+  await page.goto(`/user/${account.username}/top/albums?period=all`);
+  const images = page.locator("main ol img");
+  await expect(images).toHaveCount(50);
+  for (const image of await images.all()) {
+    await image.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth))
+      .toBeGreaterThan(0);
+  }
+});

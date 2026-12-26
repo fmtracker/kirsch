@@ -1,0 +1,12 @@
+node_modules
+build
+.svelte-kit
+.devenv
+.git
+e2e
+test-results
+playwright-report
+graphify-out
+.codegraph
+.omp
+.env*

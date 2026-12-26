@@ -1,0 +1,203 @@
+/** femme's answers, as in its openapi.yaml. Parsing them is what catches drift. */
+import * as v from "valibot";
+
+const int = v.pipe(v.number(), v.integer());
+const text = v.string();
+const named = v.object({ id: int, name: text });
+const titled = v.object({ id: int, title: text });
+const playRow = v.object({ id: int, name: text, plays: int, listeners: int });
+const totals = { plays: int, listening_ms: int, unknown_duration_plays: int };
+
+export const apiError = v.object({ error: v.object({ code: text, message: text }) });
+
+export const user = v.object({ username: text, is_private: v.boolean(), created_at: int });
+export const session = v.object({ token: text, user });
+
+const tokenFields = {
+  id: int,
+  kind: v.picklist(["api", "lastfm"]),
+  name: v.nullable(text),
+  created_at: int,
+};
+export const tokens = v.object({ tokens: v.array(v.object(tokenFields)) });
+export const createdToken = v.object({ ...tokenFields, token: text });
+
+export const nowPlaying = v.object({
+  artist: named,
+  track: titled,
+  album: v.nullable(titled),
+  client: v.nullable(text),
+  started_at: int,
+  cover: v.nullable(text),
+});
+
+export const profile = v.object({
+  username: text,
+  created_at: int,
+  ...totals,
+  now_playing: v.nullable(nowPlaying),
+});
+
+export const scrobble = v.object({
+  id: int,
+  listened_at: int,
+  artist: named,
+  track: v.object({ id: int, title: text, loved: v.boolean() }),
+  album: v.nullable(titled),
+  client: v.nullable(text),
+  source: v.picklist(["native", "listenbrainz", "lastfm", "import"]),
+  cover: v.nullable(text),
+});
+export const history = v.object({ scrobbles: v.array(scrobble), next: v.nullable(text) });
+
+export const summary = v.object({
+  ...totals,
+  artists: int,
+  albums: int,
+  tracks: int,
+  first_at: v.nullable(int),
+  last_at: v.nullable(int),
+  longest_streak_days: int,
+  current_streak_days: int,
+});
+
+export const activity = v.array(v.object({ bucket: v.union([text, int]), ...totals }));
+
+export const top = v.object({
+  items: v.array(
+    v.object({ id: v.optional(int), name: text, artist: v.optional(text), ...totals }),
+  ),
+});
+
+export const chart = v.object({
+  items: v.array(v.object({ ...playRow.entries, artist: v.optional(text) })),
+});
+export const artistTop = v.object({ items: v.array(playRow) });
+export const albumTracks = v.object({
+  items: v.array(
+    v.object({
+      id: int,
+      title: text,
+      artist: named,
+      duration_ms: v.nullable(int),
+      plays: int,
+      listeners: int,
+    }),
+  ),
+});
+export const listeners = v.object({ items: v.array(v.object({ username: text, plays: int })) });
+export const userSearch = v.object({
+  users: v.array(v.object({ username: text, created_at: int })),
+});
+
+const genre = v.object({ id: int, name: text, votes: int });
+const you = v.nullable(
+  v.object({ plays: int, first_at: v.nullable(int), last_at: v.nullable(int), loved: v.boolean() }),
+);
+const detail = { mbid: v.nullable(text), genres: v.array(genre), plays: int, listeners: int, you };
+
+export const artist = v.object({ id: int, name: text, country: v.nullable(text), ...detail });
+export const album = v.object({
+  id: int,
+  title: text,
+  artist: named,
+  release_year: v.nullable(int),
+  ...detail,
+});
+export const track = v.object({
+  id: int,
+  title: text,
+  artist: named,
+  duration_ms: v.nullable(int),
+  release_year: v.nullable(int),
+  ...detail,
+});
+
+const found = v.object({ id: int, name: text, artist: v.optional(named), mbid: v.optional(text) });
+export const search = v.object({
+  artists: v.optional(v.array(found)),
+  albums: v.optional(v.array(found)),
+  tracks: v.optional(v.array(found)),
+});
+
+export const genres = v.object({ genres: v.array(named) });
+export const genrePage = v.object({
+  id: int,
+  name: text,
+  top_artists: v.array(v.object({ id: int, name: text, plays: int })),
+  related: v.array(v.object({ id: int, name: text, score: v.number() })),
+});
+
+export const neighbours = v.array(
+  v.object({
+    username: text,
+    shared_taste: v.number(),
+    shared_artists: v.array(text),
+    shared_genres: v.array(text),
+  }),
+);
+export const similarity = v.object({ username: text, shared_taste: v.nullable(v.number()) });
+export const recommendations = v.object({
+  status: v.picklist(["ready", "not_enough_data"]),
+  items: v.array(
+    v.object({
+      item: v.object({ id: int, name: text, artist: v.optional(text) }),
+      score: v.number(),
+      because_genres: v.array(text),
+    }),
+  ),
+});
+
+export const loves = v.object({
+  items: v.array(v.object({ id: int, name: text, artist: v.nullable(text), loved_at: int })),
+  next: v.nullable(text),
+});
+
+const correctionName = v.object({ artist: text, title: v.optional(v.nullable(text)) });
+export const correction = v.object({
+  id: int,
+  kind: v.picklist(["artists", "albums", "tracks"]),
+  from: correctionName,
+  to: correctionName,
+});
+export const corrections = v.object({ corrections: v.array(correction) });
+
+export const fileImport = v.object({
+  id: int,
+  created_at: int,
+  finished_at: v.nullable(int),
+  total: int,
+  accepted: int,
+  duplicates: int,
+  ignored: int,
+});
+export const imports = v.object({ imports: v.array(fileImport) });
+export const deleted = v.object({ deleted: int });
+export const batch = v.object({ results: v.array(text) });
+
+export const app = v.object({
+  id: int,
+  client_id: text,
+  name: text,
+  redirect_uris: v.array(text),
+  created_at: int,
+});
+export const apps = v.object({ apps: v.array(app) });
+export const aboutApp = v.object({ name: text, owner: text });
+export const redirectTo = v.object({ redirect_to: text });
+export const device = v.object({ name: text, owner: text, scope: text });
+export const authorizations = v.object({
+  authorizations: v.array(
+    v.object({ client_id: text, name: text, owner: text, scope: text, created_at: int }),
+  ),
+});
+
+export type User = v.InferOutput<typeof user>;
+export type NowPlaying = v.InferOutput<typeof nowPlaying>;
+export type Profile = v.InferOutput<typeof profile>;
+export type Scrobble = v.InferOutput<typeof scrobble>;
+export type Summary = v.InferOutput<typeof summary>;
+export type Bucket = v.InferOutput<typeof activity>[number];
+export type TopItem = v.InferOutput<typeof top>["items"][number];
+export type Import = v.InferOutput<typeof fileImport>;
+export type Correction = v.InferOutput<typeof correction>;

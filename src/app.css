@@ -1,0 +1,211 @@
+@import "tailwindcss";
+@import "@fontsource-variable/manrope";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* Spacing tokens of DESIGN.md are left out: Tailwind's 4px base already is that scale. */
+@theme {
+  --color-*: initial;
+  --color-void: #000000;
+  --color-obsidian: #0e0f11;
+  --color-carbon: #141617;
+  --color-graphite: #1d2023;
+  --color-slate: #21223a;
+  --color-ash: #303438;
+  --color-steel: #3a3d40;
+  --color-fog: #61626b;
+  --color-smoke: #8d8d96;
+  --color-cloud: #a1a1aa;
+  --color-silver: #cfcfd3;
+  --color-white: #ffffff;
+  --color-violet: #b6abff;
+  --color-live: #eef35f;
+  --color-teal: #00cbaa;
+  --color-fault: #ff8f85;
+
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --text-caption: 12px;
+  --text-caption--line-height: 1.5;
+  --text-small: 14px;
+  --text-small--line-height: 1.5;
+  --text-body: 16px;
+  --text-body--line-height: 1.6;
+  --text-sub: 20px;
+  --text-sub--line-height: 1.29;
+  --text-title: 32px;
+  --text-title--line-height: 1.13;
+  --text-title--letter-spacing: -0.02em;
+  --text-head: 48px;
+  --text-head--line-height: 1.15;
+  --text-head--letter-spacing: -0.01em;
+  --text-display: 68px;
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: -0.018em;
+
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 20px;
+  --shadow-hairline: inset 0 0 0 0.5px rgb(255 255 255 / 0.1);
+  --shadow-cta: inset 0 2.5px 0 -2px rgb(255 255 255 / 0.1);
+  --shadow-raised:
+    inset 0 2.5px 0 -2px rgb(255 255 255 / 0.15), inset 0 0 0 0.5px rgb(255 255 255 / 0.15);
+}
+
+@layer base {
+  html {
+    background: var(--color-void);
+    color: var(--color-silver);
+    color-scheme: dark;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    overflow-wrap: anywhere;
+  }
+  h1,
+  h2,
+  h3 {
+    color: var(--color-white);
+    font-weight: 500;
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: var(--text-title);
+    line-height: var(--text-title--line-height);
+    letter-spacing: var(--text-title--letter-spacing);
+  }
+  h2 {
+    font-size: var(--text-sub);
+    line-height: var(--text-sub--line-height);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-violet);
+    outline-offset: 2px;
+  }
+  button,
+  summary,
+  select {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  dialog {
+    color: inherit;
+    margin: auto;
+  }
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.75);
+  }
+  table {
+    border-collapse: collapse;
+  }
+}
+
+@layer components {
+  .page {
+    width: 100%;
+    max-width: 1248px;
+    margin-inline: auto;
+    padding-inline: 16px;
+  }
+  @media (width >= 768px) {
+    .page {
+      padding-inline: 24px;
+    }
+  }
+  /* Sections of a page stand 80px apart. */
+  .sections {
+    display: flex;
+    flex-direction: column;
+    gap: 80px;
+  }
+  .card {
+    background: var(--color-obsidian);
+    border-radius: var(--radius-xl);
+    padding: 20px;
+  }
+  @media (width >= 768px) {
+    .card {
+      padding: 32px;
+    }
+  }
+  .input {
+    width: 100%;
+    background: var(--color-carbon);
+    color: var(--color-white);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-hairline);
+    padding: 10px 12px;
+    min-height: 44px;
+  }
+  .input::placeholder {
+    color: var(--color-smoke);
+  }
+  .link {
+    color: var(--color-violet);
+  }
+  .link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .quiet-link:hover {
+    color: var(--color-white);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 50px;
+    background: var(--color-graphite);
+    box-shadow: var(--shadow-hairline);
+    color: var(--color-white);
+    padding: 6px 12px;
+    font-size: var(--text-caption);
+    font-weight: 500;
+    letter-spacing: 0.012em;
+  }
+  a.chip:hover {
+    background: var(--color-ash);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a,
+  button,
+  summary {
+    transition:
+      color 150ms,
+      background-color 150ms,
+      opacity 150ms;
+  }
+  .meter > span {
+    animation: meter 900ms ease-in-out infinite alternate;
+  }
+  .meter > span:nth-child(2) {
+    animation-delay: -600ms;
+  }
+  .meter > span:nth-child(3) {
+    animation-delay: -300ms;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+@keyframes meter {
+  from {
+    height: 25%;
+  }
+  to {
+    height: 100%;
+  }
+}

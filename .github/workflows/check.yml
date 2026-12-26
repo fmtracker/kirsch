@@ -1,0 +1,23 @@
+# The browser tests need a running femme and stay a local gate.
+name: check
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      # Picks Bun from bun.lock and installs.
+      - uses: voidzero-dev/setup-vp@v1.23.2
+        with:
+          node-version: "26"
+          cache: true
+      - run: vp run check
+      - run: vp run test
+      - run: vp run build

@@ -1,0 +1,114 @@
+<script lang="ts">
+  import { plural } from "#lib/format.ts";
+
+  type Props = { name: string; points: { label: string; value: number }[] };
+  let { name, points }: Props = $props();
+
+  let active = $state<number | null>(null);
+  const most = $derived(Math.max(1, ...points.map((point) => point.value)));
+  const shown = $derived(active === null ? null : points[active]);
+  const total = $derived(points.reduce((sum, point) => sum + point.value, 0));
+
+  function describe(point: { label: string; value: number }) {
+    return `${point.label}: ${plural(point.value, "play")}`;
+  }
+
+  function onkeydown(event: KeyboardEvent) {
+    const last = points.length - 1;
+    const from = active ?? last;
+    const to =
+      event.key === "ArrowLeft"
+        ? from - 1
+        : event.key === "ArrowRight"
+          ? from + 1
+          : event.key === "Home"
+            ? 0
+            : event.key === "End"
+              ? last
+              : null;
+    if (to === null) return;
+    event.preventDefault();
+    active = Math.min(last, Math.max(0, to));
+  }
+</script>
+
+<figure class="min-w-0">
+  <p class="h-6 text-small text-cloud tabular-nums" aria-hidden="true">
+    {shown ? describe(shown) : plural(total, "play")}
+  </p>
+  <div
+    role="slider"
+    tabindex="0"
+    aria-label={name}
+    aria-valuemin={0}
+    aria-valuemax={Math.max(0, points.length - 1)}
+    aria-valuenow={active ?? Math.max(0, points.length - 1)}
+    aria-valuetext={
+      points[active ?? points.length - 1]
+        ? describe(points[active ?? points.length - 1]!)
+        : "No data"
+    }
+    {onkeydown}
+    onblur={() => (active = null)}
+    onpointerleave={() => (active = null)}
+    class="rounded-md"
+  >
+    <svg
+      viewBox="0 0 {points.length * 10} 100"
+      preserveAspectRatio="none"
+      class="block h-40 w-full"
+      aria-hidden="true"
+    >
+      {#each points as point, index (index)}
+        {const height = $derived(point.value === 0 ? 0 : Math.max(2, (point.value / most) * 100))}
+        <rect
+          x={index * 10 + 1}
+          y={100 - height}
+          width="8"
+          {height}
+          class={index === active ? "fill-white" : "fill-teal"}
+        />
+        <rect
+          x={index * 10}
+          y="0"
+          width="10"
+          height="100"
+          fill="transparent"
+          onpointerenter={() => (active = index)}
+          role="presentation"
+        />
+      {/each}
+      <line
+        x1="0"
+        x2={points.length * 10}
+        y1="100"
+        y2="100"
+        class="stroke-ash"
+        vector-effect="non-scaling-stroke"
+      />
+    </svg>
+  </div>
+  <table class="sr-only">
+    <caption>
+      {name}
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">When</th>
+        <th scope="col">Plays</th>
+      </tr>
+    </thead>
+    <tbody>
+      {#each points as point, index (index)}
+        <tr>
+          <th scope="row">{point.label}</th>
+          <td>{point.value}</td>
+        </tr>
+      {/each}
+    </tbody>
+  </table>
+  <figcaption class="mt-1 flex justify-between text-caption text-smoke">
+    <span>{points[0]?.label}</span>
+    <span>{points.at(-1)?.label}</span>
+  </figcaption>
+</figure>

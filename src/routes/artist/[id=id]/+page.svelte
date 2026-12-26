@@ -1,0 +1,123 @@
+<script lang="ts">
+  import Art from "#lib/components/Art.svelte";
+  import ArtGrid from "#lib/components/ArtGrid.svelte";
+  import DeleteMine from "#lib/components/DeleteMine.svelte";
+  import Genres from "#lib/components/Genres.svelte";
+  import Head from "#lib/components/Head.svelte";
+  import Listeners from "#lib/components/Listeners.svelte";
+  import LoveButton from "#lib/components/LoveButton.svelte";
+  import RankList from "#lib/components/RankList.svelte";
+  import Stat from "#lib/components/Stat.svelte";
+  import YourPlays from "#lib/components/YourPlays.svelte";
+  import { count } from "#lib/format.ts";
+
+  let { data } = $props();
+
+  const artist = $derived(data.artist);
+  const regions = new Intl.DisplayNames("en", { type: "region" });
+  const country = $derived(
+    artist.country && /^[A-Z]{2}$/.test(artist.country)
+      ? regions.of(artist.country)
+      : artist.country,
+  );
+</script>
+
+<Head
+  title={artist.name}
+  description="{artist.name} on fmtracker: {count(artist.plays)} plays by {count(
+    artist.listeners,
+  )} listeners."
+  image="/art/artists/{artist.id}?size=large"
+/>
+
+<div class="sections">
+  <header class="flex flex-col items-start gap-6 md:flex-row md:items-center">
+    <Art kind="artists" id={artist.id} size={220} alt={artist.name} eager />
+    <div class="flex min-w-0 flex-col gap-4">
+      <h1 class="text-head font-light">{artist.name}</h1>
+      <dl class="flex flex-wrap gap-x-10 gap-y-3">
+        <Stat label="Plays" value={count(artist.plays)} />
+        <Stat label="Listeners" value={count(artist.listeners)} />
+        {#if country}
+          <Stat label="From" value={country} />
+        {/if}
+      </dl>
+      <Genres genres={artist.genres} />
+      <YourPlays you={artist.you} timeZone={data.timeZone} />
+      {#if artist.you}
+        <div class="flex flex-wrap gap-2">
+          <LoveButton
+            kind="artists"
+            id={artist.id}
+            loved={artist.you.loved}
+            name={artist.name}
+            label
+          />
+          {#if artist.you.plays > 0}
+            <DeleteMine kind="artist" id={artist.id} plays={artist.you.plays} name={artist.name} />
+          {/if}
+        </div>
+      {/if}
+    </div>
+  </header>
+
+  <div class="grid gap-5 lg:grid-cols-[2fr_1fr]">
+    <section class="flex min-w-0 flex-col gap-3">
+      <h2>Top tracks</h2>
+      <div class="card">
+        <RankList
+          items={data.tracks.map((t) => ({
+            key: t.id,
+            name: t.name,
+            href: `/track/${t.id}`,
+            count: t.plays,
+          }))}
+        />
+      </div>
+    </section>
+    <section class="flex min-w-0 flex-col gap-3">
+      <h2>Top listeners</h2>
+      <div class="card">
+        <Listeners items={data.listeners} />
+        {#if data.listeners.length === 0}
+          <p class="text-small text-cloud">No public listeners yet.</p>
+        {/if}
+      </div>
+    </section>
+  </div>
+
+  {#if data.albums.length > 0}
+    <section class="flex flex-col gap-3">
+      <h2>Top albums</h2>
+      <ArtGrid
+        items={data.albums.map((a) => ({
+          key: a.id,
+          name: a.name,
+          href: `/album/${a.id}`,
+          count: a.plays,
+          art: { kind: "albums", id: a.id },
+        }))}
+      />
+    </section>
+  {/if}
+
+  {#if data.more && data.more.artists.length > 0}
+    <section class="flex flex-col gap-3">
+      <h2>
+        More in <a class="link" href="/genres/{data.more.genre.id}">{data.more.genre.name}</a>
+      </h2>
+      <ul class="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6">
+        {#each data.more.artists as other (other.id)}
+          <li class="min-w-0 text-center">
+            <a href="/artist/{other.id}" class="quiet-link block">
+              <Art kind="artists" id={other.id} size={180} fluid />
+              <span class="mt-2 block truncate text-small font-medium text-white">
+                {other.name}
+              </span>
+            </a>
+          </li>
+        {/each}
+      </ul>
+    </section>
+  {/if}
+</div>
