@@ -10,7 +10,15 @@ const totals = { plays: int, listening_ms: int, unknown_duration_plays: int };
 
 export const apiError = v.object({ error: v.object({ code: text, message: text }) });
 
-export const user = v.object({ username: text, is_private: v.boolean(), created_at: int });
+/** Someone as lists show them. */
+const person = { username: text, display_name: v.nullable(text), avatar: v.nullable(text) };
+
+export const user = v.object({
+  ...person,
+  banner: v.nullable(text),
+  is_private: v.boolean(),
+  created_at: int,
+});
 export const session = v.object({ token: text, user });
 
 const tokenFields = {
@@ -32,7 +40,10 @@ export const nowPlaying = v.object({
 });
 
 export const profile = v.object({
-  username: text,
+  ...person,
+  banner: v.nullable(text),
+  /** As it was typed. Only `renderAbout` makes it fit to show. */
+  about: v.nullable(text),
   created_at: int,
   ...totals,
   now_playing: v.nullable(nowPlaying),
@@ -85,9 +96,9 @@ export const albumTracks = v.object({
     }),
   ),
 });
-export const listeners = v.object({ items: v.array(v.object({ username: text, plays: int })) });
+export const listeners = v.object({ items: v.array(v.object({ ...person, plays: int })) });
 export const userSearch = v.object({
-  users: v.array(v.object({ username: text, created_at: int })),
+  users: v.array(v.object({ ...person, created_at: int })),
 });
 
 const genre = v.object({ id: int, name: text, votes: int });
@@ -130,7 +141,7 @@ export const genrePage = v.object({
 
 export const neighbours = v.array(
   v.object({
-    username: text,
+    ...person,
     shared_taste: v.number(),
     shared_artists: v.array(text),
     shared_genres: v.array(text),
@@ -152,6 +163,9 @@ export const loves = v.object({
   items: v.array(v.object({ id: int, name: text, artist: v.nullable(text), loved_at: int })),
   next: v.nullable(text),
 });
+
+export const shout = v.object({ id: int, author: v.object(person), body: text, created_at: int });
+export const shouts = v.object({ items: v.array(shout), next: v.nullable(int) });
 
 const correctionName = v.object({ artist: text, title: v.optional(v.nullable(text)) });
 export const correction = v.object({
@@ -193,6 +207,7 @@ export const authorizations = v.object({
 });
 
 export type User = v.InferOutput<typeof user>;
+export type Shout = v.InferOutput<typeof shout>;
 export type NowPlaying = v.InferOutput<typeof nowPlaying>;
 export type Profile = v.InferOutput<typeof profile>;
 export type Scrobble = v.InferOutput<typeof scrobble>;

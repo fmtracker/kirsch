@@ -123,7 +123,15 @@ export function createFemme(options: {
     logout: () => done("POST", "/v1/auth/logout"),
 
     getMe: () => read(s.user, "GET", "/v1/me"),
-    updateMe: (json: { is_private: boolean }) => read(s.user, "PATCH", "/v1/me", { json }),
+    updateMe: (json: {
+      is_private?: boolean;
+      username?: string;
+      display_name?: string;
+      about?: string;
+    }) => read(s.user, "PATCH", "/v1/me", { json }),
+    setPicture: (kind: "avatar" | "banner", body: Uint8Array<ArrayBuffer>) =>
+      done("PUT", `/v1/me/${kind}`, { body }),
+    removePicture: (kind: "avatar" | "banner") => done("DELETE", `/v1/me/${kind}`),
     deleteMe: (json: { password: string }) => done("DELETE", "/v1/me", { json }),
     changePassword: (json: { current_password: string; new_password: string }) =>
       done("POST", "/v1/me/password", { json }),
@@ -172,6 +180,11 @@ export function createFemme(options: {
       range: Range & { limit?: number; offset?: number } = {},
     ) => read(s.top, "GET", `${user(username)}/top/${kind}`, { query: range }),
     similarity: (username: string) => read(s.similarity, "GET", `${user(username)}/similarity`),
+    listShouts: (username: string, query: { limit: number; before?: number | undefined }) =>
+      read(s.shouts, "GET", `${user(username)}/shouts`, { query }),
+    shout: (username: string, body: string) =>
+      read(s.shout, "POST", `${user(username)}/shouts`, { json: { body } }),
+    deleteShout: (id: number) => done("DELETE", `/v1/shouts/${id}`),
     listLoves: (
       username: string,
       kind: Item,

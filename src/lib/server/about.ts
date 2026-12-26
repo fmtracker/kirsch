@@ -1,0 +1,167 @@
+/**
+ * Turns what someone wrote about themselves, Markdown with HTML in it, into HTML that is safe on
+ * our pages: only the tags, attributes and styles listed here come through. The site's content
+ * security policy, which runs no script but our own, is the second wall.
+ */
+import { Marked } from "marked";
+import sanitize from "sanitize-html";
+import { imageHosts } from "#lib/image-hosts.ts";
+
+const markdown = new Marked({ gfm: true, breaks: true, async: false });
+
+const color = /^(#[0-9a-f]{3,8}|[a-z]{3,20}|(rgb|hsl)a?\([\d\s.,%/]{1,40}\))$/i;
+const length = /^\d{1,3}(\.\d{1,2})?(px|rem|%)$/;
+const lengths =
+  /^(auto|0|\d{1,3}(\.\d{1,2})?(px|rem|%))(\s+(auto|0|\d{1,3}(\.\d{1,2})?(px|rem|%))){0,3}$/;
+// Without a letter that could spell a function, nothing in here can load an address.
+const gradient =
+  /^linear-gradient\((to (top|bottom|left|right)( (left|right))?|\d{1,3}deg)(,\s*(#[0-9a-f]{3,8}|(?!url)[a-z]{3,20})(\s+\d{1,3}%)?){2,8}\)$/i;
+const word = (...words: string[]) => new RegExp(`^(${words.join("|")})$`);
+
+const isImage = (source: string | undefined) => {
+  const url = source && URL.canParse(source) ? new URL(source) : null;
+  return url !== null && imageHosts.some((host) => host === url.origin);
+};
+
+/** One level down each, below the page's own h1 and h2. */
+const heading = (level: number) => sanitize.simpleTransform(`h${Math.min(6, level + 2)}`, {});
+
+const options: sanitize.IOptions = {
+  allowedTags: [
+    "p",
+    "br",
+    "hr",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "div",
+    "span",
+    "blockquote",
+    "pre",
+    "code",
+    "kbd",
+    "strong",
+    "b",
+    "em",
+    "i",
+    "u",
+    "s",
+    "del",
+    "ins",
+    "mark",
+    "small",
+    "sub",
+    "sup",
+    "abbr",
+    "ul",
+    "ol",
+    "li",
+    "dl",
+    "dt",
+    "dd",
+    "a",
+    "img",
+    "details",
+    "summary",
+    "figure",
+    "figcaption",
+    "table",
+    "caption",
+    "thead",
+    "tbody",
+    "tfoot",
+    "tr",
+    "th",
+    "td",
+  ],
+  allowedAttributes: {
+    "*": ["style"],
+    a: ["href", "rel", "target"],
+    img: ["src", "alt", "width", "height", "loading", "referrerpolicy"],
+    details: ["open"],
+    ol: ["start"],
+    td: ["colspan", "rowspan", "align"],
+    th: ["colspan", "rowspan", "align"],
+  },
+  allowedSchemes: ["https", "http", "mailto"],
+  allowProtocolRelative: false,
+  // Nothing here can take text out of its place, cover the page or load an address.
+  allowedStyles: {
+    "*": {
+      color: [color],
+      "background-color": [color],
+      background: [color, gradient],
+      "text-align": [word("left", "center", "right", "justify")],
+      "text-decoration": [word("none", "underline", "line-through")],
+      "text-transform": [word("none", "uppercase", "lowercase", "capitalize")],
+      "font-size": [/^\d{1,2}(\.\d{1,2})?px$/, /^[0-4](\.\d{1,2})?rem$/],
+      "font-weight": [word("normal", "bold", "[1-9]00")],
+      "font-style": [word("normal", "italic")],
+      "letter-spacing": [/^\d(\.\d{1,2})?px$/],
+      "line-height": [/^[1-3](\.\d{1,2})?$/],
+      border: [/^\d{1,2}px (solid|dashed|dotted|double) (#[0-9a-f]{3,8}|[a-z]{3,20})$/i],
+      "border-radius": [length],
+      padding: [lengths],
+      margin: [lengths],
+      width: [length],
+      "max-width": [length],
+      display: [word("block", "inline-block", "flex")],
+      "flex-wrap": [word("wrap")],
+      "justify-content": [
+        word("center", "flex-start", "flex-end", "space-between", "space-around"),
+      ],
+      "align-items": [word("center", "flex-start", "flex-end", "stretch")],
+      gap: [length],
+      flex: [/^[1-9]$/],
+    },
+  },
+  transformTags: {
+    h1: heading(1),
+    h2: heading(2),
+    h3: heading(3),
+    h4: heading(4),
+    h5: heading(5),
+    h6: heading(6),
+    center: (_, { style = "" }) => ({
+      tagName: "div",
+      attribs: { style: `${style};text-align:center` },
+    }),
+    a: (tagName, { href = "", style = "" }) => ({
+      tagName,
+      attribs: { href, style, rel: "nofollow noopener noreferrer ugc", target: "_blank" },
+    }),
+    // A picture from anywhere else becomes a link to it.
+    img: (tagName, { src = "", alt = "", width = "", height = "", style = "" }): sanitize.Tag =>
+      isImage(src)
+        ? {
+            tagName,
+            attribs: {
+              src,
+              alt,
+              width,
+              height,
+              style,
+              loading: "lazy",
+              referrerpolicy: "no-referrer",
+            },
+          }
+        : {
+            tagName: "a",
+            attribs: { href: src, rel: "nofollow noopener noreferrer ugc", target: "_blank" },
+            text: alt || src,
+          },
+  },
+  nestingLimit: 40,
+};
+
+export function renderAbout(source: string): string {
+  let html: string;
+  try {
+    html = markdown.parse(source, { async: false });
+  } catch {
+    // Quotes nested by the thousand overflow the parser. Such a text shows as it was typed.
+    html = `<p>${sanitize(source, { allowedTags: [], disallowedTagsMode: "escape" })}</p>`;
+  }
+  return sanitize(html, options);
+}

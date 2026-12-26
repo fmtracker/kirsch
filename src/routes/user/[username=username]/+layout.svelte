@@ -1,10 +1,12 @@
 <script lang="ts">
   import { page } from "$app/state";
+  import Avatar from "#lib/components/Avatar.svelte";
   import Backdrop from "#lib/components/Backdrop.svelte";
   import NowPlaying from "#lib/components/NowPlaying.svelte";
   import Stat from "#lib/components/Stat.svelte";
   import Tabs from "#lib/components/Tabs.svelte";
   import { count, date, listeningTime } from "#lib/format.ts";
+  import { nameOf, ownImage } from "#lib/people.ts";
 
   let { data, children } = $props();
 
@@ -33,23 +35,45 @@
 
 <div class="flex flex-col gap-8">
   <header class="relative flex flex-col gap-5">
-    {#if data.topArtist !== null}
+    {#if profile.banner}
+      <Backdrop image={profile.banner} />
+      <img
+        src={ownImage(profile.banner)}
+        alt=""
+        class="h-28 w-full rounded-xl object-cover sm:aspect-5/1 sm:h-auto"
+      />
+    {:else if data.topArtist !== null}
       <Backdrop kind="artists" id={data.topArtist} />
     {/if}
     <div class="flex flex-wrap items-end justify-between gap-5">
-      <div>
-        <h1>{profile.username}</h1>
-        <p class="text-small text-smoke">Member since {date(profile.created_at, data.timeZone)}</p>
-        {#if data.sharedTaste !== null}
-          <p class="text-small text-accent">
-            {Math.round(data.sharedTaste)}% shared taste with you
-          </p>
+      <div class="flex min-w-0 flex-wrap items-end gap-x-5 gap-y-3">
+        {#if profile.avatar || profile.banner}
+          <Avatar
+            person={profile}
+            size={112}
+            class={profile.banner ? "-mt-20 self-start ring-4 ring-void" : ""}
+          />
         {/if}
-        <p class="text-small">
-          <a class="link" href="{base}/compare">
-            {data.username && !data.own ? "Compare with you" : "Compare with someone"}
-          </a>
-        </p>
+        <div class="min-w-0">
+          <h1>{nameOf(profile)}</h1>
+          <p class="text-small text-smoke">
+            {#if profile.display_name}@{profile.username} ·{/if}
+            Member since {date(profile.created_at, data.timeZone)}
+          </p>
+          {#if data.sharedTaste !== null}
+            <p class="text-small text-accent">
+              {Math.round(data.sharedTaste)}% shared taste with you
+            </p>
+          {/if}
+          <p class="text-small">
+            <a class="link" href="{base}/compare">
+              {data.username && !data.own ? "Compare with you" : "Compare with someone"}
+            </a>
+            {#if data.own}
+              · <a class="link" href="/settings/profile">Edit profile</a>
+            {/if}
+          </p>
+        </div>
       </div>
       <dl class="flex flex-wrap gap-x-10 gap-y-3">
         <Stat label="Plays" value={count(profile.plays)} />

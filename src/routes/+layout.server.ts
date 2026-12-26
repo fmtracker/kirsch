@@ -7,6 +7,11 @@ export const load: LayoutServerLoad = async ({ locals, depends }) => {
   const profile = user ? await locals.femme.getProfile(user.username).catch(() => null) : null;
   return {
     username: user?.username ?? null,
+    me: user && {
+      username: user.username,
+      display_name: user.display_name,
+      avatar: user.avatar,
+    },
     hasNoPlays: profile?.plays === 0,
     timeZone: locals.timeZone,
   };

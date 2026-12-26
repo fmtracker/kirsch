@@ -6,7 +6,7 @@ export const GET: RequestHandler = async ({ params, locals }) => {
   if (!/^[0-9a-f]{32}$/i.test(params.key)) error(404, "Nothing here");
   try {
     const response = await locals.femme.stream(
-      `/v1/art/covers/${params.key}`,
+      `/v1/art/${params.own}/${params.key}`,
       AbortSignal.timeout(10_000),
     );
     return artResponse(

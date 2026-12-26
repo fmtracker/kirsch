@@ -32,7 +32,7 @@
 
 <div class="sections">
   <header class="relative flex flex-col items-start gap-6 md:flex-row md:items-center">
-    <Backdrop kind={art.kind} id={art.id} cover={data.cover} />
+    <Backdrop {...data.cover ? { image: data.cover } : art} />
     <Art kind={art.kind} id={art.id} cover={data.cover} size={240} alt="" eager />
     <div class="flex min-w-0 flex-col gap-4">
       <div>

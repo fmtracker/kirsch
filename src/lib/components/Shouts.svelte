@@ -1,0 +1,133 @@
+<script lang="ts">
+  import { enhance } from "$app/forms";
+  import { refreshAll } from "$app/navigation";
+  import { page } from "$app/state";
+  import { nameOf } from "#lib/people.ts";
+  import type { Shout } from "#lib/server/femme/schemas.ts";
+  import Avatar from "./Avatar.svelte";
+  import Button from "./Button.svelte";
+  import Confirm from "./Confirm.svelte";
+  import Notice from "./Notice.svelte";
+  import Time from "./Time.svelte";
+
+  type Props = {
+    items: Shout[];
+    /** Whose profile it is. */
+    profile: { username: string; display_name: string | null };
+    /** Who is looking. */
+    viewer: string | null;
+    message: string | null;
+    now: number;
+    timeZone: string;
+  };
+  let { items, profile, viewer, message, now, timeZone }: Props = $props();
+
+  const id = $props.id();
+  let removal = $state<Confirm>();
+  let chosen = $state<Shout | null>(null);
+  let empty = $state(false);
+  let busy = $state(false);
+
+  const login = $derived(`/login?${new URLSearchParams({ next: page.url.pathname })}`);
+
+  async function remove() {
+    const response = await fetch(`/api/shouts/${chosen?.id}`, { method: "DELETE" }).catch(
+      () => null,
+    );
+    if (!response?.ok) {
+      const answer: { message?: string } | null = await response?.json().catch(() => null);
+      throw new Error(answer?.message ?? "Could not reach fmtracker");
+    }
+    await refreshAll();
+  }
+</script>
+
+<div class="card flex flex-col gap-5">
+  {#if viewer}
+    <form
+      method="POST"
+      action="?/shout"
+      class="flex flex-col items-start gap-3"
+      {@attach enhance(() => {
+        busy = true;
+        return async ({ update }) => {
+          await update();
+          busy = false;
+        };
+      })}
+    >
+      <label class="sr-only" for="{id}-body">Shout at {nameOf(profile)}</label>
+      <textarea
+        id="{id}-body"
+        name="body"
+        class="input"
+        rows="3"
+        maxlength={1000}
+        required
+        placeholder={
+          viewer === profile.username
+            ? "Write something on your profile"
+            : `Leave ${nameOf(profile)} a shout`
+        }
+        aria-invalid={empty ? "true" : undefined}
+        aria-describedby={empty ? `${id}-error` : undefined}
+        oninput={() => (empty = false)}
+        oninvalid={(event) => {
+          event.preventDefault();
+          empty = true;
+          event.currentTarget.focus();
+        }}
+      ></textarea>
+      {#if empty}
+        <span id="{id}-error" class="text-caption text-fault" role="alert">Fill this in</span>
+      {/if}
+      {#if message}<Notice tone="error">{message}</Notice>{/if}
+      <Button type="submit" {busy}>Shout</Button>
+    </form>
+  {:else}
+    <p class="text-cloud"><a class="link" href={login}>Sign in</a> to leave a shout.</p>
+  {/if}
+
+  {#if items.length === 0}
+    <p class="text-cloud">No shouts yet.</p>
+  {:else}
+    <ul class="flex flex-col gap-5">
+      {#each items as shout (shout.id)}
+        <li class="flex items-start gap-3">
+          <Avatar person={shout.author} size={40} />
+          <div class="min-w-0 flex-1">
+            <p class="flex flex-wrap items-baseline gap-x-2 text-small">
+              <a
+                class="quiet-link max-w-full truncate font-medium text-white"
+                href="/user/{shout.author.username}"
+              >
+                {nameOf(shout.author)}
+              </a>
+              <span class="text-caption text-smoke">
+                <Time at={shout.created_at} {now} {timeZone} />
+              </span>
+              {#if viewer && (viewer === profile.username || viewer === shout.author.username)}
+                <button
+                  type="button"
+                  class="ml-auto rounded-md px-2 text-caption text-smoke hover:text-fault"
+                  aria-label="Delete the shout by {nameOf(shout.author)}"
+                  onclick={() => {
+                    chosen = shout;
+                    removal?.open();
+                  }}
+                >
+                  Delete
+                </button>
+              {/if}
+            </p>
+            <p class="whitespace-pre-line text-silver" dir="auto">{shout.body}</p>
+          </div>
+        </li>
+      {/each}
+    </ul>
+  {/if}
+</div>
+
+<Confirm bind:this={removal} title="Delete this shout?" confirm="Delete" onconfirm={remove}>
+  {#if chosen}What {nameOf(chosen.author)} wrote is removed for good.{/if}
+</Confirm>

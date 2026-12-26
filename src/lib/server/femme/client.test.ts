@@ -4,14 +4,21 @@ import { afterAll, beforeAll, expect, test, vi } from "vite-plus/test";
 import { createFemme, FemmeError } from "./client.ts";
 
 let seen: IncomingHttpHeaders = {};
+const ada = {
+  username: "ada",
+  display_name: null,
+  avatar: null,
+  banner: null,
+  is_private: false,
+  created_at: 1,
+};
 const server = createServer((request, response) => {
   seen = request.headers;
   const send = (status: number, body: unknown, headers: Record<string, string> = {}) => {
     response.writeHead(status, { "content-type": "application/json", ...headers });
     response.end(JSON.stringify(body));
   };
-  if (request.url === "/v1/me")
-    return send(200, { username: "ada", is_private: false, created_at: 1 });
+  if (request.url === "/v1/me") return send(200, ada);
   if (request.url === "/v1/me/tokens") {
     return send(
       429,
@@ -37,7 +44,7 @@ const femme = (token: string | null = "t0ken", timeout = 10_000) =>
   createFemme({ baseUrl, token, address: "203.0.113.9", timeout });
 
 test("sends the token and the visitor's address", async () => {
-  expect(await femme().getMe()).toEqual({ username: "ada", is_private: false, created_at: 1 });
+  expect(await femme().getMe()).toEqual(ada);
   expect(seen.authorization).toBe("Bearer t0ken");
   expect(seen["x-forwarded-for"]).toBe("203.0.113.9");
   await femme(null).getMe();

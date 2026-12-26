@@ -4,17 +4,20 @@
   import Menu from "@lucide/svelte/icons/menu";
   import Search from "@lucide/svelte/icons/search";
   import X from "@lucide/svelte/icons/x";
+  import { nameOf, type Person } from "#lib/people.ts";
+  import Avatar from "./Avatar.svelte";
   import Button from "./Button.svelte";
   import QuickSearch from "./QuickSearch.svelte";
+  import UserMenu from "./UserMenu.svelte";
 
-  let { username }: { username: string | null } = $props();
+  let { user }: { user: Person | null } = $props();
 
   let search: QuickSearch;
   let menu: HTMLDialogElement;
   let scrollY = $state(0);
 
   const links = $derived(
-    username
+    user
       ? [
           { href: "/home", name: "Home" },
           { href: "/discover", name: "Discover" },
@@ -46,7 +49,7 @@
   ]}
 >
   <div class="page flex items-center gap-2 py-2">
-    <a href={username ? "/home" : "/"} class="mr-2 flex min-h-11 items-center">
+    <a href={user ? "/home" : "/"} class="mr-2 flex min-h-11 items-center">
       <img src="/logo.png" alt="fmtracker" width="51" height="24" />
     </a>
     <nav aria-label="Site" class="hidden items-center gap-1 md:flex">
@@ -70,20 +73,8 @@
       <Search size={18} aria-hidden="true" />
     </a>
     <div class="hidden items-center gap-1 md:flex">
-      {#if username}
-        <a
-          href="/user/{username}"
-          aria-current={current(`/user/${username}`)}
-          class={linkClass(`/user/${username}`)}
-        >
-          {username}
-        </a>
-        <a href="/settings" aria-current={current("/settings")} class={linkClass("/settings")}>
-          Settings
-        </a>
-        <form method="POST" action="/logout">
-          <Button type="submit" variant="ghost">Sign out</Button>
-        </form>
+      {#if user}
+        <UserMenu {user} />
       {:else}
         <Button href="/login" variant="ghost">Sign in</Button>
         <Button href="/register" variant="white">Sign up</Button>
@@ -128,9 +119,13 @@
         {link.name}
       </a>
     {/each}
-    {#if username}
-      <a href="/user/{username}" class="rounded-lg px-3 py-3 text-white hover:bg-graphite">
-        {username}
+    {#if user}
+      <a
+        href="/user/{user.username}"
+        class="flex items-center gap-3 rounded-lg px-3 py-3 text-white hover:bg-graphite"
+      >
+        <Avatar person={user} size={32} />
+        <span class="truncate">{nameOf(user)}</span>
       </a>
       <a href="/settings" class="rounded-lg px-3 py-3 text-white hover:bg-graphite">Settings</a>
       <form method="POST" action="/logout">

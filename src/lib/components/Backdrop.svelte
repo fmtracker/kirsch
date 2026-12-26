@@ -1,14 +1,16 @@
 <script lang="ts">
-  type Props = {
-    kind: "albums" | "artists";
-    id: number;
-    /** A user's own cover, as femme names it. It wins over the public one. */
-    cover?: string | null | undefined;
-  };
+  import { ownImage } from "#lib/people.ts";
 
-  let { kind, id, cover }: Props = $props();
+  type Props =
+    | { kind: "albums" | "artists"; id: number }
+    /** An image a user sent, as femme names it. */
+    | { image: string };
 
-  const src = $derived(cover ? cover.replace(/^\/v1/, "") : `/art/${kind}/${id}?size=small`);
+  let props: Props = $props();
+
+  const src = $derived(
+    "image" in props ? ownImage(props.image) : `/art/${props.kind}/${props.id}?size=small`,
+  );
 </script>
 
 <!--

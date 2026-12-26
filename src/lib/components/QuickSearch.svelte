@@ -1,19 +1,22 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
+  import { nameOf, type Person } from "#lib/people.ts";
   import Art from "./Art.svelte";
+  import Avatar from "./Avatar.svelte";
 
   type Found = { id: number; name: string; artist?: { name: string } };
   type Results = {
     artists: Found[];
     albums: Found[];
     tracks: Found[];
-    users: { username: string }[];
+    users: Person[];
   };
   type Option = {
     href: string;
     name: string;
     sub: string;
     art?: { kind: "albums" | "artists"; id: number };
+    person?: Person;
   };
 
   let dialog: HTMLDialogElement;
@@ -52,8 +55,9 @@
       })),
       ...found.users.map((u) => ({
         href: `/user/${u.username}`,
-        name: u.username,
-        sub: "Listener",
+        name: nameOf(u),
+        sub: u.display_name ? `Listener @${u.username}` : "Listener",
+        person: u,
       })),
     ];
   }
@@ -160,6 +164,8 @@
         >
           {#if option.art}
             <Art kind={option.art.kind} id={option.art.id} size={36} />
+          {:else if option.person}
+            <Avatar person={option.person} size={36} />
           {:else}
             <span class="h-9 w-9 shrink-0 rounded-full bg-graphite"></span>
           {/if}

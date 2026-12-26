@@ -1,5 +1,6 @@
 import { parsePeriod, rangeOf } from "#lib/period.ts";
 import { perNumber } from "#lib/server/hours.ts";
+import { shoutActions } from "#lib/server/shouts.ts";
 import { settled } from "#lib/server/settled.ts";
 import { trend } from "#lib/server/trend.ts";
 import type { PageServerLoad } from "./$types";
@@ -25,6 +26,7 @@ export const load: PageServerLoad = async ({ params, url, locals, depends }) => 
         firstAt: summary.first_at,
       }),
     ),
+    shouts: settled(locals.femme.listShouts(params.username, { limit: 5 })),
     artists: settled(locals.femme.top(params.username, "artists", { ...range, limit: 9 })),
     albums: settled(locals.femme.top(params.username, "albums", { ...range, limit: 9 })),
     tracks: settled(locals.femme.top(params.username, "tracks", { ...range, limit: 10 })),
@@ -35,3 +37,5 @@ export const load: PageServerLoad = async ({ params, url, locals, depends }) => 
     ),
   };
 };
+
+export const actions = shoutActions;

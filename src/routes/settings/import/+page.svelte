@@ -253,6 +253,9 @@
 
 <section class="card flex flex-col items-start gap-3">
   <h2>Export</h2>
-  <p>Your plays, loves, corrections and covers in one file, one JSON object per line.</p>
+  <p>
+    Your profile, plays, loves, corrections, covers and shouts in one file, one JSON object per
+    line.
+  </p>
   <Button href="/api/export" download data-sveltekit-reload>Download export</Button>
 </section>

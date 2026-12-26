@@ -85,7 +85,8 @@
 >
   <h2>Delete account</h2>
   <p class="text-small text-cloud">
-    Your plays, loves, corrections, covers and apps are removed for good. There is no way back.
+    Your profile, plays, loves, corrections, covers, shouts and apps are removed for good. There is
+    no way back.
     <a class="link" href="/settings/import">Export them first</a>.
   </p>
   <Field

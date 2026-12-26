@@ -12,5 +12,7 @@ export const params = defineParams({
   item: oneOf("artists", "albums", "tracks"),
   top: oneOf("artists", "albums", "tracks", "genres", "countries", "years"),
   art: oneOf("albums", "artists"),
+  own: oneOf("covers", "profiles"),
+  picture: oneOf("avatar", "banner"),
   span: (param) => (parseSpan(param) ? param : undefined),
 });

@@ -12,13 +12,11 @@ const password = v.pipe(
     return bytes >= 8 && bytes <= 128;
   }, "Passwords are 8 to 128 characters"),
 );
-const credentials = v.object({
-  username: v.pipe(
-    v.string(),
-    v.regex(/^[A-Za-z0-9_-]{2,32}$/, "Usernames are 2 to 32 letters, numbers, _ or -"),
-  ),
-  password,
-});
+export const usernameRule = v.pipe(
+  v.string(),
+  v.regex(/^[A-Za-z0-9_-]{2,32}$/, "Usernames are 2 to 32 letters, numbers, _ or -"),
+);
+const credentials = v.object({ username: usernameRule, password });
 
 export { password as passwordRule };
 

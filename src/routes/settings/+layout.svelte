@@ -5,6 +5,7 @@
   let { children } = $props();
 
   const pages = [
+    { path: "profile", name: "Profile" },
     { path: "account", name: "Account" },
     { path: "players", name: "Players" },
     { path: "apps", name: "Apps with access" },

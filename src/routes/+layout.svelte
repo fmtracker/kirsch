@@ -31,7 +31,7 @@
     <a class="underline" href="/settings/players">Connect a player to start counting</a>
   </Notice>
 {/if}
-<Header username={data.username} />
+<Header user={data.me} />
 <main class="page min-h-[60vh] py-6">
   {@render children()}
 </main>

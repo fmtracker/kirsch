@@ -1,0 +1,200 @@
+import { callbackServer, expect, login, newAccount, send, signedIn, test } from "./fixtures.ts";
+
+/** A drawing of `width` by `height`, as a file to choose. */
+const drawing = (width: number, height: number, color: string) => ({
+  name: "picture.svg",
+  mimeType: "image/svg+xml",
+  buffer: Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="${color}"/></svg>`,
+  ),
+});
+
+test("pictures and names show on the profile and in the menu", async ({ page, request }) => {
+  const account = await newAccount(request);
+  await signedIn(page, account);
+  await page.goto("/settings/profile");
+  await page.waitForLoadState("networkidle").catch(() => {});
+  // Chromium cannot make a bitmap of an SVG file, so these are drawn as PNG first.
+  const png = async (width: number, height: number, color: string) =>
+    Buffer.from(
+      await page.evaluate(
+        async ([w, h, fill]) => {
+          const canvas = new OffscreenCanvas(w, h);
+          const draw = canvas.getContext("2d")!;
+          draw.fillStyle = fill;
+          draw.fillRect(0, 0, w, h);
+          return [...new Uint8Array(await (await canvas.convertToBlob()).arrayBuffer())];
+        },
+        [width, height, color] as const,
+      ),
+    );
+  const file = (buffer: Buffer) => ({ name: "picture.png", mimeType: "image/png", buffer });
+
+  await page.getByLabel("Choose avatar").setInputFiles(drawing(10, 10, "red"));
+  await expect(page.getByText("This is not an image your browser can read")).toBeVisible();
+  await page.getByLabel("Choose avatar").setInputFiles(file(await png(900, 600, "red")));
+  await expect(page.getByLabel("Change avatar")).toBeAttached();
+  await page.getByLabel("Choose banner").setInputFiles(file(await png(3000, 900, "blue")));
+  await expect(page.getByLabel("Change banner")).toBeAttached();
+
+  const name = `new_${account.username.slice(4)}`;
+  await page.getByLabel("Display name").fill("Ada Lovelace ♥");
+  await page.getByLabel("Username", { exact: true }).fill("ada");
+  await page.getByRole("button", { name: "Save names" }).click();
+  await expect(page.getByRole("alert")).toHaveText("That username is taken");
+  await page.getByLabel("Username", { exact: true }).fill(name);
+  await page.getByRole("button", { name: "Save names" }).click();
+  const names = page.locator("form").filter({ has: page.getByLabel("Display name") });
+  await expect(names.getByRole("status")).toHaveText("Saved");
+
+  await page.goto(`/user/${name}`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ada Lovelace ♥");
+  await expect(page.getByText(`@${name}`).first()).toBeAttached();
+  const shapes = await page
+    .locator("main header img")
+    .evaluateAll((images: HTMLImageElement[]) =>
+      images.map((image) => `${image.naturalWidth}x${image.naturalHeight}`),
+    );
+  // The banner twice, as its own backdrop too.
+  expect(shapes).toEqual(["1600x400", "1600x400", "512x512"]);
+  expect((await page.goto(`/user/${account.username}`))?.status()).toBe(404);
+});
+
+test("about me is formatted, and nothing in it can touch the page", async ({ page, request }) => {
+  const account = await newAccount(request);
+  await signedIn(page, account);
+  const dialogs: string[] = [];
+  page.on("dialog", (dialog) => {
+    dialogs.push(dialog.message());
+    void dialog.dismiss();
+  });
+  await page.goto("/settings/profile");
+  await page.waitForLoadState("networkidle").catch(() => {});
+  await page.getByLabel("About me").fill(
+    `# Hello
+
+**bold** <span style="color: gold; position: fixed">gold</span>
+
+<script>alert(1)</script><img src="x" onerror="alert(2)">
+<style>body { display: none }</style>
+<div style="position: fixed; inset: 0; background: red">over everything</div>
+<a href="javascript:alert(3)">trap</a>`,
+  );
+  await expect(page.locator(".about strong")).toHaveText("bold");
+  await page.getByRole("button", { name: "Save about me" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
+
+  await page.goto(`/user/${account.username}`);
+  const about = page.locator(".about");
+  await expect(about.getByRole("heading", { name: "Hello" })).toBeVisible();
+  await expect(about.getByText("gold", { exact: true })).toHaveCSS("color", "rgb(255, 215, 0)");
+  await expect(about.getByText("gold", { exact: true })).toHaveCSS("position", "static");
+  await expect(about.getByText("over everything")).toHaveCSS("position", "static");
+  await expect(about.locator("script, style, [onerror], [href^=javascript]")).toHaveCount(0);
+  await about.getByText("trap").click();
+  expect(dialogs).toEqual([]);
+});
+
+test("a shout is left, answered and deleted", async ({ page, request }) => {
+  const owner = await newAccount(request);
+  const guest = await newAccount(request);
+  await page.goto(`/user/${owner.username}`);
+  await expect(page.getByText("to leave a shout")).toBeVisible();
+
+  await signedIn(page, guest);
+  await page.goto(`/user/${owner.username}`);
+  await page.getByRole("button", { name: "Shout" }).click();
+  await expect(page.getByRole("alert")).toHaveText("Fill this in");
+  await page.getByLabel(`Shout at ${owner.username}`).fill("+rep <b>great</b> taste\nsecond line");
+  await page.getByRole("button", { name: "Shout" }).click();
+  await expect(page.getByText("+rep <b>great</b> taste")).toBeVisible();
+  await expect(page.getByLabel(`Shout at ${owner.username}`)).toHaveValue("");
+
+  // Someone else sees no way to delete it.
+  await page.context().clearCookies();
+  await signedIn(page, await login(request, "ada"));
+  await page.goto(`/user/${owner.username}/shouts`);
+  await expect(page.getByText("+rep")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Delete the shout/ })).toHaveCount(0);
+
+  await page.context().clearCookies();
+  await signedIn(page, owner);
+  await page.goto(`/user/${owner.username}/shouts`);
+  await page.getByRole("button", { name: `Delete the shout by ${guest.username}` }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByText("No shouts yet.")).toBeVisible();
+});
+
+test("the account menu leads to the profile and out", async ({ page, request }) => {
+  const account = await newAccount(request);
+  await send(request, "PATCH", "/v1/me", account.token, { display_name: "Menu Person" });
+  await signedIn(page, account);
+  await page.goto("/charts");
+  const wide = (page.viewportSize()?.width ?? 0) >= 768;
+  const menu = page.getByRole("button", { name: "Your account: Menu Person" });
+  if (wide) {
+    await menu.click();
+    await page.getByRole("link", { name: "Edit profile" }).click();
+    await expect(page).toHaveURL(/\/settings\/profile$/);
+    await expect(page.getByRole("link", { name: "Edit profile" })).toBeHidden();
+    await menu.focus();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("button", { name: "Sign out" })).toBeHidden();
+    await menu.click();
+  } else {
+    await page.getByRole("link", { name: "Menu" }).click();
+    await expect(page.getByRole("dialog").getByText("Menu Person")).toBeVisible();
+  }
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL("http://localhost:4173/");
+  await expect(page.getByRole("link", { name: "Sign up" }).first()).toBeAttached();
+});
+
+test("Web Scrobbler can use the address that Players shows", async ({ page, request, browser }) => {
+  const account = await newAccount(request);
+  await signedIn(page, account);
+  await page.goto("/settings/players");
+  const shown = await page.locator("code", { hasText: "/listenbrainz" }).innerText();
+  await page.getByLabel("Player name").fill("Web Scrobbler");
+  await page.getByRole("button", { name: "Create token" }).click();
+  const token = await page.getByRole("status").locator("code").innerText();
+
+  // From another origin, as an extension without rights on this address calls. The header that the
+  // other pages here send would need a permission of its own.
+  const elsewhere = await callbackServer();
+  const context = await browser.newContext({ extraHTTPHeaders: {} });
+  const extension = await context.newPage();
+  await extension.goto(elsewhere.url);
+  const answer = await extension.evaluate(
+    async ([url, secret]) => {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json; charset=UTF-8",
+          Authorization: `Token ${secret}`,
+        },
+        body: JSON.stringify({
+          listen_type: "playing_now",
+          payload: [
+            {
+              track_metadata: {
+                artist_name: "FORTUNA 812",
+                track_name: "Highway",
+                release_name: "Highway",
+                additional_info: { submission_client: "Web Scrobbler", duration: 124.5 },
+              },
+            },
+          ],
+        }),
+      });
+      return response.json() as Promise<unknown>;
+    },
+    [shown, token] as const,
+  );
+  expect(answer).toEqual({ status: "ok" });
+  await context.close();
+  elsewhere.close();
+  await page.goto(`/user/${account.username}`);
+  await expect(page.getByText("Listening now with Web Scrobbler")).toBeVisible();
+});

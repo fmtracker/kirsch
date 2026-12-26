@@ -2,6 +2,7 @@ import adapter from "@sveltejs/adapter-node";
 import { sveltekit } from "@sveltejs/kit/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite-plus";
+import { imageHosts } from "./src/lib/image-hosts.ts";
 
 export default defineConfig({
   plugins: [
@@ -17,7 +18,9 @@ export default defineConfig({
         mode: "auto",
         directives: {
           "default-src": ["self"],
-          "img-src": ["self", "data:", "blob:"],
+          "img-src": ["self", "data:", "blob:", ...imageHosts],
+          // Vite puts the smallest font files into the stylesheet.
+          "font-src": ["self", "data:"],
           "style-src": ["self", "unsafe-inline"],
           "object-src": ["none"],
           "base-uri": ["none"],

@@ -1,5 +1,7 @@
 <script lang="ts">
   import { page } from "$app/state";
+  import { nameOf } from "#lib/people.ts";
+  import Avatar from "#lib/components/Avatar.svelte";
   import Art from "#lib/components/Art.svelte";
   import Button from "#lib/components/Button.svelte";
   import Empty from "#lib/components/Empty.svelte";
@@ -26,6 +28,7 @@
               name: a.name,
               sub: "",
               art: { kind: "artists" as const, id: a.id },
+              person: undefined,
             })),
           },
           {
@@ -35,6 +38,7 @@
               name: a.name,
               sub: a.artist?.name ?? "",
               art: { kind: "albums" as const, id: a.id },
+              person: undefined,
             })),
           },
           {
@@ -45,15 +49,17 @@
               sub: t.artist?.name ?? "",
               // femme has no album for a track it finds.
               art: t.artist && { kind: "artists" as const, id: t.artist.id },
+              person: undefined,
             })),
           },
           {
             name: "Listeners",
             rows: data.found.users.map((u) => ({
               href: `/user/${u.username}`,
-              name: u.username,
-              sub: "",
+              name: nameOf(u),
+              sub: u.display_name ? `@${u.username}` : "",
               art: undefined,
+              person: u,
             })),
           },
         ].filter((group) => group.rows.length > 0)
@@ -110,6 +116,8 @@
             >
               {#if row.art}
                 <Art kind={row.art.kind} id={row.art.id} size={44} />
+              {:else if row.person}
+                <Avatar person={row.person} size={44} />
               {/if}
               <span class="min-w-0">
                 <span class="block truncate text-white">{row.name}</span>
