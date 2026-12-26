@@ -5,7 +5,7 @@
 
 <div>
   <dt class="text-small text-smoke">{label}</dt>
-  <dd class="text-title font-medium text-white tabular-nums">{value}</dd>
+  <dd class="text-title font-medium wrap-normal text-white tabular-nums">{value}</dd>
   {#if note}
     <dd class="text-caption text-smoke">{note}</dd>
   {/if}

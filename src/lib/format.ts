@@ -23,7 +23,8 @@ export function listeningTime(ms: number, unknownPlays: number, plays: number) {
     return { value: "Unknown", note: "No play has a known length" };
   }
   const hours = Math.floor(ms / 3_600_000);
-  const amount = hours > 0 ? `${count(hours)} h` : `${Math.floor(ms / 60_000)} min`;
+  // A no-break space keeps the unit on its number's line.
+  const amount = hours > 0 ? `${count(hours)}\u00a0h` : `${Math.floor(ms / 60_000)}\u00a0min`;
   if (unknownPlays === 0) return { value: amount, note: null };
   const share = Math.max(1, Math.min(99, Math.round((unknownPlays / plays) * 100)));
   return { value: `at least ${amount}`, note: `Length unknown for ${share}% of plays` };

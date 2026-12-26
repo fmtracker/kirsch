@@ -1,5 +1,6 @@
 <script lang="ts">
   import { page } from "$app/state";
+  import Backdrop from "#lib/components/Backdrop.svelte";
   import NowPlaying from "#lib/components/NowPlaying.svelte";
   import Stat from "#lib/components/Stat.svelte";
   import Tabs from "#lib/components/Tabs.svelte";
@@ -30,7 +31,10 @@
 </script>
 
 <div class="flex flex-col gap-8">
-  <header class="flex flex-col gap-5">
+  <header class="relative flex flex-col gap-5">
+    {#if data.topArtist !== null}
+      <Backdrop kind="artists" id={data.topArtist} />
+    {/if}
     <div class="flex flex-wrap items-end justify-between gap-5">
       <div>
         <h1 class="text-head font-light">{profile.username}</h1>
@@ -41,7 +45,7 @@
           </p>
         {/if}
       </div>
-      <dl class="flex gap-10">
+      <dl class="flex flex-wrap gap-x-10 gap-y-3">
         <Stat label="Plays" value={count(profile.plays)} />
         <Stat label="Listening time" value={time.value} note={time.note} />
       </dl>

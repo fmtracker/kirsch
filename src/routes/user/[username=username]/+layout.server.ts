@@ -1,9 +1,15 @@
 import type { LayoutServerLoad } from "./$types";
 
 export const load: LayoutServerLoad = async ({ params, locals }) => {
-  const [profile, user] = await Promise.all([
+  const [profile, user, topArtist] = await Promise.all([
     locals.femme.getProfile(params.username),
     locals.getUser(),
+    // All time, so the backdrop does not change with the period. It is decoration, so a failure
+    // only leaves it out.
+    locals.femme.top(params.username, "artists", { limit: 1 }).then(
+      (top) => top.items[0]?.id ?? null,
+      () => null,
+    ),
   ]);
   const own = user?.username.toLowerCase() === profile.username.toLowerCase();
   // Shared taste is missing for private profiles and too short histories; neither is an error.
@@ -12,6 +18,7 @@ export const load: LayoutServerLoad = async ({ params, locals }) => {
   return {
     profile,
     own,
+    topArtist,
     sharedTaste: similarity?.shared_taste ?? null,
     now: Math.floor(Date.now() / 1000),
   };
