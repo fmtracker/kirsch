@@ -96,25 +96,28 @@
       />
     </svg>
   </div>
-  <table class="sr-only">
-    <caption>
-      {name}
-    </caption>
-    <thead>
-      <tr>
-        <th scope="col">When</th>
-        <th scope="col">Plays</th>
-      </tr>
-    </thead>
-    <tbody>
-      {#each points as point, index (index)}
+  <!-- Not on the table itself: Firefox would still show its caption. -->
+  <div class="sr-only">
+    <table>
+      <caption>
+        {name}
+      </caption>
+      <thead>
         <tr>
-          <th scope="row">{point.label}</th>
-          <td>{point.value}</td>
+          <th scope="col">When</th>
+          <th scope="col">Plays</th>
         </tr>
-      {/each}
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        {#each points as point, index (index)}
+          <tr>
+            <th scope="row">{point.label}</th>
+            <td>{point.value}</td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+  </div>
   <figcaption class="mt-1 flex justify-between text-caption text-smoke">
     <span>{points[0]?.label}</span>
     <span>{points.at(-1)?.label}</span>

@@ -82,17 +82,20 @@
       />
     {/if}
   </svg>
-  <table class="sr-only">
-    <caption>
-      {label}
-    </caption>
-    <tbody>
-      {#each hours as plays, hour (hour)}
-        <tr>
-          <th scope="row">{two(hour)}:00</th>
-          <td>{plays}</td>
-        </tr>
-      {/each}
-    </tbody>
-  </table>
+  <!-- Not on the table itself: Firefox would still show its caption. -->
+  <div class="sr-only">
+    <table>
+      <caption>
+        {label}
+      </caption>
+      <tbody>
+        {#each hours as plays, hour (hour)}
+          <tr>
+            <th scope="row">{two(hour)}:00</th>
+            <td>{plays}</td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+  </div>
 </figure>

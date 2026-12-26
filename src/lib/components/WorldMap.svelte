@@ -52,19 +52,22 @@
       />
     {/each}
   </svg>
-  <table class="sr-only">
-    <caption>
-      Plays by the artist's country
-    </caption>
-    <tbody>
-      {#each countries as country (country.name)}
-        <tr>
-          <th scope="row">{countryName(country.name)}</th>
-          <td>{country.plays}</td>
-        </tr>
-      {/each}
-    </tbody>
-  </table>
+  <!-- Not on the table itself: Firefox would still show its caption. -->
+  <div class="sr-only">
+    <table>
+      <caption>
+        Plays by the artist's country
+      </caption>
+      <tbody>
+        {#each countries as country (country.name)}
+          <tr>
+            <th scope="row">{countryName(country.name)}</th>
+            <td>{country.plays}</td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+  </div>
   <figcaption class="flex flex-col gap-3 text-caption text-cloud">
     <div class="w-full max-w-sm" aria-hidden="true">
       <div
