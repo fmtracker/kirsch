@@ -4,6 +4,7 @@
   import { tip } from "#lib/tip.ts";
   import { rampPosition, rampTicks } from "#lib/ramp.ts";
   import world from "#lib/world.svg";
+  import Count from "./Count.svelte";
 
   /** Plays by the country of their artist, a two-letter code. */
   let { countries }: { countries: { name: string; plays: number }[] } = $props();
@@ -32,7 +33,12 @@
 
 <figure class="flex min-w-0 flex-col gap-4">
   <p class="text-small text-cloud tabular-nums" aria-hidden="true">
-    {plural(total, "play")} from {plural(countries.length, "country", "countries")}
+    <Count
+      value={total}
+      format={(n) =>
+        `${plural(n, "play")} from ${plural(countries.length, "country", "countries")}`
+      }
+    />
   </p>
   <svg viewBox="0 0 1000 454" class="block w-full" aria-hidden="true">
     <use href="{world}#land" class="fill-graphite stroke-obsidian" stroke-width="0.6" />

@@ -415,6 +415,16 @@
       background-color 150ms,
       opacity 150ms;
   }
+  /* Hidden until it counts, so that it does not drop from the full number to 0. Should the script
+     fail to load, it appears anyway. */
+  @media (scripting: enabled) {
+    .count-waiting {
+      animation: count-appear 1ms 4s backwards;
+    }
+  }
+  .count-changing {
+    animation: count-blur var(--count-duration) ease-out;
+  }
   .meter > span {
     animation: meter 900ms ease-in-out infinite alternate;
   }
@@ -430,6 +440,16 @@
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+}
+@keyframes count-appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes count-blur {
+  25% {
+    filter: blur(0.2em);
   }
 }
 @keyframes meter {

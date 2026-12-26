@@ -208,7 +208,11 @@
             {const time = $derived(
               listeningTime(shown.listening_ms, shown.unknown_duration_plays ?? 0, shown.plays),
             )}
-            <p>Listening time: {time.value}</p>
+            <p>
+              Listening time: {time.before}{time.value === "Unknown"
+                ? time.value
+                : count(time.value)}{time.unit}
+            </p>
           {/if}
           <p>{compared(shown)}</p>
         {/if}

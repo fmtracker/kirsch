@@ -5,6 +5,7 @@ import { read } from "$app/server";
 import { type Span, spanKey, spanName, spanRange } from "../../wrapped.ts";
 import { ArtStore, artOf, artResponse } from "../art.ts";
 import type { Femme } from "../femme/client.ts";
+import { withLocale } from "../locale.ts";
 import light from "./manrope-light.ttf?url";
 import medium from "./manrope-medium.ttf?url";
 import { type Preview, previewSvg } from "./svg.ts";
@@ -26,7 +27,9 @@ async function draw(preview: Preview): Promise<Uint8Array<ArrayBuffer>> {
     fonts = undefined;
     throw cause;
   }));
-  const drawing = new Resvg(previewSvg(preview), {
+  // Kept for everyone, so its numbers cannot follow the visitor's locale either.
+  const svg = withLocale("en", () => previewSvg(preview));
+  const drawing = new Resvg(svg, {
     font: { fontBuffers, defaultFontFamily: "Manrope" },
   });
   const image = drawing.render();

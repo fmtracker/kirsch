@@ -1,6 +1,28 @@
-const numbers = new Intl.NumberFormat("en");
+let locale = () => "en";
 
-export const count = (value: number) => numbers.format(value);
+/** Says where to find the reader's locale: the server has one per request, the browser only one. */
+export function useLocale(source: () => string) {
+  locale = source;
+}
+
+const formatters = new Map<string, Intl.NumberFormat>();
+
+function inLocale(value: number, maximumFractionDigits: number) {
+  const key = `${locale()} ${maximumFractionDigits}`;
+  let format = formatters.get(key);
+  if (!format) {
+    format = new Intl.NumberFormat(locale(), { maximumFractionDigits });
+    formatters.set(key, format);
+  }
+  return format.format(value);
+}
+
+/** A number the way the reader's locale writes it, "47,490" or "47.490". */
+export const count = (value: number) => inLocale(value, 0);
+
+/** Five digits and more in little room, "11.9K". */
+export const compactCount = (value: number) =>
+  value < 10_000 ? count(value) : `${inLocale(value / 1000, 1)}K`;
 
 export const plural = (value: number, one: string, many = `${one}s`) =>
   `${count(value)} ${value === 1 ? one : many}`;
@@ -21,20 +43,30 @@ export function duration(ms: number): string {
   return hours > 0 ? `${hours}:${String(minutes).padStart(2, "0")}:${rest}` : `${minutes}:${rest}`;
 }
 
+type ListeningTime = {
+  before: string;
+  value: number | "Unknown";
+  unit: string;
+  note: string | null;
+};
+
 /**
  * Time spent listening. Plays without a known length add nothing, so with any of them this is only
  * a floor, and it says so.
  */
-export function listeningTime(ms: number, unknownPlays: number, plays: number) {
+export function listeningTime(ms: number, unknownPlays: number, plays: number): ListeningTime {
   if (plays > 0 && unknownPlays >= plays) {
-    return { value: "Unknown", note: "No play has a known length" };
+    return { before: "", value: "Unknown", unit: "", note: "No play has a known length" };
   }
   const hours = Math.floor(ms / 3_600_000);
   // A no-break space keeps the unit on its number's line.
-  const amount = hours > 0 ? `${count(hours)}\u00a0h` : `${Math.floor(ms / 60_000)}\u00a0min`;
-  if (unknownPlays === 0) return { value: amount, note: null };
+  const amount =
+    hours > 0
+      ? { value: hours, unit: "\u00a0h" }
+      : { value: Math.floor(ms / 60_000), unit: "\u00a0min" };
+  if (unknownPlays === 0) return { before: "", ...amount, note: null };
   const share = Math.max(1, Math.min(99, Math.round((unknownPlays / plays) * 100)));
-  return { value: `at least ${amount}`, note: `Length unknown for ${share}% of plays` };
+  return { before: "at least ", ...amount, note: `Length unknown for ${share}% of plays` };
 }
 
 const zoned = new Map<string, Intl.DateTimeFormat>();

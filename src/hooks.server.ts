@@ -3,6 +3,7 @@ import { FEMME_API_URL } from "$app/env/private";
 import { friendly } from "#lib/server/errors.ts";
 import { createFemme, FemmeError } from "#lib/server/femme/client.ts";
 import type { User } from "#lib/server/femme/schemas.ts";
+import { readerLocale, withLocale } from "#lib/server/locale.ts";
 import { endSession, sessionCookie } from "#lib/server/session.ts";
 
 function knownTimeZone(name: string | undefined): string {
@@ -46,7 +47,10 @@ export const handle: Handle = async ({ event, resolve }) => {
         })
       : Promise.resolve(null));
 
-  const response = await resolve(event);
+  const locale = readerLocale(event.request.headers.get("accept-language"));
+  const response = await withLocale(locale, () =>
+    resolve(event, { transformPageChunk: ({ html }) => html.replace("%numbers%", locale) }),
+  );
   response.headers.set("referrer-policy", "strict-origin-when-cross-origin");
   response.headers.set("x-content-type-options", "nosniff");
   if (token && !event.url.pathname.startsWith("/art/")) {

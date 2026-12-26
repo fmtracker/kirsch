@@ -10,12 +10,14 @@
   import Shouts from "#lib/components/Shouts.svelte";
   import Sparkline from "#lib/components/Sparkline.svelte";
   import Stat from "#lib/components/Stat.svelte";
-  import { count, plural } from "#lib/format.ts";
+  import { plural } from "#lib/format.ts";
   import { nameOf } from "#lib/people.ts";
   import { periodNames } from "#lib/period.ts";
   import { ranked } from "#lib/ranked.ts";
 
   let { data, form } = $props();
+
+  const days = (value: number) => plural(value, "day");
 
   const name = $derived(nameOf(data.profile));
   const base = $derived(`/user/${data.profile.username}`);
@@ -56,16 +58,16 @@
         <Empty>No plays{span}. <a class="link" href="?period=all">See all time</a></Empty>
       {:else}
         <dl class="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6">
-          <Stat label="Plays" value={count(data.summary.plays)}>
+          <Stat label="Plays" value={data.summary.plays}>
             {#await data.trend then trend}
               {#if trend.value}<Sparkline {...trend.value} />{/if}
             {/await}
           </Stat>
-          <Stat label="Artists" value={count(data.summary.artists)} />
-          <Stat label="Albums" value={count(data.summary.albums)} />
-          <Stat label="Tracks" value={count(data.summary.tracks)} />
-          <Stat label="Longest streak" value={plural(data.summary.longest_streak_days, "day")} />
-          <Stat label="Current streak" value={plural(data.summary.current_streak_days, "day")} />
+          <Stat label="Artists" value={data.summary.artists} />
+          <Stat label="Albums" value={data.summary.albums} />
+          <Stat label="Tracks" value={data.summary.tracks} />
+          <Stat label="Longest streak" value={data.summary.longest_streak_days} format={days} />
+          <Stat label="Current streak" value={data.summary.current_streak_days} format={days} />
         </dl>
       {/if}
     </div>

@@ -2,6 +2,7 @@
   import ArtGrid from "#lib/components/ArtGrid.svelte";
   import Block from "#lib/components/Block.svelte";
   import Compared from "#lib/components/Compared.svelte";
+  import Count from "#lib/components/Count.svelte";
   import Head from "#lib/components/Head.svelte";
   import NowPlaying from "#lib/components/NowPlaying.svelte";
   import OnThisDay from "#lib/components/OnThisDay.svelte";
@@ -10,7 +11,6 @@
   import Recommended from "#lib/components/Recommended.svelte";
   import Sparkline from "#lib/components/Sparkline.svelte";
   import Start from "#lib/components/Start.svelte";
-  import { count } from "#lib/format.ts";
   import { ranked } from "#lib/ranked.ts";
 
   let { data } = $props();
@@ -38,7 +38,7 @@
           <div>
             <dt class="text-small text-smoke">{label}</dt>
             <dd class="text-title font-medium text-white tabular-nums">
-              {count(week.summary[key])}
+              <Count value={week.summary[key]} />
             </dd>
             {#await week.previous then previous}
               {#if previous.value}

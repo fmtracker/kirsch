@@ -3,7 +3,7 @@
   import ListeningClock from "#lib/components/ListeningClock.svelte";
   import { bucketLabel, count, plural } from "#lib/format.ts";
   import type { Entry, Slide } from "#lib/wrapped.ts";
-  import Count from "./Count.svelte";
+  import Count from "#lib/components/Count.svelte";
 
   let { slide, username, name }: { slide: Slide; username: string; name: string } = $props();
 
@@ -62,7 +62,7 @@
   {:else if slide.kind === "plays"}
     <p class="rise text-sub text-cloud">You pressed play</p>
     <p class="pop text-display font-light text-accent tabular-nums">
-      <Count value={slide.plays} />
+      <Count value={slide.plays} duration={1600} />
     </p>
     <p class="rise text-sub text-cloud" style:--step={3}>times</p>
     <p class="rise text-body text-silver" style:--step={6}>
@@ -113,7 +113,9 @@
   {:else if slide.kind === "peak"}
     <p class="rise text-sub text-cloud">Your biggest {slide.bucket.length > 7 ? "day" : "month"}</p>
     <h1 class="pop text-head font-light">{peakDay}</h1>
-    <p class="rise text-sub text-accent" style:--step={3}><Count value={slide.plays} /> plays</p>
+    <p class="rise text-sub text-accent" style:--step={3}>
+      <Count value={slide.plays} duration={1600} format={(n) => plural(n, "play")} />
+    </p>
     {#if slide.streak > 1}
       <p class="rise text-body text-silver" style:--step={6}>
         Your longest streak was {count(slide.streak)} days in a row.

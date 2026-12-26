@@ -13,8 +13,9 @@
   import RankList from "#lib/components/RankList.svelte";
   import RankMoves from "#lib/components/RankMoves.svelte";
   import Weekdays from "#lib/components/Weekdays.svelte";
+  import Stat from "#lib/components/Stat.svelte";
   import WorldMap from "#lib/components/WorldMap.svelte";
-  import { bucketLabel, count, listeningTime } from "#lib/format.ts";
+  import { bucketLabel, listeningTime } from "#lib/format.ts";
   import { withQuery } from "#lib/page.ts";
   import { periodNames } from "#lib/period.ts";
   import { ranked } from "#lib/ranked.ts";
@@ -30,11 +31,11 @@
     ),
   );
   const totals = $derived([
-    { key: "plays" as const, label: "Plays", value: count(data.summary.plays), note: null },
-    { key: "listening_ms" as const, label: "Listening time", value: time.value, note: time.note },
-    { key: "artists" as const, label: "Artists", value: count(data.summary.artists), note: null },
-    { key: "albums" as const, label: "Albums", value: count(data.summary.albums), note: null },
-    { key: "tracks" as const, label: "Tracks", value: count(data.summary.tracks), note: null },
+    { key: "plays" as const, label: "Plays", value: data.summary.plays },
+    { key: "listening_ms" as const, label: "Listening time", ...time },
+    { key: "artists" as const, label: "Artists", value: data.summary.artists },
+    { key: "albums" as const, label: "Albums", value: data.summary.albums },
+    { key: "tracks" as const, label: "Tracks", value: data.summary.tracks },
   ]);
   const views = [
     { view: "overview", name: "Overview" },
@@ -66,26 +67,15 @@
     {const part = $derived(data.overview)}
     <dl class="grid grid-cols-2 gap-5 lg:grid-cols-5">
       {#each totals as total (total.key)}
-        <div>
-          <dt class="text-small text-smoke">{total.label}</dt>
-          <dd class="text-title font-medium text-white tabular-nums">{total.value}</dd>
-          {#if total.note}
-            <dd class="text-caption text-smoke">{total.note}</dd>
-          {/if}
+        <Stat {...total}>
           {#if part.previous}
             {#await part.previous then previous}
               {#if previous.value}
-                <dd>
-                  <Compared
-                    now={data.summary[total.key]}
-                    before={previous.value[total.key]}
-                    {span}
-                  />
-                </dd>
+                <Compared now={data.summary[total.key]} before={previous.value[total.key]} {span} />
               {/if}
             {/await}
           {/if}
-        </div>
+        </Stat>
       {/each}
     </dl>
 
@@ -165,17 +155,20 @@
     {#if part.moves}
       <section class="flex flex-col gap-3">
         <h2>Who rose and who fell</h2>
-        <Block of={part.moves} height="h-96">
-          {#snippet children(lists)}
-            <div class="card">
-              {#if lists.before.length > 0}
-                <RankMoves {...lists} {span} />
-              {:else}
-                <p class="text-small text-cloud">Nothing played in the {span} before.</p>
-              {/if}
-            </div>
-          {/snippet}
-        </Block>
+        <!-- `span` would name the new period over the old lists. -->
+        {#key span}
+          <Block of={part.moves} height="h-96">
+            {#snippet children(lists)}
+              <div class="card">
+                {#if lists.before.length > 0}
+                  <RankMoves {...lists} {span} />
+                {:else}
+                  <p class="text-small text-cloud">Nothing played in the {span} before.</p>
+                {/if}
+              </div>
+            {/snippet}
+          </Block>
+        {/key}
       </section>
     {/if}
   {:else if data.when}

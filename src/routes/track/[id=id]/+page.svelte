@@ -9,7 +9,7 @@
   import OwnCover from "#lib/components/OwnCover.svelte";
   import Stat from "#lib/components/Stat.svelte";
   import YourPlays from "#lib/components/YourPlays.svelte";
-  import { count, duration, plural } from "#lib/format.ts";
+  import { duration, plural } from "#lib/format.ts";
 
   let { data } = $props();
 
@@ -51,8 +51,8 @@
         </p>
       </div>
       <dl class="flex flex-wrap gap-x-10 gap-y-3">
-        <Stat label="Plays" value={count(track.plays)} />
-        <Stat label="Listeners" value={count(track.listeners)} />
+        <Stat label="Plays" value={track.plays} />
+        <Stat label="Listeners" value={track.listeners} />
         {#if track.duration_ms !== null}
           <Stat label="Length" value={duration(track.duration_ms)} />
         {/if}

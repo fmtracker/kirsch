@@ -5,7 +5,7 @@
   import NowPlaying from "#lib/components/NowPlaying.svelte";
   import Stat from "#lib/components/Stat.svelte";
   import Tabs from "#lib/components/Tabs.svelte";
-  import { count, date, listeningTime } from "#lib/format.ts";
+  import { date, listeningTime } from "#lib/format.ts";
   import { nameOf, ownImage } from "#lib/people.ts";
 
   let { data, children } = $props();
@@ -76,8 +76,8 @@
         </div>
       </div>
       <dl class="flex flex-wrap gap-x-10 gap-y-3">
-        <Stat label="Plays" value={count(profile.plays)} />
-        <Stat label="Listening time" value={time.value} note={time.note} />
+        <Stat label="Plays" value={profile.plays} />
+        <Stat label="Listening time" {...time} />
       </dl>
     </div>
     {#key profile.username}

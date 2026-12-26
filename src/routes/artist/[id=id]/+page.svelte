@@ -11,7 +11,7 @@
   import Stat from "#lib/components/Stat.svelte";
   import YourPlays from "#lib/components/YourPlays.svelte";
   import { countryName } from "#lib/countries.ts";
-  import { count, plural } from "#lib/format.ts";
+  import { plural } from "#lib/format.ts";
 
   let { data } = $props();
 
@@ -34,8 +34,8 @@
     <div class="flex min-w-0 flex-col gap-4">
       <h1>{artist.name}</h1>
       <dl class="flex flex-wrap gap-x-10 gap-y-3">
-        <Stat label="Plays" value={count(artist.plays)} />
-        <Stat label="Listeners" value={count(artist.listeners)} />
+        <Stat label="Plays" value={artist.plays} />
+        <Stat label="Listeners" value={artist.listeners} />
         {#if artist.country}
           <Stat label="From" value={countryName(artist.country)} />
         {/if}

@@ -8,7 +8,7 @@
   import LoveButton from "#lib/components/LoveButton.svelte";
   import Stat from "#lib/components/Stat.svelte";
   import YourPlays from "#lib/components/YourPlays.svelte";
-  import { count, duration, plural } from "#lib/format.ts";
+  import { duration, plural } from "#lib/format.ts";
 
   let { data } = $props();
 
@@ -37,8 +37,8 @@
         </p>
       </div>
       <dl class="flex flex-wrap gap-x-10 gap-y-3">
-        <Stat label="Plays" value={count(album.plays)} />
-        <Stat label="Listeners" value={count(album.listeners)} />
+        <Stat label="Plays" value={album.plays} />
+        <Stat label="Listeners" value={album.listeners} />
       </dl>
       <Genres genres={album.genres} />
       <YourPlays you={album.you} timeZone={data.timeZone} />

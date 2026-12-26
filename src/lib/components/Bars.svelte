@@ -1,6 +1,7 @@
 <script lang="ts">
   import { plural } from "#lib/format.ts";
   import { tip } from "#lib/tip.ts";
+  import Count from "./Count.svelte";
 
   type Props = { name: string; points: { label: string; value: number }[] };
   let { name, points }: Props = $props();
@@ -38,7 +39,9 @@
 
 <figure class="min-w-0">
   <p class="h-6 text-small text-cloud tabular-nums" aria-hidden="true">
-    {shown ? describe(shown) : plural(total, "play")}
+    {#if shown}{describe(shown)}{/if}
+    <!-- Hidden and not removed, or it would count up again. -->
+    <span hidden={shown != null}><Count value={total} format={(n) => plural(n, "play")} /></span>
   </p>
   <div
     role="slider"
