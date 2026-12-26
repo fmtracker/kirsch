@@ -1,0 +1,69 @@
+import { expect, newAccount, play, send, signedIn, test } from "./fixtures.ts";
+
+test("a name shows a card about the person, until the pointer leaves", async ({
+  page,
+  request,
+}, info) => {
+  test.skip(info.project.name === "phone", "a finger cannot hover");
+  const [owner, guest, visitor] = [
+    await newAccount(request),
+    await newAccount(request),
+    await newAccount(request),
+  ];
+  await play(request, guest, [
+    { artist: "Burial", title: "Archangel", ago: 3600 },
+    { artist: "Portishead", title: "Roads", ago: 7200 },
+  ]);
+  await send(request, "PATCH", "/v1/me", guest.token, { display_name: "Guest of honour" });
+  await send(request, "PUT", `/v1/me/following/${visitor.username}`, guest.token);
+  await send(request, "POST", `/v1/users/${owner.username}/shouts`, guest.token, { body: "hi" });
+  await signedIn(page, visitor);
+  await page.goto(`/user/${owner.username}/shouts`);
+  await page.waitForLoadState("networkidle").catch(() => {});
+
+  const card = page.getByTestId("person-card");
+  const name = page.locator("main").getByRole("link", { name: "Guest of honour" });
+  await expect(card).toBeHidden();
+  await name.hover();
+  await expect(card).toBeVisible();
+  await expect(card).toContainText(`@${guest.username}`);
+  await expect(card).toContainText("Follows you");
+  await expect(card).toContainText("2 plays");
+  await expect(card).toContainText(/Burial, Portishead|Portishead, Burial/);
+  await card.hover();
+  await page.waitForTimeout(400);
+  await expect(card).toBeVisible();
+  await page.mouse.move(2, 400);
+  await expect(card).toBeHidden();
+
+  // Only passing by opens nothing.
+  await name.hover();
+  await page.mouse.move(2, 400);
+  await page.waitForTimeout(700);
+  await expect(card).toBeHidden();
+
+  await page.locator(`main [data-person="${guest.username}"]`).hover();
+  await expect(card).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(card).toBeHidden();
+
+  // The keyboard gets there too, and the click still opens the profile.
+  await page.mouse.move(2, 400);
+  await page.getByLabel(`Shout at ${owner.username}`).focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(name).toBeFocused();
+  await expect(card).toBeVisible();
+  await name.click();
+  await expect(page).toHaveURL(new RegExp(`/user/${guest.username}$`));
+  await expect(card).toBeHidden();
+});
+
+test("someone private has no card", async ({ page, request }, info) => {
+  test.skip(info.project.name === "phone", "a finger cannot hover");
+  const account = await newAccount(request);
+  await send(request, "PATCH", "/v1/me", account.token, { is_private: true });
+  const answer = await page.request.get(`/api/people/${account.username}`);
+  expect(answer.status()).toBe(404);
+  expect(await answer.text()).not.toContain("plays");
+});

@@ -5,6 +5,7 @@
   import Footer from "#lib/components/Footer.svelte";
   import Header from "#lib/components/Header.svelte";
   import Notice from "#lib/components/Notice.svelte";
+  import PersonCard from "#lib/components/PersonCard.svelte";
 
   let { data, children } = $props();
 
@@ -39,3 +40,4 @@
   {@render children()}
 </main>
 <Footer username={data.username} />
+<PersonCard timeZone={data.timeZone} />

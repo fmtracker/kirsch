@@ -14,6 +14,7 @@
   style:width="{size}px"
   style:font-size="{Math.round(size * 0.42)}px"
   aria-hidden="true"
+  data-person={person.username}
 >
   {#if person.avatar}
     <img
