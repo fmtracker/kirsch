@@ -91,7 +91,7 @@
         x2={points.length * 10}
         y1="100"
         y2="100"
-        class="stroke-ash"
+        class="pointer-events-none stroke-ash"
         vector-effect="non-scaling-stroke"
       />
     </svg>
