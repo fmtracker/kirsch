@@ -10,17 +10,12 @@
   import RankList from "#lib/components/RankList.svelte";
   import Stat from "#lib/components/Stat.svelte";
   import YourPlays from "#lib/components/YourPlays.svelte";
+  import { countryName } from "#lib/countries.ts";
   import { count } from "#lib/format.ts";
 
   let { data } = $props();
 
   const artist = $derived(data.artist);
-  const regions = new Intl.DisplayNames("en", { type: "region" });
-  const country = $derived(
-    artist.country && /^[A-Z]{2}$/.test(artist.country)
-      ? regions.of(artist.country)
-      : artist.country,
-  );
 </script>
 
 <Head
@@ -36,12 +31,12 @@
     <Backdrop kind="artists" id={artist.id} />
     <Art kind="artists" id={artist.id} size={220} alt={artist.name} eager />
     <div class="flex min-w-0 flex-col gap-4">
-      <h1 class="text-head font-light">{artist.name}</h1>
+      <h1>{artist.name}</h1>
       <dl class="flex flex-wrap gap-x-10 gap-y-3">
         <Stat label="Plays" value={count(artist.plays)} />
         <Stat label="Listeners" value={count(artist.listeners)} />
-        {#if country}
-          <Stat label="From" value={country} />
+        {#if artist.country}
+          <Stat label="From" value={countryName(artist.country)} />
         {/if}
       </dl>
       <Genres genres={artist.genres} />

@@ -1,16 +1,23 @@
 <script lang="ts">
   import Button from "#lib/components/Button.svelte";
   import Empty from "#lib/components/Empty.svelte";
+  import GenreBubbles from "#lib/components/GenreBubbles.svelte";
   import Head from "#lib/components/Head.svelte";
+  import Notice from "#lib/components/Notice.svelte";
   import Pager from "#lib/components/Pager.svelte";
+  import PeriodPicker from "#lib/components/PeriodPicker.svelte";
+  import RankList from "#lib/components/RankList.svelte";
+  import WorldMap from "#lib/components/WorldMap.svelte";
+  import { ranked } from "#lib/ranked.ts";
 
   let { data } = $props();
+
+  // Someone who has played nothing yet has only the list to look at.
+  const yours = $derived(data.hasNoPlays ? null : (data.yours?.value ?? null));
+  const failed = $derived(data.yours?.error ?? null);
 </script>
 
-<Head title="Genres" description="Every genre fmtracker knows, with its top artists." />
-
-<div class="flex flex-col gap-5">
-  <h1>Genres</h1>
+{#snippet directory()}
   <form role="search" class="flex max-w-md gap-2">
     <input
       class="input"
@@ -32,4 +39,44 @@
     </ul>
   {/if}
   <Pager current={data.page} more={data.genres.length === 200} />
+{/snippet}
+
+<Head title="Genres" description="Every genre fmtracker knows, with its top artists." />
+
+<div class="sections">
+  <div class="flex flex-col gap-5">
+    <h1>{yours ? "Your genres" : "Genres"}</h1>
+    {#if failed}
+      <Notice tone="error">Your own genres could not be loaded. {failed}</Notice>
+    {/if}
+    {#if yours}
+      <PeriodPicker current={data.period} />
+      {#if yours.genres.length > 0}
+        <GenreBubbles genres={yours.genres} />
+      {:else}
+        <Empty>
+          No plays with a known genre here.
+          {#if data.period !== "all"}<a class="link" href="?period=all">See all time</a>{/if}
+        </Empty>
+      {/if}
+    {:else}
+      {@render directory()}
+    {/if}
+  </div>
+
+  {#if yours}
+    {#if yours.countries.length > 0}
+      <section class="flex flex-col gap-3">
+        <h2>Where your music comes from</h2>
+        <div class="card grid gap-8 lg:grid-cols-[1fr_18rem]">
+          <WorldMap countries={yours.countries} />
+          <RankList items={ranked("countries", yours.countries.slice(0, 10))} />
+        </div>
+      </section>
+    {/if}
+    <section class="flex flex-col gap-5">
+      <h2>All genres</h2>
+      {@render directory()}
+    </section>
+  {/if}
 </div>
