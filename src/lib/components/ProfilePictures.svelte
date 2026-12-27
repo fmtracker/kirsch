@@ -139,6 +139,9 @@
     {kind}
     {image}
     onsave={(picture) => send(kind, picture)}
-    onclose={() => (chosen = null)}
+    onclose={() => {
+      // It is still on its way out.
+      setTimeout(() => (chosen = null), 200);
+    }}
   />
 {/if}

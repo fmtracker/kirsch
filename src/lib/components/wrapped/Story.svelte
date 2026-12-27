@@ -67,8 +67,10 @@
 
 <svelte:window onkeydown={keys} />
 
+<!-- A page more than a popup, and its slides have animations of their own. -->
 <dialog
   open
+  data-still
   {@attach modal}
   oncancel={(event) => {
     event.preventDefault();

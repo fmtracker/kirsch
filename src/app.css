@@ -562,6 +562,9 @@
     transition: 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
     transition-property: x, y, width, height, flex-grow, d;
   }
+  dialog:modal::backdrop {
+    animation: count-appear 220ms;
+  }
   [data-rewind],
   [data-rewind] * {
     animation: none !important;
@@ -581,6 +584,24 @@
   .meter > span:nth-child(3) {
     animation-delay: -300ms;
   }
+}
+/* A closed popup on its way out, see popups.ts. */
+[data-leaving] {
+  display: block !important;
+  position: fixed !important;
+  inset: var(--leaving-y) auto auto var(--leaving-x) !important;
+  position-area: none !important;
+  z-index: 50;
+  width: var(--leaving-width) !important;
+  height: var(--leaving-height) !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  pointer-events: none !important;
+}
+/* Its backdrop is gone by then, so this fades in place of it. */
+dialog[data-leaving] {
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.75) !important;
 }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),

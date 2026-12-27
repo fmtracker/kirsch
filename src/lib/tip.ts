@@ -21,12 +21,14 @@ function show(text: string) {
 
 function place({ clientX, clientY }: PointerEvent) {
   if (!box) return;
-  const { width, height } = box.getBoundingClientRect();
+  // Not its box on screen, which is smaller while it comes in.
+  const { offsetWidth: width, offsetHeight: height } = box;
   const right = document.documentElement.clientWidth - width - 8;
   // Under the pointer where the sticky header would be behind it.
   const top = clientY - height - 12;
   box.style.left = `${Math.max(8, Math.min(right, clientX - width / 2))}px`;
   box.style.top = `${top < 68 ? clientY + 20 : top}px`;
+  box.style.transformOrigin = top < 68 ? "top" : "bottom";
 }
 
 /**

@@ -87,6 +87,7 @@
     const fits = below + box.offsetHeight <= clientHeight - 8;
     box.style.left = `${Math.max(8, left)}px`;
     box.style.top = `${fits ? below : Math.max(8, at.top - box.offsetHeight - 8)}px`;
+    box.style.transformOrigin = fits ? "top left" : "bottom left";
   }
 
   const isOpen = () => box.matches(":popover-open");

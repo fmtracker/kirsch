@@ -121,6 +121,8 @@ test("a playlist is made from a track, put in order, changed and deleted", async
   await page.getByRole("button", { name: "Change Roads" }).click();
   await page.getByRole("button", { name: "Move to the top" }).click();
   await expect(titles(page)).toHaveText(["Roads", "Archangel", "Hunter"]);
+  // The menu of the last track is on its way out for a moment.
+  await expect(page.getByRole("button", { name: "Move down" })).toHaveCount(0);
   await page.getByRole("button", { name: "Change Archangel" }).click();
   await page.getByRole("button", { name: "Move down" }).click();
   await expect(titles(page)).toHaveText(["Roads", "Hunter", "Archangel"]);

@@ -23,7 +23,6 @@
 <button
   type="button"
   popovertarget="user-menu"
-  style:anchor-name="--user-menu"
   aria-expanded={open}
   class="flex min-h-11 max-w-60 items-center gap-2 rounded-full py-1 pr-3 pl-1.5 text-small font-medium text-white hover:bg-graphite"
 >
@@ -71,31 +70,5 @@
     padding: var(--inset);
     /* The corners of the items plus the space around them, so that both curves share a centre. */
     border-radius: calc(var(--radius-lg) + var(--inset));
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .menu {
-      /* Out of the arrow of the button, and back into it. */
-      transform-origin: calc(100% - 20px) 0;
-      /* Firefox cannot delay `display: none`, so the closed menu is there and not visible. It is no
-         longer a popover then, and needs to be told what it hangs from. */
-      display: block;
-      visibility: hidden;
-      position-anchor: --user-menu;
-      position-try-fallbacks: none;
-      opacity: 0;
-      scale: 0.9;
-      transition:
-        opacity 160ms ease-in,
-        scale 160ms ease-in,
-        visibility 160ms,
-        overlay 160ms allow-discrete;
-    }
-    .menu:popover-open {
-      visibility: visible;
-      opacity: 1;
-      scale: 1;
-      transition-duration: 220ms;
-      transition-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
-    }
   }
 </style>

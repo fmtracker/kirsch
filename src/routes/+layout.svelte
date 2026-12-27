@@ -6,6 +6,7 @@
   import Header from "#lib/components/Header.svelte";
   import Notice from "#lib/components/Notice.svelte";
   import PersonCard from "#lib/components/PersonCard.svelte";
+  import { animatePopups } from "#lib/popups.ts";
 
   let { data, children } = $props();
 
@@ -15,6 +16,8 @@
     document.cookie = `tz=${zone}; path=/; max-age=31536000; samesite=lax`;
     void invalidate("app:tz");
   });
+
+  onMount(animatePopups);
 
   onNavigate((navigation) => {
     if (!document.startViewTransition) return;
