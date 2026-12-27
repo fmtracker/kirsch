@@ -1,18 +1,25 @@
 <script lang="ts">
-  import Code from "@tabler/icons-svelte-runes/icons/code";
+  import ArrowRight from "@tabler/icons-svelte-runes/icons/arrow-right";
+  import ChartBar from "@tabler/icons-svelte-runes/icons/chart-bar";
+  import Compass from "@tabler/icons-svelte-runes/icons/compass";
+  import DeviceMobile from "@tabler/icons-svelte-runes/icons/device-mobile";
+  import Headphones from "@tabler/icons-svelte-runes/icons/headphones";
+  import History from "@tabler/icons-svelte-runes/icons/history";
+  import PlugConnected from "@tabler/icons-svelte-runes/icons/plug-connected";
   import ShieldLock from "@tabler/icons-svelte-runes/icons/shield-lock";
   import UserHeart from "@tabler/icons-svelte-runes/icons/user-heart";
-  import Title from "#lib/components/Title.svelte";
-  import Compass from "@tabler/icons-svelte-runes/icons/compass";
-  import { PUBLIC_API_URL } from "$app/env/public";
-  import ArrowRight from "@tabler/icons-svelte-runes/icons/arrow-right";
+  import UserPlus from "@tabler/icons-svelte-runes/icons/user-plus";
+  import World from "@tabler/icons-svelte-runes/icons/world";
+  import Art from "#lib/components/Art.svelte";
+  import ArtGrid from "#lib/components/ArtGrid.svelte";
   import Bars from "#lib/components/Bars.svelte";
   import Button from "#lib/components/Button.svelte";
+  import FloatingArtists from "#lib/components/FloatingArtists.svelte";
   import Head from "#lib/components/Head.svelte";
   import Heatmap from "#lib/components/Heatmap.svelte";
   import ListeningClock from "#lib/components/ListeningClock.svelte";
   import RankList from "#lib/components/RankList.svelte";
-  import { plural } from "#lib/format.ts";
+  import type { Icon } from "#lib/icon.ts";
 
   let { data } = $props();
 
@@ -24,28 +31,74 @@
     bucket: new Date(Date.UTC(2025, 0, 6 + i)).toISOString().slice(0, 10),
     plays: (i * 2_654_435) % 97 > 30 ? ((i * 31) % 47) + Math.floor(i / 12) : 0,
   }));
-  const ranked = ["Portishead", "Boards of Canada", "Stereolab", "Slowdive"].map((name, i) => ({
-    key: name,
-    name,
-    count: 214 - i * 47,
-  }));
+  // The names stand in when femme has no artists to show.
+  const ranked = $derived(
+    ["Portishead", "Boards of Canada", "Stereolab", "Slowdive"].map((name, i) => {
+      const star = data.stars[i];
+      return {
+        key: i,
+        name: star?.name ?? name,
+        count: 214 - i * 47,
+        art: star && { kind: "artists" as const, id: star.id },
+      };
+    }),
+  );
 
-  const players = [
-    { name: "Pano Scrobbler", how: "Add a GNU FM account", address: `${PUBLIC_API_URL}/2.0/` },
+  type Tile = { icon: Icon; title: string; text: string };
+  const steps: Tile[] = [
     {
-      name: "multi-scrobbler",
-      how: "A Libre.fm client or source",
-      address: `${PUBLIC_API_URL}/2.0/`,
+      icon: UserPlus,
+      title: "Create your account",
+      text: "All it takes is a username and a password.",
     },
     {
-      name: "ListenBrainz apps",
-      how: "A custom server and a token from your settings",
-      address: PUBLIC_API_URL,
+      icon: PlugConnected,
+      title: "Connect your music",
+      text: "Link your music app once. Your settings show you what to fill in.",
     },
     {
-      name: "Last.fm compatible apps",
-      how: "Any that lets you change the server",
-      address: `${PUBLIC_API_URL}/2.0/`,
+      icon: ChartBar,
+      title: "Just press play",
+      text: "Every song is counted for you. Come back any time to see what you have been into.",
+    },
+  ];
+  const sources: Tile[] = [
+    {
+      icon: DeviceMobile,
+      title: "On your phone",
+      text: "Pano Scrobbler for Android counts what you play in your music apps.",
+    },
+    {
+      icon: World,
+      title: "In your browser",
+      text: "The Web Scrobbler extension counts what you play on music sites.",
+    },
+    {
+      icon: Headphones,
+      title: "In other apps",
+      text: "Apps made for Last.fm or ListenBrainz work too, if they let you change the server.",
+    },
+    {
+      icon: History,
+      title: "From before today",
+      text: "Bring your history from Last.fm, ListenBrainz, Spotify or Apple Music.",
+    },
+  ];
+  const perks: Tile[] = [
+    {
+      icon: Compass,
+      title: "Find music",
+      text: "Get recommendations from the genres you play, without what you have already heard.",
+    },
+    {
+      icon: UserHeart,
+      title: "Find people",
+      text: "See who shares your taste and which artists you have in common.",
+    },
+    {
+      icon: ShieldLock,
+      title: "Your data stays yours",
+      text: "Make your profile private, download everything, or delete your account whenever you like.",
     },
   ];
 </script>
@@ -55,120 +108,184 @@
   description="fmtracker keeps every play you make and shows you what you listen to."
 />
 
-<div class="sections py-6">
-  <section class="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
-    <div class="flex flex-col items-start gap-6">
-      <h1 class="text-head font-light md:text-display">
-        Every play you make, kept and <span class="text-accent">counted</span>
-      </h1>
-      <p class="max-w-md text-sub text-silver">
-        Connect your music player and see what you really listen to, by week, by year and by hour of
-        the day.
-      </p>
-      <div class="flex flex-wrap items-center gap-6">
-        <Button href="/register" variant="primary">
-          Create an account <ArrowRight size={16} aria-hidden="true" />
-        </Button>
-        <a class="link text-small font-medium" href="/charts">See the charts</a>
-      </div>
-    </div>
-    <div class="mx-auto w-full max-w-md">
-      <ListeningClock {hours} label="Example day, plays by hour" />
-      <p class="text-center text-caption text-smoke">Example day</p>
-    </div>
-  </section>
+{#snippet tile({ icon: Mark, title, text }: Tile, step?: number)}
+  <li class="card reveal flex flex-col gap-2">
+    <span class="mb-2 flex items-center justify-between" aria-hidden="true">
+      <span class="grid size-12 place-items-center rounded-full bg-slate text-accent">
+        <Mark size={24} />
+      </span>
+      {#if step}<span class="text-title font-light text-fog">{step}</span>{/if}
+    </span>
+    <h3 class="text-sub">{title}</h3>
+    <p class="text-cloud">{text}</p>
+  </li>
+{/snippet}
 
-  {#if data.artists.length >= 5}
-    <section class="flex flex-col gap-5">
-      <h2 class="text-title">This week on fmtracker</h2>
-      <div class="card">
-        <RankList
-          unit="listener"
-          items={data.artists.map((artist) => ({
-            key: artist.id,
-            name: artist.name,
-            href: `/artist/${artist.id}`,
-            sub: plural(artist.plays, "play"),
-            count: artist.listeners,
-            art: { kind: "artists", id: artist.id },
-          }))}
-        />
-      </div>
-    </section>
-  {/if}
-
-  <section class="flex flex-col gap-5">
-    <h2 class="text-title">Works with your player</h2>
-    <ul class="grid gap-5 md:grid-cols-2">
-      {#each players as player (player.name)}
-        <li class="card">
-          <h3 class="text-sub">{player.name}</h3>
-          <p class="text-silver">{player.how}</p>
-          <code class="mt-2 block font-mono text-small text-cloud">{player.address}</code>
-        </li>
-      {/each}
-    </ul>
-  </section>
-
-  <section class="flex max-w-2xl flex-col gap-3">
-    <h2 class="text-title">Bring your history</h2>
-    <p>
-      Import a file from a Last.fm export tool, from ListenBrainz, or Spotify's extended streaming
-      history. Sending a file again adds nothing.
+<div class="sections landing py-6">
+  <section
+    class="relative flex min-h-[min(100svh-9rem,48rem)] flex-col items-center justify-center gap-6 py-44 text-center lg:py-24"
+  >
+    <FloatingArtists ids={data.stars.map((star) => star.id)} />
+    <h1 class="max-w-2xl text-head font-light md:text-display">
+      Every play you make, kept and <span class="text-accent">counted</span>
+    </h1>
+    <p class="max-w-md text-sub text-silver">
+      See your favourite artists, your busiest hours and how your taste changes over the years.
     </p>
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <Button href="/register" variant="primary">
+        Create an account <ArrowRight size={16} aria-hidden="true" />
+      </Button>
+      <Button href="/charts">See the charts</Button>
+    </div>
   </section>
 
-  <section class="flex flex-col gap-5">
-    <h2 class="text-title">What you get to see</h2>
+  <section class="flex flex-col gap-6">
+    <h2 class="text-title">Ready in three steps</h2>
+    <ol class="grid gap-5 md:grid-cols-3">
+      {#each steps as step, index (step.title)}{@render tile(step, index + 1)}{/each}
+    </ol>
+  </section>
+
+  <section class="relative flex flex-col gap-6">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="flex flex-col gap-2">
+      <h2 class="text-title">Get to know your own taste</h2>
+      <p class="text-cloud">An example of what your page could look like.</p>
+    </div>
     <div class="grid gap-5 lg:grid-cols-2">
-      <div class="card">
-        <p class="mb-2 text-caption text-smoke">Example: two weeks</p>
+      <div class="card reveal flex flex-col gap-4 lg:row-span-2">
+        <h3 class="text-sub">When you listen</h3>
+        <ListeningClock {hours} label="Example day, plays by hour" class="m-auto w-full max-w-md" />
+      </div>
+      <div class="card reveal flex flex-col gap-4">
+        <h3 class="text-sub">Who you play the most</h3>
+        <RankList items={ranked} />
+      </div>
+      <div class="card reveal">
+        <h3 class="text-sub">Your last two weeks</h3>
         <Bars
           name="Example plays by day"
           points={week.map((value, i) => ({ label: `Day ${i + 1}`, value }))}
         />
       </div>
-      <div class="card">
-        <p class="mb-2 text-caption text-smoke">Example: top artists</p>
-        <RankList items={ranked} />
-      </div>
-      <div class="card min-w-0 lg:col-span-2">
-        <p class="mb-2 text-caption text-smoke">Example: a year</p>
+      <div class="card reveal flex min-w-0 flex-col gap-4 lg:col-span-2">
+        <h3 class="text-sub">Your whole year, day by day</h3>
         <Heatmap days={year} />
       </div>
     </div>
   </section>
 
-  <section class="grid gap-5 md:grid-cols-2">
-    <div class="flex flex-col gap-2">
-      <Title icon={Compass}>Find music</Title>
-      <p>
-        Recommendations come from the genres of what you play. They skip what you have already
-        heard.
-      </p>
-    </div>
-    <div class="flex flex-col gap-2">
-      <Title icon={UserHeart}>Find people</Title>
-      <p>
-        See who shares your taste and which artists you have in common. Private profiles are never
-        suggested.
-      </p>
-    </div>
-    <div class="flex flex-col gap-2">
-      <Title icon={ShieldLock}>Your data stays yours</Title>
-      <p>Export everything as one file, make your profile private, or delete the whole account.</p>
-    </div>
-    <div class="flex flex-col gap-2">
-      <Title icon={Code}>Build on it</Title>
-      <p>
-        The API is open and apps need no secret keys.
-        <a class="link" href="{PUBLIC_API_URL}/openapi.yaml">Read the API description</a>.
-      </p>
-    </div>
+  {#if data.artists.length >= 5}
+    <section class="flex flex-col gap-6">
+      <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+        <h2 class="text-title">This week on fmtracker</h2>
+        <a class="link text-small font-medium" href="/charts">See the charts</a>
+      </div>
+      <ArtGrid
+        items={data.artists.map((artist) => ({
+          key: artist.id,
+          name: artist.name,
+          href: `/artist/${artist.id}`,
+          count: artist.plays,
+          art: { kind: "artists", id: artist.id },
+        }))}
+      />
+    </section>
+  {/if}
+
+  <section class="flex flex-col gap-6">
+    <h2 class="text-title">Ways to bring your music</h2>
+    <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {#each sources as source (source.title)}{@render tile(source)}{/each}
+    </ul>
   </section>
 
-  <section class="flex flex-col items-center gap-5 py-20 text-center">
+  <section class="relative flex flex-col gap-6">
+    <div class="glow" aria-hidden="true"></div>
+    <h2 class="text-title">More than numbers</h2>
+    <ul class="grid gap-5 md:grid-cols-3">
+      {#each perks as perk (perk.title)}{@render tile(perk)}{/each}
+    </ul>
+  </section>
+
+  <section
+    class="ambient reveal flex flex-col items-center gap-6 rounded-2xl px-5 py-16 text-center md:py-24"
+  >
+    <div class="ambient-light" aria-hidden="true"></div>
+    {#if data.stars.length}
+      <div class="flex -space-x-3" aria-hidden="true">
+        {#each data.stars.slice(0, 5) as star (star.id)}
+          <Art kind="artists" id={star.id} size={56} class="ring-2 ring-white" />
+        {/each}
+      </div>
+    {/if}
     <h2 class="text-head font-light">Start counting today</h2>
-    <Button href="/register" variant="primary">Create an account</Button>
+    <p class="max-w-md text-white">The next song you play could be the first one you keep.</p>
+    <Button href="/register" variant="white">
+      Create an account <ArrowRight size={16} aria-hidden="true" />
+    </Button>
   </section>
 </div>
+
+<style>
+  .landing {
+    gap: 80px;
+  }
+  .glow {
+    position: absolute;
+    z-index: -1;
+    inset: -160px calc(50% - 50vw);
+    background: radial-gradient(
+      closest-side,
+      color-mix(in oklab, var(--color-accent) 16%, transparent),
+      transparent
+    );
+    pointer-events: none;
+  }
+  @media (width >= 768px) {
+    .landing {
+      gap: 128px;
+    }
+  }
+  /* Tied to the scroll itself. A browser that cannot shows everything in place. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .reveal {
+        animation: reveal ease-out both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 260px;
+      }
+      .glow {
+        animation: pass linear both;
+        animation-timeline: view();
+      }
+      /* The cards of a row start further down one after the other, and meet in line. */
+      @media (width >= 768px) {
+        .reveal:nth-child(2) {
+          --rise: 88px;
+        }
+        .reveal:nth-child(3) {
+          --rise: 136px;
+        }
+        .reveal:nth-child(4) {
+          --rise: 184px;
+        }
+      }
+    }
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      translate: 0 var(--rise, 40px);
+    }
+  }
+  @keyframes pass {
+    from {
+      translate: 0 -160px;
+    }
+    to {
+      translate: 0 160px;
+    }
+  }
+</style>
