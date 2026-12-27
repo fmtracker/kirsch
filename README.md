@@ -44,3 +44,7 @@ For the sign-in pages and for sending your own address through, the local femme 
 
 femme allows five registrations an hour from one address. The browser tests send a random address
 for each, which femme reads with `FEMME_TRUST_PROXY=1`.
+
+The test of connections plays Spotify itself, on port 5997. It is skipped unless femme and its worker have
+`FEMME_SPOTIFY_CLIENT_ID` and `FEMME_SPOTIFY_CLIENT_SECRET` set to anything, `FEMME_SPOTIFY_AUTH_URL` and
+`FEMME_SPOTIFY_API_URL` to `http://127.0.0.1:5997`, and `FEMME_WEB_URL` to `http://localhost:4173`.

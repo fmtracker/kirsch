@@ -34,6 +34,26 @@ const tokenFields = {
 export const tokens = v.object({ tokens: v.array(v.object(tokenFields)) });
 export const createdToken = v.object({ ...tokenFields, token: text });
 
+export const connections = v.object({
+  services: v.array(
+    v.object({
+      service: text,
+      available: v.boolean(),
+      can_scrobble: v.boolean(),
+      connection: v.nullable(
+        v.object({
+          account_name: text,
+          account_url: v.nullable(text),
+          shown: v.boolean(),
+          scrobbles: v.boolean(),
+          expired: v.boolean(),
+          checked_at: v.nullable(int),
+        }),
+      ),
+    }),
+  ),
+});
+
 export const nowPlaying = v.object({
   artist: named,
   track: titled,
@@ -49,6 +69,7 @@ export const profile = v.object({
   /** As it was typed. Only `renderAbout` makes it fit to show. */
   about: v.nullable(text),
   accent_color: v.nullable(color),
+  connections: v.array(v.object({ service: text, name: text, url: v.nullable(text) })),
   created_at: int,
   ...totals,
   followers: int,
@@ -117,7 +138,7 @@ export const scrobble = v.object({
   track: v.object({ id: int, title: text, loved: v.boolean() }),
   album: v.nullable(titled),
   client: v.nullable(text),
-  source: v.picklist(["native", "listenbrainz", "lastfm", "import"]),
+  source: v.picklist(["native", "listenbrainz", "lastfm", "import", "connection"]),
   cover: v.nullable(text),
 });
 export const history = v.object({ scrobbles: v.array(scrobble), next: v.nullable(text) });

@@ -25,6 +25,7 @@
   import { accentStyle } from "#lib/accent.ts";
   import { count, date, listeningTime } from "#lib/format.ts";
   import { nameOf, ownImage } from "#lib/people.ts";
+  import { serviceOf } from "#lib/services.ts";
 
   let { data, children } = $props();
 
@@ -102,6 +103,25 @@
               />
             {/if}
           </div>
+          {#if profile.connections.length > 0}
+            <ul
+              class="flex flex-wrap gap-x-4 gap-y-1 text-small text-cloud"
+              aria-label="Connections"
+            >
+              {#each profile.connections as { service, name, url } (service)}
+                {const { name: at, icon: Mark } = $derived(serviceOf(service))}
+                <li class="flex min-w-0 items-center gap-1.5">
+                  <Mark size={16} aria-hidden="true" class="shrink-0" />
+                  <span class="sr-only">{at}:</span>
+                  {#if url}
+                    <a class="quiet-link truncate" href={url} rel="noreferrer">{name}</a>
+                  {:else}
+                    <span class="truncate">{name}</span>
+                  {/if}
+                </li>
+              {/each}
+            </ul>
+          {/if}
           {#if data.sharedTaste !== null}
             <p class="text-small text-accent">
               {Math.round(data.sharedTaste)}% shared taste with you

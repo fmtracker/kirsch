@@ -18,6 +18,10 @@
   <Notice>Your account is ready. Connect a player to start counting.</Notice>
 {/if}
 
+<p>
+  Some services need no player: <a class="link" href="/settings/connections">connect an account</a>.
+</p>
+
 <section class="card flex flex-col gap-4">
   <h2>Create a token</h2>
   <form

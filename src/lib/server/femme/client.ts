@@ -114,6 +114,7 @@ export function createFemme(options: {
     await call(method, path, init);
   };
   const user = (username: string) => `/v1/users/${encodeURIComponent(username)}`;
+  const connection = (service: string) => `/v1/me/connections/${encodeURIComponent(service)}`;
 
   return {
     register: (json: { username: string; password: string }) =>
@@ -142,6 +143,14 @@ export function createFemme(options: {
     createToken: (json: { name: string }) =>
       read(s.createdToken, "POST", "/v1/me/tokens", { json }),
     deleteToken: (id: number) => done("DELETE", `/v1/me/tokens/${id}`),
+    listConnections: () => read(s.connections, "GET", "/v1/me/connections"),
+    startConnection: (service: string) =>
+      read(s.redirectTo, "POST", `${connection(service)}/authorize`),
+    finishConnection: (service: string, json: { code: string; state: string }) =>
+      done("POST", connection(service), { json }),
+    changeConnection: (service: string, json: { shown?: boolean; scrobbles?: boolean }) =>
+      done("PATCH", connection(service), { json }),
+    deleteConnection: (service: string) => done("DELETE", connection(service)),
     approveLastfm: (json: { token: string }) => done("POST", "/v1/me/lastfm/approve", { json }),
     authorizeLastfmCallback: (json: { callback: string; api_key: string }) =>
       read(s.redirectTo, "POST", "/v1/me/lastfm/authorize", { json }),

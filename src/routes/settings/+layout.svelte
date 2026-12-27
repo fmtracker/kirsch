@@ -5,6 +5,8 @@
   import LockFilled from "@tabler/icons-svelte-runes/icons/lock-filled";
   import Headphones from "@tabler/icons-svelte-runes/icons/headphones";
   import HeadphonesFilled from "@tabler/icons-svelte-runes/icons/headphones-filled";
+  import Link from "@tabler/icons-svelte-runes/icons/link";
+  import LinkFilled from "@tabler/icons-svelte-runes/icons/link-filled";
   import Apps from "@tabler/icons-svelte-runes/icons/apps";
   import AppsFilled from "@tabler/icons-svelte-runes/icons/apps-filled";
   import File from "@tabler/icons-svelte-runes/icons/file";
@@ -22,6 +24,7 @@
     { path: "profile", name: "Profile", icon: { outline: User, filled: UserFilled } },
     { path: "account", name: "Account", icon: { outline: Lock, filled: LockFilled } },
     { path: "players", name: "Players", icon: { outline: Headphones, filled: HeadphonesFilled } },
+    { path: "connections", name: "Connections", icon: { outline: Link, filled: LinkFilled } },
     { path: "apps", name: "Apps with access", icon: { outline: Apps, filled: AppsFilled } },
     { path: "import", name: "Import and export", icon: { outline: File, filled: FileFilled } },
     { path: "corrections", name: "Corrections", icon: { outline: Replace, filled: ReplaceFilled } },
