@@ -4,6 +4,7 @@ import { expect, newAccount, send, signedIn, test } from "./fixtures.ts";
 let spotify: Server;
 let refuse = false;
 let limit = false;
+const clientId = "0123456789abcdef0123456789abcdef";
 
 test.beforeAll(async () => {
   spotify = createServer((request, response) => {
@@ -58,14 +59,20 @@ test("a connected account scrobbles by itself and shows on the profile when aske
   const account = await newAccount(request);
   const answer = await send(request, "GET", "/v1/me/connections", account.token);
   const { services } = (await answer.json()) as { services: unknown[] };
-  test.skip(services.length === 0, "femme has no Spotify app");
+  test.skip(services.length === 0, "femme has no key for connections");
   await signedIn(page, account);
 
   await page.goto("/settings/connections");
+  await expect(page.getByText("http://localhost:4173/settings/connections/spotify")).toBeVisible();
+  await page.getByLabel("Client ID").fill("not an id");
+  await page.getByRole("button", { name: "Connect Spotify" }).click();
+  await expect(page.getByText("It has 32 characters")).toBeVisible();
+  await page.getByLabel("Client ID").fill(clientId);
   refuse = true;
   await page.getByRole("button", { name: "Connect Spotify" }).click();
   await expect(page.getByText("Spotify was not connected")).toBeVisible();
   refuse = false;
+  await page.getByLabel("Client ID").fill(clientId);
   await page.getByRole("button", { name: "Connect Spotify" }).click();
   await expect(page.getByRole("link", { name: "Ada on Spotify" })).toBeVisible();
   await expect(page).not.toHaveURL(/code=/);
@@ -106,16 +113,18 @@ test("while Spotify limits requests, people are told and not sent there", async 
   const account = await newAccount(request);
   const answer = await send(request, "GET", "/v1/me/connections", account.token);
   const { services } = (await answer.json()) as { services: unknown[] };
-  test.skip(services.length === 0, "femme has no Spotify app");
+  test.skip(services.length === 0, "femme has no key for connections");
   await signedIn(page, account);
   await page.goto("/settings/connections");
   limit = true;
+  await page.getByLabel("Client ID").fill(clientId);
   await page.getByRole("button", { name: "Connect Spotify" }).click();
-  await expect(page.getByText("Spotify is not taking requests from us")).toBeVisible();
+  await expect(page.getByText("Spotify is not taking requests from your app")).toBeVisible();
   limit = false;
   await page.goto("/settings/connections");
+  await page.getByLabel("Client ID").fill(clientId);
   await page.getByRole("button", { name: "Connect Spotify" }).click();
-  await expect(page.getByText("Spotify is not taking requests from us")).toBeVisible();
+  await expect(page.getByText("Spotify is not taking requests from your app")).toBeVisible();
   // The shortest pause is a minute, and the next test needs it to be over.
   await expect(async () => {
     await page.getByRole("button", { name: "Connect Spotify" }).click();

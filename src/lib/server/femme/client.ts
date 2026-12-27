@@ -144,8 +144,8 @@ export function createFemme(options: {
       read(s.createdToken, "POST", "/v1/me/tokens", { json }),
     deleteToken: (id: number) => done("DELETE", `/v1/me/tokens/${id}`),
     listConnections: () => read(s.connections, "GET", "/v1/me/connections"),
-    startConnection: (service: string) =>
-      read(s.redirectTo, "POST", `${connection(service)}/authorize`),
+    startConnection: (service: string, json: { client_id: string }) =>
+      read(s.redirectTo, "POST", `${connection(service)}/authorize`, { json }),
     finishConnection: (service: string, json: { code: string; state: string }) =>
       done("POST", connection(service), { json }),
     changeConnection: (service: string, json: { shown?: boolean; scrobbles?: boolean }) =>

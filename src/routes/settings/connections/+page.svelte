@@ -2,6 +2,7 @@
   import { enhance } from "$app/forms";
   import Button from "#lib/components/Button.svelte";
   import Empty from "#lib/components/Empty.svelte";
+  import Field from "#lib/components/Field.svelte";
   import Head from "#lib/components/Head.svelte";
   import Notice from "#lib/components/Notice.svelte";
   import Time from "#lib/components/Time.svelte";
@@ -10,7 +11,7 @@
   let { data, form } = $props();
 
   const busy = (service: string) =>
-    `${serviceOf(service).name} is not taking requests from us right now. Try again later.`;
+    `${serviceOf(service).name} is not taking requests from your app right now. Try again later.`;
   const problem = $derived.by(() => {
     if (form && "busy" in form && form.busy) return busy(form.busy);
     if (form || !data.back.service || !data.back.result || data.back.result === "connected")
@@ -19,7 +20,7 @@
     if (data.back.result === "denied")
       return `${name} was not connected, because it was not allowed there.`;
     if (data.back.result === "refused")
-      return `${name} does not let this account connect. fmtracker has to be allowed to serve it first.`;
+      return `${name} does not let this account use the app. The owner of the app needs Premium, and has to add anyone else under User Management.`;
     if (data.back.result === "stale") return "That took too long. Connect again.";
     return busy(data.back.service);
   });
@@ -37,8 +38,8 @@
 {#if data.services.length === 0}
   <Empty>No service can be connected yet.</Empty>
 {/if}
-{#each data.services as { service, available, can_scrobble, connection } (service)}
-  {const { name, icon: Mark } = $derived(serviceOf(service))}
+{#each data.services as { service, available, redirect_uri, can_scrobble, connection } (service)}
+  {const { name, icon: Mark, steps: Steps } = $derived(serviceOf(service))}
   <section class="card flex flex-col items-start gap-4" aria-labelledby="{service}-title">
     <div class="flex w-full flex-wrap items-center gap-3">
       <Mark size={28} aria-hidden="true" class="shrink-0 text-white" />
@@ -70,15 +71,33 @@
     {#if !connection || connection.expired}
       {#if connection}
         <Notice tone="error">{name} no longer lets us in. Connect again to go on.</Notice>
-      {:else if can_scrobble}
-        <p class="text-small text-cloud">
-          What you play on {name} is counted here by itself, from now on. There is nothing to
-          install. If you already scrobble {name} another way, turn that off.
-        </p>
+      {:else if Steps && redirect_uri}
+        <Steps redirectUri={redirect_uri} />
       {/if}
       {#if available}
-        <form method="POST" action="?/connect">
+        <form
+          method="POST"
+          action="?/connect"
+          class="flex w-full max-w-md flex-col items-start gap-4"
+          {@attach enhance(
+            () =>
+              ({ update }) =>
+                update({ reset: false }),
+          )}
+        >
           <input type="hidden" name="service" value={service} />
+          <Field
+            class="w-full font-mono"
+            label="Client ID"
+            name="client_id"
+            value={connection?.client_id ?? ""}
+            required
+            pattern="[0-9a-fA-F]{'{32}'}"
+            unfit="It has 32 characters, from 0 to 9 and a to f"
+            hint="If {name} shows an error instead of asking you, check this and the redirect URI."
+            autocomplete="off"
+            spellcheck="false"
+          />
           <Button type="submit" variant="primary">
             {connection ? "Connect again" : `Connect ${name}`}
           </Button>

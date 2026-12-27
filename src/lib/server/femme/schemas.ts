@@ -39,11 +39,13 @@ export const connections = v.object({
     v.object({
       service: text,
       available: v.boolean(),
+      redirect_uri: v.nullable(text),
       can_scrobble: v.boolean(),
       connection: v.nullable(
         v.object({
           account_name: text,
           account_url: v.nullable(text),
+          client_id: text,
           shown: v.boolean(),
           scrobbles: v.boolean(),
           expired: v.boolean(),

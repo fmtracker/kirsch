@@ -20,12 +20,15 @@ export const load: PageServerLoad = async (event) => {
 export const actions: Actions = {
   connect: async (event) => {
     await requireUser(event);
-    const service = field(await event.request.formData(), "service");
+    const form = await event.request.formData();
+    const service = field(form, "service");
     const result = await attempt(() =>
-      event.locals.femme.startConnection(service).catch((error: unknown) => {
-        if (error instanceof FemmeError && error.status === 503) return null;
-        throw error;
-      }),
+      event.locals.femme
+        .startConnection(service, { client_id: field(form, "client_id") })
+        .catch((error: unknown) => {
+          if (error instanceof FemmeError && error.status === 503) return null;
+          throw error;
+        }),
     );
     if (!result) return fail(503, { busy: service });
     if (!("redirect_to" in result)) return result;
