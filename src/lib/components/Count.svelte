@@ -53,7 +53,7 @@
   </span>{#if phase === "counting"}
     {#key run}
       <span
-        class={["absolute inset-x-0 top-0", blurred && "count-changing"]}
+        class={["absolute inset-x-0 top-0", blurred ? "count-changing" : "fade-up"]}
         style:--count-duration="{duration}ms"
         aria-hidden="true"
       >

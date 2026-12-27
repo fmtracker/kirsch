@@ -501,8 +501,13 @@
       animation: count-appear 1ms 4s backwards;
     }
   }
+  .fade-up {
+    animation: fade-up 700ms cubic-bezier(0.3, 1.9, 0.5, 1);
+  }
   .count-changing {
-    animation: count-blur var(--count-duration) ease-out;
+    animation:
+      fade-up 700ms cubic-bezier(0.3, 1.9, 0.5, 1),
+      count-blur var(--count-duration) ease-out;
   }
   .ambient-light {
     animation: ambient 14s ease-in-out infinite alternate;
@@ -530,6 +535,12 @@
 @keyframes count-appear {
   from {
     opacity: 0;
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    translate: 0 0.6em;
   }
 }
 @keyframes count-blur {
