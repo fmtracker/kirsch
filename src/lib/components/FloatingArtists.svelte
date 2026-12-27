@@ -1,8 +1,9 @@
 <script lang="ts">
   import { Spring } from "svelte/motion";
+  import { tip } from "#lib/tip.ts";
   import Art from "./Art.svelte";
 
-  let { ids }: { ids: number[] } = $props();
+  let { artists }: { artists: { id: number; name: string }[] } = $props();
 
   /**
    * Around the text in the middle. `wide` and `narrow` are the centre in percent, of a desktop and
@@ -42,18 +43,21 @@
   }}
 />
 
-<!-- As wide as the window, and behind the site header. The parent must be `relative`. -->
+<!--
+  As wide as the window, and behind the site header. The parent must be `relative` and `isolate`, or
+  it would lie over the links.
+-->
 <div
   class="pointer-events-none absolute -top-28 -bottom-16 left-1/2 -z-10 w-screen -translate-x-1/2 overflow-hidden mask-b-from-85% mask-b-to-100%"
-  aria-hidden="true"
   style:--scroll={scrollY}
   style:--pointer-x={pointer.current.x}
   style:--pointer-y={pointer.current.y}
 >
   <div class="glow"></div>
-  {#each ids.slice(0, spots.length) as id, index (id)}
+  {#each artists.slice(0, spots.length) as { id, name }, index (id)}
     {const spot = $derived(spots[index]!)}
-    <span
+    <a
+      href="/artist/{id}"
       class={["bubble", !spot.narrow && "max-lg:hidden"]}
       style:--size={spot.size}
       style:--near={spot.near}
@@ -62,10 +66,11 @@
       style:--wide-y="{spot.wide[1]}%"
       style:--narrow-x="{spot.narrow?.[0]}%"
       style:--narrow-y="{spot.narrow?.[1]}%"
+      {@attach tip(name)}
     >
       <!-- One size for all: a sharp screen would fetch the 1000px picture for the largest. -->
-      <Art kind="artists" {id} size={120} fluid eager class="shadow-raised" />
-    </span>
+      <Art kind="artists" {id} size={120} alt={name} fluid eager class="shadow-raised" />
+    </a>
   {/each}
 </div>
 
@@ -84,9 +89,17 @@
     left: var(--narrow-x);
     top: var(--narrow-y);
     width: clamp(var(--size) * 0.6px, var(--size) / 14.4 * 1vw, var(--size) * 1.2px);
+    border-radius: 50%;
+    pointer-events: auto;
     translate: -50% -50%;
     opacity: calc(0.5 + 0.5 * var(--near));
     filter: blur(calc((1 - var(--near)) * 2.5px));
+  }
+  .bubble:hover,
+  .bubble:focus-visible {
+    z-index: 1;
+    opacity: 1;
+    filter: none;
   }
   @media (width >= 1024px) {
     .bubble {
@@ -105,6 +118,14 @@
       animation:
         appear 900ms cubic-bezier(0.2, 1.3, 0.4, 1) calc(var(--index) * 60ms) backwards,
         float calc(5s + var(--near) * 3s) ease-in-out calc(var(--index) * -1.7s) infinite alternate;
+      transition:
+        opacity 200ms,
+        filter 200ms,
+        scale 200ms;
+    }
+    .bubble:hover,
+    .bubble:focus-visible {
+      scale: 1.1;
     }
   }
   @keyframes appear {

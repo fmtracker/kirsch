@@ -123,9 +123,8 @@
 
 <div class="sections landing py-6">
   <section
-    class="relative flex min-h-[min(100svh-9rem,48rem)] flex-col items-center justify-center gap-6 py-44 text-center lg:py-24"
+    class="relative isolate flex min-h-[min(100svh-9rem,48rem)] flex-col items-center justify-center gap-6 py-44 text-center lg:py-24"
   >
-    <FloatingArtists ids={data.stars.map((star) => star.id)} />
     <h1 class="max-w-2xl text-head font-light md:text-display">
       Every play you make, kept and <span class="text-accent">counted</span>
     </h1>
@@ -138,6 +137,8 @@
       </Button>
       <Button href="/charts">See the charts</Button>
     </div>
+    <!-- Last, so that the Tab key reaches the buttons first. -->
+    <FloatingArtists artists={data.stars} />
   </section>
 
   <section class="flex flex-col gap-6">
