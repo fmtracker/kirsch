@@ -3,6 +3,7 @@ import { expect, newAccount, send, signedIn, test } from "./fixtures.ts";
 
 let spotify: Server;
 let refuse = false;
+let limit = false;
 
 test.beforeAll(async () => {
   spotify = createServer((request, response) => {
@@ -13,6 +14,10 @@ test.beforeAll(async () => {
       if (refuse) back.searchParams.set("error", "access_denied");
       else back.searchParams.set("code", "c");
       response.writeHead(302, { location: back.href }).end();
+      return;
+    }
+    if (limit && url.pathname === "/v1/me") {
+      response.writeHead(429, { "retry-after": "60" }).end();
       return;
     }
     const answers: Record<string, unknown> = {
@@ -91,4 +96,29 @@ test("a connected account scrobbles by itself and shows on the profile when aske
   await page.goto(profile);
   await expect(page.getByRole("link", { name: "Roads" }).first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Ada on Spotify" })).toHaveCount(0);
+});
+
+test("while Spotify limits requests, people are told and not sent there", async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(120_000);
+  const account = await newAccount(request);
+  const answer = await send(request, "GET", "/v1/me/connections", account.token);
+  const { services } = (await answer.json()) as { services: unknown[] };
+  test.skip(services.length === 0, "femme has no Spotify app");
+  await signedIn(page, account);
+  await page.goto("/settings/connections");
+  limit = true;
+  await page.getByRole("button", { name: "Connect Spotify" }).click();
+  await expect(page.getByText("Spotify is not taking requests from us")).toBeVisible();
+  limit = false;
+  await page.goto("/settings/connections");
+  await page.getByRole("button", { name: "Connect Spotify" }).click();
+  await expect(page.getByText("Spotify is not taking requests from us")).toBeVisible();
+  // The shortest pause is a minute, and the next test needs it to be over.
+  await expect(async () => {
+    await page.getByRole("button", { name: "Connect Spotify" }).click();
+    await expect(page.getByRole("link", { name: "Ada on Spotify" })).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 90_000, intervals: [5000] });
 });

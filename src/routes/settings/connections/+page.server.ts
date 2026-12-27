@@ -1,5 +1,6 @@
-import { redirect } from "@sveltejs/kit";
+import { fail, redirect } from "@sveltejs/kit";
 import { attempt, field } from "#lib/server/attempt.ts";
+import { FemmeError } from "#lib/server/femme/client.ts";
 import { requireUser } from "#lib/server/session.ts";
 import type { Actions, PageServerLoad } from "./$types";
 
@@ -20,7 +21,13 @@ export const actions: Actions = {
   connect: async (event) => {
     await requireUser(event);
     const service = field(await event.request.formData(), "service");
-    const result = await attempt(() => event.locals.femme.startConnection(service));
+    const result = await attempt(() =>
+      event.locals.femme.startConnection(service).catch((error: unknown) => {
+        if (error instanceof FemmeError && error.status === 503) return null;
+        throw error;
+      }),
+    );
+    if (!result) return fail(503, { busy: service });
     if (!("redirect_to" in result)) return result;
     // femme built this from the service's own address.
     redirect(303, result.redirect_to, { external: true });

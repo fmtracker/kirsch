@@ -9,15 +9,19 @@
 
   let { data, form } = $props();
 
+  const busy = (service: string) =>
+    `${serviceOf(service).name} is not taking requests from us right now. Try again later.`;
   const problem = $derived.by(() => {
-    if (!data.back.service || !data.back.result || data.back.result === "connected") return null;
+    if (form && "busy" in form && form.busy) return busy(form.busy);
+    if (form || !data.back.service || !data.back.result || data.back.result === "connected")
+      return null;
     const { name } = serviceOf(data.back.service);
     if (data.back.result === "denied")
       return `${name} was not connected, because it was not allowed there.`;
     if (data.back.result === "refused")
       return `${name} does not let this account connect. fmtracker has to be allowed to serve it first.`;
     if (data.back.result === "stale") return "That took too long. Connect again.";
-    return `${name} did not answer as expected. Try again in a moment.`;
+    return busy(data.back.service);
   });
 </script>
 
@@ -26,7 +30,7 @@
 <h1>Connections</h1>
 {#if form && "message" in form}
   <Notice tone="error">{form.message}</Notice>
-{:else if !form && problem}
+{:else if problem}
   <Notice tone="error">{problem}</Notice>
 {/if}
 
