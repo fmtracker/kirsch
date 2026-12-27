@@ -15,7 +15,7 @@
   let open = $state(false);
 
   const item =
-    "flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-small text-silver hover:bg-ash";
+    "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-small text-silver hover:bg-ash";
 
   afterNavigate(() => menu.hidePopover());
 </script>
@@ -41,7 +41,7 @@
   bind:this={menu}
   id="user-menu"
   popover="auto"
-  class="popup w-56 [position-area:bottom_span-left]"
+  class="popup menu w-56 [position-area:bottom_span-left]"
   ontoggle={(event) => (open = event.newState === "open")}
 >
   <p class="truncate px-3 pt-2 pb-1 text-caption text-smoke">@{user.username}</p>
@@ -63,3 +63,37 @@
     </button>
   </form>
 </div>
+
+<style>
+  .menu {
+    --inset: 6px;
+    padding: var(--inset);
+    /* The corners of the items plus the space around them, so that both curves share a centre. */
+    border-radius: calc(var(--radius-lg) + var(--inset));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .menu {
+      /* Out of the arrow of the button, and back into it. */
+      transform-origin: calc(100% - 20px) 0;
+      opacity: 0;
+      scale: 0.9;
+      transition:
+        opacity 140ms ease-in,
+        scale 140ms ease-in,
+        display 140ms allow-discrete,
+        overlay 140ms allow-discrete;
+    }
+    .menu:popover-open {
+      opacity: 1;
+      scale: 1;
+      transition-duration: 220ms;
+      transition-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    @starting-style {
+      .menu:popover-open {
+        opacity: 0;
+        scale: 0.9;
+      }
+    }
+  }
+</style>
