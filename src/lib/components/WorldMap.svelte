@@ -1,6 +1,7 @@
 <script lang="ts">
   import { countryName, isOnMap } from "#lib/countries.ts";
   import { count, plural } from "#lib/format.ts";
+  import { playWhenSeen } from "#lib/play-when-seen.ts";
   import { tip } from "#lib/tip.ts";
   import { rampPosition, rampTicks } from "#lib/ramp.ts";
   import world from "#lib/world.svg";
@@ -31,7 +32,7 @@
   }
 </script>
 
-<figure class="flex min-w-0 flex-col gap-4">
+<figure class="flex min-w-0 flex-col gap-4" {@attach playWhenSeen}>
   <p class="text-small text-cloud tabular-nums" aria-hidden="true">
     <Count
       value={total}

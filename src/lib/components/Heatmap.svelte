@@ -1,5 +1,6 @@
 <script lang="ts">
   import { count, bucketLabel, dateFormat, listeningTime, plural } from "#lib/format.ts";
+  import { playWhenSeen } from "#lib/play-when-seen.ts";
 
   type Day = {
     bucket: string;
@@ -137,7 +138,8 @@
     width="10"
     height="10"
     rx="2"
-    class={["pointer-events-none", shade(day)]}
+    class={["light-up pointer-events-none", shade(day)]}
+    style:--delay="{Math.floor(cell / 7) * 12}ms"
   />
   {#if active === index}
     <rect
@@ -151,7 +153,7 @@
   {/if}
 {/snippet}
 
-<figure class="flex min-w-0 flex-col gap-3">
+<figure class="flex min-w-0 flex-col gap-3" {@attach playWhenSeen}>
   <div class="relative" bind:this={frame}>
     <!-- Right to left, so that a narrow screen starts at today. -->
     <div class="overflow-x-auto" dir="rtl" onscroll={() => (active = null)}>

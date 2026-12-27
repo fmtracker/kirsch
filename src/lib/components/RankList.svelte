@@ -1,6 +1,7 @@
 <script lang="ts">
   import { count, plural } from "#lib/format.ts";
   import type { Ranked } from "#lib/items.ts";
+  import { playWhenSeen } from "#lib/play-when-seen.ts";
   import Art from "./Art.svelte";
 
   type Props = { items: Ranked[]; start?: number; unit?: string };
@@ -9,7 +10,7 @@
   const most = $derived(Math.max(1, ...items.map((item) => item.count)));
 </script>
 
-<ol class="flex flex-col" {start}>
+<ol class="flex flex-col" {start} {@attach playWhenSeen}>
   {#each items as item, index (item.key)}
     <li class="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-graphite">
       <span class="w-7 shrink-0 text-right text-small text-smoke tabular-nums">
@@ -46,7 +47,8 @@
         </span>
         <span class="mt-1 block h-1 rounded-full bg-graphite" aria-hidden="true">
           <span
-            class="block h-full rounded-full bg-accent"
+            class="glide grow-right block h-full rounded-full bg-accent"
+            style:--delay="{Math.min(index, 12) * 40}ms"
             style:width="{(item.count / most) * 100}%"
           ></span>
         </span>

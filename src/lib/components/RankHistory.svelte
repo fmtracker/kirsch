@@ -1,6 +1,7 @@
 <script lang="ts">
   import { bucketLabel, dateFormat, ordinal, plural } from "#lib/format.ts";
   import { palette } from "#lib/palette.ts";
+  import { playWhenSeen } from "#lib/play-when-seen.ts";
   import { type Place, rankLines } from "#lib/ranks.ts";
   import { tip } from "#lib/tip.ts";
 
@@ -67,7 +68,7 @@
   }
 </script>
 
-<figure class="flex min-w-0 flex-col gap-3">
+<figure class="flex min-w-0 flex-col gap-3" {@attach playWhenSeen}>
   <p class="min-h-5 text-small text-cloud tabular-nums" aria-hidden="true">
     {#if shown}
       {shown}
@@ -79,7 +80,7 @@
   <div class="overflow-x-auto" dir="rtl">
     <svg
       viewBox="0 0 {width} {height}"
-      class="mx-auto block w-full [direction:ltr]"
+      class="wipe mx-auto block w-full [direction:ltr]"
       style:min-width="{width * 0.8}px"
       style:max-width="{width * 1.25}px"
       role="group"

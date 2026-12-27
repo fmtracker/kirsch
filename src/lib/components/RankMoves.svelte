@@ -1,5 +1,6 @@
 <script lang="ts">
   import { ordinal } from "#lib/format.ts";
+  import { playWhenSeen } from "#lib/play-when-seen.ts";
   import { type Move, moves } from "#lib/ranks.ts";
 
   type Artist = { id?: number | undefined; name: string; plays: number };
@@ -77,7 +78,7 @@
   </ol>
 {/snippet}
 
-<figure class="flex flex-col gap-3">
+<figure class="flex flex-col gap-3" {@attach playWhenSeen}>
   <div class="grid grid-cols-[1fr_3.5rem_1fr] gap-x-2 sm:grid-cols-[1fr_1fr_1fr]">
     <p class="text-right text-caption text-smoke" aria-hidden="true">The {span} before</p>
     <span></span>
@@ -86,7 +87,7 @@
     <svg
       viewBox="0 0 100 {height}"
       preserveAspectRatio="none"
-      class="w-full"
+      class="wipe w-full"
       style:height="{height}px"
       aria-hidden="true"
     >

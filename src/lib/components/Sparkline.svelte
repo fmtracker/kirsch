@@ -1,5 +1,6 @@
 <script lang="ts">
   import { count } from "#lib/format.ts";
+  import { playWhenSeen } from "#lib/play-when-seen.ts";
 
   type Props = {
     /** Oldest first. The last value is still growing, so its part of the line is dashed. */
@@ -29,7 +30,8 @@
     viewBox="0 0 {width} {height}"
     {width}
     {height}
-    class="mt-1 block max-w-full"
+    class="wipe mt-1 block max-w-full"
+    {@attach playWhenSeen}
     role="img"
     aria-label="Plays by {bucket}: {count(most)} at most, {count(
       plays.at(-1) ?? 0,

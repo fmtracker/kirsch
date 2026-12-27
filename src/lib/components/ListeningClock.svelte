@@ -1,5 +1,6 @@
 <script lang="ts">
   import { plural } from "#lib/format.ts";
+  import { playWhenSeen } from "#lib/play-when-seen.ts";
   import { tip } from "#lib/tip.ts";
 
   type Props = {
@@ -34,7 +35,7 @@
   }
 </script>
 
-<figure class={["min-w-0", extra]}>
+<figure class={["min-w-0", extra]} {@attach playWhenSeen}>
   <svg
     viewBox="-112 -112 224 224"
     class="block w-full"
@@ -52,7 +53,8 @@
       {#if plays > 0}
         <path
           d={sector(hour, inner + Math.max(3, (plays / most) * (outer - inner)))}
-          class={hour === peak ? "fill-white" : "fill-accent"}
+          class={["glide grow-out", hour === peak ? "fill-white" : "fill-accent"]}
+          style:--delay="{hour * 25}ms"
           {@attach tip(`${two(hour)}:00, ${plural(plays, "play")}`)}
         />
       {/if}

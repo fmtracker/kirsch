@@ -1,5 +1,6 @@
 <script lang="ts">
   import { plural } from "#lib/format.ts";
+  import { playWhenSeen } from "#lib/play-when-seen.ts";
   import { tip } from "#lib/tip.ts";
   import Count from "./Count.svelte";
 
@@ -12,6 +13,8 @@
   const most = $derived(Math.max(1, ...points.map((point) => point.value)));
   const shown = $derived(!keyed || active === null ? null : points[active]);
   const total = $derived(points.reduce((sum, point) => sum + point.value, 0));
+  /** Of the whole width, so that bars also glide when a new period has more or fewer of them. */
+  const step = $derived(100 / Math.max(1, points.length));
 
   function describe(point: { label: string; value: number }) {
     return `${point.label}: ${plural(point.value, "play")}`;
@@ -37,7 +40,7 @@
   }
 </script>
 
-<figure class="min-w-0">
+<figure class="min-w-0" {@attach playWhenSeen}>
   <p class="h-6 text-small text-cloud tabular-nums" aria-hidden="true">
     {#if shown}{describe(shown)}{/if}
     <!-- Hidden and not removed, or it would count up again. -->
@@ -61,7 +64,7 @@
     class="rounded-md"
   >
     <svg
-      viewBox="0 0 {points.length * 10} 100"
+      viewBox="0 0 100 100"
       preserveAspectRatio="none"
       class="block h-40 w-full"
       aria-hidden="true"
@@ -69,16 +72,17 @@
       {#each points as point, index (index)}
         {const height = $derived(point.value === 0 ? 0 : Math.max(2, (point.value / most) * 100))}
         <rect
-          x={index * 10 + 1}
+          x={(index + 0.1) * step}
           y={100 - height}
-          width="8"
+          width={step * 0.8}
           {height}
-          class={index === active ? "fill-white" : "fill-accent"}
+          class={["glide grow-up", index === active ? "fill-white" : "fill-accent"]}
+          style:--delay="{(index / points.length) * 400}ms"
         />
         <rect
-          x={index * 10}
+          x={index * step}
           y="0"
-          width="10"
+          width={step}
           height="100"
           fill="transparent"
           onpointerenter={() => {
@@ -91,7 +95,7 @@
       {/each}
       <line
         x1="0"
-        x2={points.length * 10}
+        x2="100"
         y1="100"
         y2="100"
         class="pointer-events-none stroke-ash"
