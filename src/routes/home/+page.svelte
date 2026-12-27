@@ -37,7 +37,8 @@
     <div class="flex flex-col gap-5">
       <h1>Hello, {data.name}</h1>
       <NowPlaying username={data.name} initial={week.nowPlaying} />
-      <dl class="flex flex-wrap gap-x-10 gap-y-3">
+      <!-- Columns and heights that do not change when the lines under the numbers arrive. -->
+      <dl class="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6">
         {#each
           [
             ["Plays this week", "plays", Play],
@@ -52,19 +53,19 @@
             <dd class="text-title font-medium text-white tabular-nums">
               <Count value={week.summary[key]} />
             </dd>
-            {#await week.previous then previous}
-              {#if previous.value}
-                <dd>
+            <dd class="min-h-[1lh]">
+              {#await week.previous then previous}
+                {#if previous.value}
                   <Compared now={week.summary[key]} before={previous.value[key]} span="week" />
-                </dd>
-              {/if}
-            {/await}
-            {#if key === "plays"}
-              {#await week.trend then trend}
-                {#if trend.value}
-                  <dd><Sparkline {...trend.value} /></dd>
                 {/if}
               {/await}
+            </dd>
+            {#if key === "plays"}
+              <dd class="mt-1 min-h-8">
+                {#await week.trend then trend}
+                  {#if trend.value}<Sparkline {...trend.value} />{/if}
+                {/await}
+              </dd>
             {/if}
           </div>
         {/each}

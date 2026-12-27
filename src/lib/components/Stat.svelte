@@ -38,7 +38,7 @@
     {#if typeof value === "number"}
       {before}<Count {value} format={written} />
     {:else}
-      <span class="fade-up inline-block">{value}</span>
+      <span class="fade-up">{value}</span>
     {/if}
   </dd>
   {#if note}

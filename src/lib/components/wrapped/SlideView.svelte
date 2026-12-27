@@ -62,7 +62,7 @@
   {:else if slide.kind === "plays"}
     <p class="rise text-sub text-cloud">You pressed play</p>
     <p class="pop text-display font-light text-accent tabular-nums">
-      <Count value={slide.plays} duration={1600} />
+      <Count value={slide.plays} />
     </p>
     <p class="rise text-sub text-cloud" style:--step={3}>times</p>
     <p class="rise text-body text-silver" style:--step={6}>
@@ -114,7 +114,7 @@
     <p class="rise text-sub text-cloud">Your biggest {slide.bucket.length > 7 ? "day" : "month"}</p>
     <h1 class="pop text-head font-light">{peakDay}</h1>
     <p class="rise text-sub text-accent" style:--step={3}>
-      <Count value={slide.plays} duration={1600} format={(n) => plural(n, "play")} />
+      <Count value={slide.plays} format={(n) => plural(n, "play")} />
     </p>
     {#if slide.streak > 1}
       <p class="rise text-body text-silver" style:--step={6}>

@@ -80,11 +80,17 @@
       {#each totals as total (total.key)}
         <Stat {...total}>
           {#if part.previous}
-            {#await part.previous then previous}
-              {#if previous.value}
-                <Compared now={data.summary[total.key]} before={previous.value[total.key]} {span} />
-              {/if}
-            {/await}
+            <div class="min-h-[1lh]">
+              {#await part.previous then previous}
+                {#if previous.value}
+                  <Compared
+                    now={data.summary[total.key]}
+                    before={previous.value[total.key]}
+                    {span}
+                  />
+                {/if}
+              {/await}
+            </div>
           {/if}
         </Stat>
       {/each}
@@ -92,7 +98,7 @@
 
     <section class="flex flex-col gap-3">
       <Title icon={ChartBar}>Plays over time</Title>
-      <Block of={part.activity} height="h-56">
+      <Block of={part.activity} height="h-[270px]">
         {#snippet children(activity)}
           <div class="card">
             <Bars
@@ -109,7 +115,7 @@
 
     <section class="flex flex-col gap-3">
       <Title icon={World}>Where the music comes from</Title>
-      <Block of={part.countries} height="h-96">
+      <Block of={part.countries} height="h-96 lg:h-[692px]">
         {#snippet children(top)}
           <div class="card">
             {#if top.items.length > 0}

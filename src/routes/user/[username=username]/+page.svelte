@@ -113,9 +113,12 @@
       {:else}
         <dl class="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6">
           <Stat label="Plays" icon={Play} value={data.summary.plays}>
-            {#await data.trend then trend}
-              {#if trend.value}<Sparkline {...trend.value} />{/if}
-            {/await}
+            <!-- As high as the line, which arrives later. -->
+            <div class="mt-1 min-h-8">
+              {#await data.trend then trend}
+                {#if trend.value}<Sparkline {...trend.value} />{/if}
+              {/await}
+            </div>
           </Stat>
           <Stat label="Artists" icon={Microphone} value={data.summary.artists} />
           <Stat label="Albums" icon={Disc} value={data.summary.albums} />
@@ -139,7 +142,7 @@
     {#if data.summary.plays > 0}
       <section class="flex flex-col gap-3">
         <Title icon={Microphone}>Top artists</Title>
-        <Block of={data.artists} height="h-80">
+        <Block of={data.artists} height="h-80 lg:h-[494px]">
           {#snippet children(top)}<ArtGrid items={ranked("artists", top.items)} />{/snippet}
         </Block>
       </section>
@@ -149,7 +152,7 @@
           <Title icon={Disc}>Top albums</Title>
           <a class="link text-small" href="{base}/collage?period={data.period}">Make a collage</a>
         </div>
-        <Block of={data.albums} height="h-80">
+        <Block of={data.albums} height="h-80 lg:h-[536px]">
           {#snippet children(top)}<ArtGrid items={ranked("albums", top.items)} />{/snippet}
         </Block>
       </section>

@@ -2,7 +2,7 @@ import { expect, newAccount, play, test } from "./fixtures.ts";
 
 test.use({ locale: "de-DE" });
 
-test("a stat counts up in the reader's format, and a new period blurs it over", async ({
+test("the digits of a stat rise in turn, and a new period blurs them over", async ({
   page,
   request,
 }) => {
@@ -17,38 +17,45 @@ test("a stat counts up in the reader's format, and a new period blurs it over", 
     ...old.map((track) => ({ ...track, ago: track.ago + 86_400 })).slice(0, 233),
     { artist: "Burial", title: "Near Dark", ago: 3600 },
   ]);
-  // Keeps every text a number has shown, and whether it was blurred.
+  // Keeps how visible the first and the last digit of a number were, and whether they were blurred.
+  type Look = { first: number; last: number; blurred: boolean };
   await page.addInitScript(() => {
-    const seen: string[] = [];
+    const seen: Look[] = [];
     Object.assign(window, { seen });
     const look = () => {
-      const node = document.querySelectorAll("dl")[1]?.querySelector("dd [aria-hidden]");
-      if (node) {
-        const blurred = getComputedStyle(node).filter.startsWith("blur");
-        seen.push(`${node.textContent}${blurred ? " blurred" : ""}`);
+      const digits = document.querySelectorAll("dl")[1]?.querySelectorAll("dd [aria-hidden] > *");
+      if (digits?.length) {
+        const first = getComputedStyle(digits[0]!);
+        const last = getComputedStyle(digits[digits.length - 1]!);
+        seen.push({
+          first: Number(first.opacity),
+          last: Number(last.opacity),
+          blurred: Number.parseFloat(first.filter.replace("blur(", "")) > 0,
+        });
       }
       requestAnimationFrame(look);
     };
     requestAnimationFrame(look);
   });
-  const seen = () => page.evaluate(() => (window as unknown as { seen: string[] }).seen.splice(0));
+  const seen = () => page.evaluate(() => (window as unknown as { seen: Look[] }).seen.splice(0));
 
   await page.goto(`/user/${account.username}`);
   const plays = page.locator("dl").nth(1).locator("dd").first();
-  // The number itself is there from the start, so the end of the count is when its copy is gone.
+  // The number itself is there from the start, so it is still when its copy is gone.
   const counting = plays.locator("[aria-hidden]");
   await plays.scrollIntoViewIfNeeded();
   await expect(counting).toBeVisible();
   await expect(counting).toHaveCount(0);
   await expect(plays).toHaveText("1.234");
   const up = await seen();
-  expect(new Set(up).size).toBeGreaterThan(3);
-  expect(up.filter((text) => text.includes("blurred"))).toEqual([]);
+  expect(up.filter(({ first, last }) => first > last).length).toBeGreaterThan(3);
+  expect(up.filter(({ first, last }) => first < last)).toEqual([]);
+  expect(up.filter(({ blurred }) => blurred)).toEqual([]);
 
   await page.getByRole("link", { name: "7 days" }).click();
   await expect(plays).toHaveText("1");
   const down = await seen();
-  expect(down.filter((text) => text.includes("blurred")).length).toBeGreaterThan(3);
+  expect(down.filter(({ blurred }) => blurred).length).toBeGreaterThan(3);
 });
 
 test("charts of the report go from the old number to the new one", async ({ page, request }) => {
@@ -73,23 +80,10 @@ test("charts of the report go from the old number to the new one", async ({ page
   await expect(counting).toHaveCount(0);
   await expect(total).toHaveText("400 plays");
 
-  await total.evaluate((line) => {
-    const seen: number[] = [];
-    Object.assign(window, { seen });
-    const look = () => {
-      const text = line.querySelector("[aria-hidden]")?.textContent;
-      if (text) seen.push(Number.parseInt(text));
-      if (line.isConnected) requestAnimationFrame(look);
-    };
-    requestAnimationFrame(look);
-  });
   await page.getByRole("link", { name: "7 days" }).click();
-  await expect(total).toHaveText("100 plays");
+  await expect(counting).toBeVisible();
   await expect(counting).toHaveCount(0);
-  const seen = await page.evaluate(() => (window as unknown as { seen: number[] }).seen);
-  expect(seen.length).toBeGreaterThan(3);
-  expect(seen[0]).toBeGreaterThan(200);
-  expect(Math.min(...seen)).toBeGreaterThanOrEqual(100);
+  await expect(total).toHaveText("100 plays");
 });
 
 test("without motion a number is there at once", async ({ page, request }) => {

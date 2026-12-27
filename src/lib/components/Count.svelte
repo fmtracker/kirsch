@@ -1,25 +1,24 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import { cubicOut } from "svelte/easing";
-  import { prefersReducedMotion, Tween } from "svelte/motion";
+  import { prefersReducedMotion } from "svelte/motion";
   import { count } from "#lib/format.ts";
 
   type Props = {
     value: number;
-    duration?: number;
-    /** Text that follows the number belongs in here, or it stands apart while the number grows. */
+    /** Text that follows the number belongs in here, or it stands still while the number rises. */
     format?: (value: number) => string;
   };
-  /** Counts up from 0 when it scrolls into view, and later from the old number to a new one. */
-  let { value, duration = 900, format = count }: Props = $props();
+  /** Its digits rise one after the other when it scrolls into view, and again for a new number. */
+  let { value, format = count }: Props = $props();
 
-  const shown = new Tween(0, { easing: cubicOut });
-  let phase = $state<"waiting" | "counting" | "still">("waiting");
-  let blurred = $state(false);
-  /** Tells a run from the one it interrupts, and restarts the blur. */
-  let run = $state(0);
+  let phase = $state<"waiting" | "rising" | "still">("waiting");
   let seen = $state(false);
-  let target: number | null = null;
+  /** Starts the digits over, also in the middle of the last run. */
+  let run = $state(0);
+  let last: number | null = null;
+
+  // A digit is a step of its own, and what stands between two of them is one too.
+  const parts = $derived(format(value).match(/\p{Nd}|\P{Nd}+/gu) ?? []);
 
   function whenSeen(node: Element) {
     const observer = new IntersectionObserver((entries) => {
@@ -31,33 +30,33 @@
     return () => observer.disconnect();
   }
 
-  async function go(to: number) {
-    blurred = target !== null;
-    target = to;
-    const mine = ++run;
-    phase = "counting";
-    await shown.set(to, { duration: prefersReducedMotion.current ? 0 : duration });
-    if (mine === run) phase = "still";
-  }
-
   $effect(() => {
-    const to = value;
-    if (seen && to !== target) untrack(() => void go(to));
+    if (!seen || value === last) return;
+    last = value;
+    untrack(() => {
+      run += 1;
+      phase = prefersReducedMotion.current ? "still" : "rising";
+    });
   });
 </script>
 
 <!-- The real number is always there, for screen readers and to keep the width. -->
 <span class="relative inline-block whitespace-nowrap" {@attach whenSeen}>
-  <span class={phase === "waiting" ? "count-waiting" : phase === "counting" ? "opacity-0" : ""}>
+  <span class={phase === "waiting" ? "count-waiting" : phase === "rising" ? "opacity-0" : ""}>
     {format(value)}
-  </span>{#if phase === "counting"}
+  </span>{#if phase === "rising"}
     {#key run}
-      <span
-        class={["absolute inset-x-0 top-0", blurred ? "count-changing" : "fade-up"]}
-        style:--count-duration="{duration}ms"
-        aria-hidden="true"
-      >
-        {format(Math.round(shown.current))}
+      <span class="absolute inset-x-0 top-0" aria-hidden="true">
+        {#each parts as part, index (index)}
+          <span
+            class="count-step"
+            style:--step={index}
+            style:--blur={run > 1 ? "6px" : null}
+            onanimationend={index === parts.length - 1 ? () => (phase = "still") : undefined}
+          >
+            {part}
+          </span>
+        {/each}
       </span>
     {/key}
   {/if}
