@@ -49,7 +49,7 @@
   {#if widget.background !== "none"}
     <div class={["ambient-light", widget.background]} aria-hidden="true"></div>
   {/if}
-  {#if widget.visualizer !== "none"}<Visualizer mirror={widget.visualizer === "mirror"} />{/if}
+  {#if widget.visualizer !== "none"}<Visualizer kind={widget.visualizer} />{/if}
   {#if widget.cover}
     <Art kind={art.kind} id={art.id} cover={play.cover} size={56} eager />
   {/if}

@@ -27,7 +27,11 @@ test("a chosen country shows as a flag with a tooltip, and none shows without on
   await page.goto(profile);
   await expect(flag).toBeVisible();
   const at = (await flag.boundingBox())!;
-  expect([at.width, at.height]).toEqual([24, 16]);
+  // As tall as the name.
+  const size = await page
+    .getByRole("heading", { level: 1 })
+    .evaluate((name) => parseFloat(getComputedStyle(name).fontSize));
+  expect([at.width, at.height]).toEqual([size * 1.5, size]);
   expect(await flag.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 
   const tip = page.getByRole("tooltip");
@@ -141,6 +145,17 @@ test("someone changes how what they play shows, and hides it from others", async
   await expect(panel.locator(".visualizer")).toHaveCount(1);
   await choose("Color", "Your own color");
   await page.getByLabel("Color code").fill("#ff8040");
+  for (const [option, kind] of [
+    ["Blocks", "blocks"],
+    ["Dots", "dots"],
+    ["Wave", "wave"],
+    ["Rings", "rings"],
+  ] as const) {
+    await choose("Visualizer", option);
+    await save();
+    await page.reload();
+    await expect(panel.locator(`.visualizer.${kind}`)).toHaveCount(1);
+  }
   await choose("Visualizer", "Mirrored bars");
   await choose("Background", "Still light");
   await page.getByLabel("Show the cover").uncheck();

@@ -18,7 +18,7 @@ const person = { username: text, display_name: v.nullable(text), avatar: v.nulla
 /** How a profile shows what its user is playing. */
 const widgetFields = {
   color: v.union([v.picklist(["cover", "accent"]), color]),
-  visualizer: v.picklist(["bars", "mirror", "none"]),
+  visualizer: v.picklist(["bars", "mirror", "blocks", "dots", "wave", "rings", "none"]),
   background: v.picklist(["moving", "still", "none"]),
   cover: v.boolean(),
   client: v.boolean(),

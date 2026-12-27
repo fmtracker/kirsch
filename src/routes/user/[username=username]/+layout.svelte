@@ -81,10 +81,10 @@
           />
         {/if}
         <div class="min-w-0">
-          <div class="flex items-center gap-3">
-            <h1 class="min-w-0">{nameOf(profile)}</h1>
+          <h1>
+            {nameOf(profile)}
             {#if profile.country}<Flag country={profile.country} />{/if}
-          </div>
+          </h1>
           <p class="text-small text-smoke">
             {#if profile.display_name}@{profile.username} ·{/if}
             Member since {date(profile.created_at, data.timeZone)}

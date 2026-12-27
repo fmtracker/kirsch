@@ -371,6 +371,60 @@
     border-radius: 3px;
     transform-origin: center;
   }
+  /* Bars seen through slits. */
+  .visualizer.blocks {
+    inset: 20% 0 0;
+    mask:
+      repeating-linear-gradient(to top, black 0 5px, transparent 5px 8px),
+      linear-gradient(to top, black 40%, transparent);
+    mask-composite: intersect;
+  }
+  .visualizer.blocks > span {
+    border-radius: 0;
+  }
+  .visualizer.dots {
+    inset: 0;
+    align-items: center;
+    mask: none;
+  }
+  .visualizer.dots > span {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    transform: translateY(calc(sin(var(--i) * 0.4) * 26px));
+  }
+  .visualizer.wave {
+    inset: 30% 0 0;
+  }
+  .visualizer.wave > svg {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 200%;
+    height: 100%;
+    fill: var(--lit);
+  }
+  .visualizer.wave > svg + svg {
+    opacity: 0.5;
+    transform-origin: bottom;
+    scale: 1 1.4;
+  }
+  /* Out of the cover. */
+  .visualizer.rings {
+    inset: 0;
+    mask: linear-gradient(to right, black, transparent);
+  }
+  .visualizer.rings > span {
+    position: absolute;
+    top: 50%;
+    left: 44px;
+    width: 640px;
+    aspect-ratio: 1;
+    border: 14px solid var(--lit);
+    border-radius: 50%;
+    background: none;
+    translate: -50% -50%;
+    transform: scale(calc((var(--i) + 1) / 4));
+    transform-origin: center;
+  }
   .slider {
     appearance: none;
     width: 100%;
@@ -584,7 +638,19 @@
     animation: none;
   }
   .visualizer > span {
-    animation: visualizer ease-in-out infinite;
+    animation: visualizer var(--seconds) ease-in-out var(--start) infinite;
+  }
+  .visualizer.dots > span {
+    animation: dots 1.6s ease-in-out calc(var(--i) * -0.2s) infinite alternate;
+  }
+  .visualizer.wave > svg {
+    animation: wave 7s linear infinite;
+  }
+  .visualizer.wave > svg + svg {
+    animation: wave 11s linear infinite reverse;
+  }
+  .visualizer.rings > span {
+    animation: rings 6s linear calc(var(--i) * -1.5s) infinite;
   }
   .meter > span {
     animation: meter 900ms ease-in-out infinite alternate;
@@ -695,6 +761,28 @@ dialog[data-leaving] {
   }
   80% {
     transform: scaleY(calc(var(--peak) * 0.35));
+  }
+}
+@keyframes dots {
+  from {
+    transform: translateY(-26px);
+  }
+  to {
+    transform: translateY(26px);
+  }
+}
+@keyframes wave {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes rings {
+  from {
+    transform: scale(0.08);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1);
   }
 }
 @keyframes meter {

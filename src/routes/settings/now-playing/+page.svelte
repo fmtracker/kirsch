@@ -64,6 +64,10 @@
       options={[
         { value: "bars", name: "Bars" },
         { value: "mirror", name: "Mirrored bars" },
+        { value: "blocks", name: "Blocks" },
+        { value: "dots", name: "Dots" },
+        { value: "wave", name: "Wave" },
+        { value: "rings", name: "Rings" },
         { value: "none", name: "None" },
       ]}
       bind:value={() => now.visualizer, (value) => (draft.changes.visualizer = value)}
