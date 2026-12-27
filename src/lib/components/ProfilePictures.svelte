@@ -4,8 +4,9 @@
   import Trash from "@tabler/icons-svelte-runes/icons/trash";
   import { refreshAll } from "$app/navigation";
   import { ownImage, type Person } from "#lib/people.ts";
-  import { colorOf, fit, type PictureKind } from "#lib/picture.ts";
+  import { colorOf, type PictureKind } from "#lib/picture.ts";
   import Avatar from "./Avatar.svelte";
+  import Cropper from "./Cropper.svelte";
 
   /** The banner and the avatar as they stand on the profile. Each is changed where it is. */
   let { user }: { user: Person & { banner: string | null } } = $props();
@@ -13,24 +14,27 @@
   let message = $state("");
   let failed = $state(false);
   let busy = $state<PictureKind | null>(null);
+  let chosen = $state.raw<{ kind: PictureKind; image: ImageBitmap } | null>(null);
 
   const badge = "absolute grid size-8 place-items-center rounded-full shadow-raised";
 
-  async function send(kind: PictureKind, file: File | null) {
+  async function choose(kind: PictureKind, file: File) {
+    const image = await createImageBitmap(file).catch(() => null);
+    failed = !image;
+    message = image ? "" : "This is not an image your browser can read";
+    if (image) chosen = { kind, image };
+  }
+
+  async function send(kind: PictureKind, body: Blob | null) {
     busy = kind;
     message = "";
     failed = true;
     try {
-      const body = file && (await fit(file, kind).catch(() => null));
-      if (file && !body) {
-        message = "This is not an image your browser can read";
-        return;
-      }
       // Without its colour a banner still works, and the profile keeps the site's own.
       const color = body && kind === "banner" ? await colorOf(body).catch(() => null) : null;
       const query = color ? `?${new URLSearchParams({ color })}` : "";
       const response = await fetch(`/api/me/${kind}${query}`, {
-        method: file ? "PUT" : "DELETE",
+        method: body ? "PUT" : "DELETE",
         body,
       });
       if (!response.ok) {
@@ -39,7 +43,7 @@
         return;
       }
       failed = false;
-      message = `Your ${kind} is ${file ? "saved" : "removed"}`;
+      message = `Your ${kind} is ${body ? "saved" : "removed"}`;
       await refreshAll();
     } catch {
       message = "Could not reach fmtracker";
@@ -96,7 +100,7 @@
         onchange={(event) => {
           const file = event.currentTarget.files?.[0];
           event.currentTarget.value = "";
-          if (file) void send(kind, file);
+          if (file) void choose(kind, file);
         }}
       />
     </label>
@@ -125,7 +129,16 @@
     {@render picture("avatar")}
   </div>
   <p role="status" class={["text-caption", failed && message ? "text-fault" : "text-smoke"]}>
-    {message ||
-      "Click a picture to change it. The middle of the image is used, and a banner is best wide, such as 1600 by 400."}
+    {message || "Click a picture to change it. You can crop the new one before it is saved."}
   </p>
 </section>
+
+{#if chosen}
+  {const { kind, image } = $derived(chosen)}
+  <Cropper
+    {kind}
+    {image}
+    onsave={(picture) => send(kind, picture)}
+    onclose={() => (chosen = null)}
+  />
+{/if}

@@ -64,6 +64,7 @@ test("a profile shows the default, the banner's or a chosen colour", async ({ pa
     await page
       .getByLabel(label)
       .setInputFiles({ name: "b.png", mimeType: "image/png", buffer: Buffer.from(bytes) });
+    await page.getByRole("button", { name: "Save banner" }).click();
     expect((await sent).ok()).toBe(true);
   };
   const parts = (color: string) => color.match(/\d+/g)!.map(Number) as [number, number, number];

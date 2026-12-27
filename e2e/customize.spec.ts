@@ -42,10 +42,12 @@ test("pictures and names show on the profile and in the menu", async ({ page, re
   await page.getByLabel("Choose avatar").setInputFiles(drawing(10, 10, "red"));
   await expect(page.getByText("This is not an image your browser can read")).toBeVisible();
   await page.getByLabel("Choose avatar").setInputFiles(file(await png(900, 600, "red")));
+  await page.getByRole("button", { name: "Save avatar" }).click();
   await expect(page.getByLabel("Change avatar")).toBeAttached();
   // Neither a new picture nor the data it loads again takes away what is not saved yet.
   await page.getByLabel("Display name").fill("Ada");
   await page.getByLabel("Choose banner").setInputFiles(file(await png(3000, 900, "blue")));
+  await page.getByRole("button", { name: "Save banner" }).click();
   await expect(page.getByLabel("Change banner")).toBeAttached();
   await expect(page.getByLabel("Display name")).toHaveValue("Ada");
   await page.getByRole("button", { name: "Reset" }).click();
@@ -72,6 +74,77 @@ test("pictures and names show on the profile and in the menu", async ({ page, re
   // The banner twice, as its own backdrop too.
   expect(shapes).toEqual(["1600x400", "1600x400", "512x512"]);
   expect((await page.goto(`/user/${account.username}`))?.status()).toBe(404);
+});
+
+test("a picture is saved as it was cropped", async ({ page, request }) => {
+  const account = await newAccount(request);
+  await signedIn(page, account);
+  await page.goto("/settings/profile");
+  await page.waitForLoadState("networkidle").catch(() => {});
+  const bytes = await page.evaluate(async () => {
+    const canvas = new OffscreenCanvas(900, 300);
+    const draw = canvas.getContext("2d")!;
+    for (const [i, color] of ["#ff0000", "#00ff00", "#0000ff"].entries()) {
+      draw.fillStyle = color;
+      draw.fillRect(i * 300, 0, 300, 300);
+    }
+    return [...new Uint8Array(await (await canvas.convertToBlob()).arrayBuffer())];
+  });
+  const file = { name: "p.png", mimeType: "image/png", buffer: Buffer.from(bytes) };
+
+  await page.getByLabel("Choose avatar").setInputFiles(file);
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByLabel("Choose avatar")).toBeAttached();
+
+  // From the green middle to the blue end, and further than the picture goes.
+  await page.getByLabel("Choose avatar").setInputFiles(file);
+  const frame = (await page.getByRole("button", { name: "Position" }).boundingBox())!;
+  const y = frame.y + frame.height / 2;
+  await page.mouse.move(frame.x + frame.width - 5, y);
+  await page.mouse.down();
+  await page.mouse.move(frame.x - 200, y, { steps: 4 });
+  await page.mouse.up();
+  await page.getByRole("button", { name: "Save avatar" }).click();
+  await expect(page.getByLabel("Change avatar")).toBeAttached();
+  const color = await page.locator("main [data-person] img").evaluate(async (img) => {
+    const image = img as HTMLImageElement;
+    await image.decode();
+    const draw = new OffscreenCanvas(1, 1).getContext("2d")!;
+    draw.drawImage(image, 0, 0, 1, 1);
+    return [...draw.getImageData(0, 0, 1, 1).data];
+  });
+  expect(color[2]).toBeGreaterThan(200);
+  expect(color[1]).toBeLessThan(60);
+});
+
+test("leaving settings asks about what is not saved", async ({ page, request }) => {
+  const account = await newAccount(request);
+  await signedIn(page, account);
+  await page.goto("/settings/account");
+  await page.waitForLoadState("networkidle").catch(() => {});
+  const settings = page.getByRole("navigation", { name: "Settings" });
+  await settings.getByRole("link", { name: "Profile" }).click();
+  await expect(page).toHaveURL(/\/settings\/profile$/);
+  const warning = page.getByRole("dialog", { name: "Leave without saving?" });
+
+  await page.getByLabel("Display name").fill("Ada");
+  await settings.getByRole("link", { name: "Players" }).click();
+  await warning.getByRole("button", { name: "Stay here" }).click();
+  await expect(page).toHaveURL(/\/settings\/profile$/);
+  await expect(page.getByLabel("Display name")).toHaveValue("Ada");
+
+  await page.goBack().catch(() => {});
+  await warning.getByRole("button", { name: "Leave without saving" }).click();
+  await expect(page).toHaveURL(/\/settings\/account$/);
+
+  await settings.getByRole("link", { name: "Profile" }).click();
+  await expect(page.getByLabel("Display name")).toHaveValue("");
+  await page.getByLabel("Display name").fill("Ada");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByRole("status").filter({ hasText: /^Saved$/ })).toBeVisible();
+  await settings.getByRole("link", { name: "Players" }).click();
+  await expect(page).toHaveURL(/\/settings\/players$/);
 });
 
 test("about me is formatted, and nothing in it can touch the page", async ({ page, request }) => {

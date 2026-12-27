@@ -6,8 +6,23 @@ export const pictures = {
 };
 export type PictureKind = keyof typeof pictures;
 
+/**
+ * Browsers that hide from trackers, such as LibreWolf, make up what a page reads from a drawing
+ * until someone allows it. Asking in a click makes them show how.
+ */
+export function canReadPixels(): boolean {
+  const draw = new OffscreenCanvas(4, 4).getContext("2d");
+  if (!draw) return false;
+  const color = [18, 52, 86, 255];
+  draw.fillStyle = "rgb(18 52 86)";
+  draw.fillRect(0, 0, 4, 4);
+  // Some only add a little noise, which nobody sees in a picture.
+  return draw.getImageData(0, 0, 4, 4).data.every((v, i) => Math.abs(v - color[i % 4]!) < 8);
+}
+
 /** The colour that stands out in an image. */
 export async function colorOf(source: Blob | string): Promise<string> {
+  if (!canReadPixels()) throw new Error("this browser hides pixels");
   const blob = typeof source === "string" ? await (await fetch(source)).blob() : source;
   const image = await createImageBitmap(blob);
   const canvas = document.createElement("canvas");
@@ -19,35 +34,41 @@ export async function colorOf(source: Blob | string): Promise<string> {
   return standingOut(draw.getImageData(0, 0, canvas.width, canvas.height).data);
 }
 
+export type Crop = { x: number; y: number; width: number; height: number };
+
+/** The part of an image in the shape a profile shows, as near to `middle` as the edges allow. */
+export function cropAround(
+  image: { width: number; height: number },
+  kind: PictureKind,
+  zoom: number,
+  middle: { x: number; y: number },
+): Crop {
+  const shape = pictures[kind].width / pictures[kind].height;
+  const width = Math.min(image.width, image.height * shape) / zoom;
+  const height = width / shape;
+  return {
+    x: Math.max(0, Math.min(image.width - width, middle.x - width / 2)),
+    y: Math.max(0, Math.min(image.height - height, middle.y - height / 2)),
+    width,
+    height,
+  };
+}
+
 /**
- * The middle of an image in the shape a profile shows, and no larger than needed. Drawing it anew
- * also leaves out what a camera writes into its files, such as the place.
+ * A part of an image, no larger than needed. Drawing it anew also leaves out what a camera writes
+ * into its files, such as the place.
  */
-export async function fit(file: File, kind: PictureKind): Promise<Blob> {
-  const image = await createImageBitmap(file);
+export async function fit(image: ImageBitmap, kind: PictureKind, crop: Crop): Promise<Blob> {
   const { width, height } = pictures[kind];
-  const scale = Math.max(width / image.width, height / image.height);
   // A small image stays small; the page scales it.
-  const shrink = Math.min(1, 1 / scale);
+  const shrink = Math.min(1, crop.width / width);
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(width * shrink));
   canvas.height = Math.max(1, Math.round(height * shrink));
   const draw = canvas.getContext("2d");
   if (!draw) throw new Error("this browser cannot draw");
   draw.imageSmoothingQuality = "high";
-  const [w, h] = [width / scale, height / scale];
-  draw.drawImage(
-    image,
-    (image.width - w) / 2,
-    (image.height - h) / 2,
-    w,
-    h,
-    0,
-    0,
-    canvas.width,
-    canvas.height,
-  );
-  image.close();
+  draw.drawImage(image, crop.x, crop.y, crop.width, crop.height, 0, 0, canvas.width, canvas.height);
   const encode = (type: string) =>
     new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.9));
   let blob = await encode("image/webp");
