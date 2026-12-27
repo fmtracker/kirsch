@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { type BeforeNavigate, beforeNavigate, goto } from "$app/navigation";
   import { prefersReducedMotion } from "svelte/motion";
   import { fly } from "svelte/transition";
   import type { Draft } from "#lib/draft.svelte.ts";
@@ -7,7 +8,48 @@
   /** Stands in the form of the draft. Shows at the bottom of the window while there are changes. */
   type Props = { draft: Pick<Draft<never>, "dirty" | "saved" | "busy" | "error" | "reset"> };
   let { draft }: Props = $props();
+
+  const id = $props.id();
+  let warning: HTMLDialogElement;
+  /** Where someone was going when the warning stopped them. */
+  let next: BeforeNavigate | null = null;
+  let sure = false;
+
+  beforeNavigate((navigation) => {
+    // What is being saved may load this page again.
+    if (!draft.dirty || draft.busy || sure) return;
+    if (navigation.to?.url.pathname === navigation.from?.url.pathname) return;
+    navigation.cancel();
+    // The browser asks by itself before it closes the page.
+    if (navigation.type === "leave") return;
+    next = navigation;
+    warning.showModal();
+  });
+
+  function leave() {
+    sure = true;
+    warning.close();
+    if (next?.type === "popstate") history.go(next.delta);
+    else if (next?.willUnload) location.assign(next.to!.url);
+    else if (next?.to) void goto(next.to.url);
+  }
 </script>
+
+<!-- Not a form, as it stands in one. -->
+<dialog
+  bind:this={warning}
+  aria-labelledby="{id}-title"
+  class="w-[min(28rem,calc(100vw-2rem))] rounded-xl bg-obsidian p-6 shadow-raised"
+>
+  <div class="flex flex-col gap-4">
+    <h2 id="{id}-title">Leave without saving?</h2>
+    <p class="text-small text-silver">What you changed on this page will be lost.</p>
+    <div class="flex flex-wrap justify-end gap-2">
+      <Button variant="ghost" onclick={() => warning.close()}>Stay here</Button>
+      <Button variant="danger" onclick={leave}>Leave without saving</Button>
+    </div>
+  </div>
+</dialog>
 
 {#if draft.dirty || draft.saved}
   <div
