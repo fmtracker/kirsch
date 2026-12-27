@@ -1,8 +1,47 @@
+import type { Page } from "@playwright/test";
 import { expect, newAccount, play, test } from "./fixtures.ts";
+
+declare global {
+  interface Window {
+    lines: number[];
+    blurred: boolean;
+  }
+}
 
 test.use({ locale: "de-DE" });
 
-test("the digits of a stat rise in turn, and a new period blurs them over", async ({
+/**
+ * Keeps which line of its strip the first rolling digit showed in every frame, and whether it was
+ * ever blurred. Returns what waits for a roll to end and takes its lines.
+ */
+async function watchRolls(page: Page, number: string) {
+  await page.addInitScript((selector) => {
+    window.lines = [];
+    window.blurred = false;
+    const look = () => {
+      const strip = document.querySelector(`${selector} [aria-hidden]`);
+      if (strip) {
+        const [, y = "0"] = getComputedStyle(strip).translate.split(" ");
+        window.lines.push((Number.parseFloat(y) / -100) * 11);
+        const { filter } = getComputedStyle(strip.parentElement!.parentElement!);
+        window.blurred ||= Number.parseFloat(filter.replace("blur(", "")) > 0;
+      }
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  }, number);
+  return async () => {
+    await page.waitForFunction(() => window.lines.length > 3);
+    await expect(page.locator(`${number} [aria-hidden]`)).toHaveCount(0);
+    expect(await page.evaluate(() => window.blurred)).toBe(true);
+    return page.evaluate(() => {
+      window.blurred = false;
+      return window.lines.splice(0);
+    });
+  };
+}
+
+test("the digits of a stat roll up to their number, and down to a smaller one", async ({
   page,
   request,
 }) => {
@@ -17,45 +56,19 @@ test("the digits of a stat rise in turn, and a new period blurs them over", asyn
     ...old.map((track) => ({ ...track, ago: track.ago + 86_400 })).slice(0, 233),
     { artist: "Burial", title: "Near Dark", ago: 3600 },
   ]);
-  // Keeps how visible the first and the last digit of a number were, and whether they were blurred.
-  type Look = { first: number; last: number; blurred: boolean };
-  await page.addInitScript(() => {
-    const seen: Look[] = [];
-    Object.assign(window, { seen });
-    const look = () => {
-      const digits = document.querySelectorAll("dl")[1]?.querySelectorAll("dd [aria-hidden] > *");
-      if (digits?.length) {
-        const first = getComputedStyle(digits[0]!);
-        const last = getComputedStyle(digits[digits.length - 1]!);
-        seen.push({
-          first: Number(first.opacity),
-          last: Number(last.opacity),
-          blurred: Number.parseFloat(first.filter.replace("blur(", "")) > 0,
-        });
-      }
-      requestAnimationFrame(look);
-    };
-    requestAnimationFrame(look);
-  });
-  const seen = () => page.evaluate(() => (window as unknown as { seen: Look[] }).seen.splice(0));
+  const rolled = await watchRolls(page, "dl.grid > :first-child > dd:nth-child(2)");
 
   await page.goto(`/user/${account.username}`);
   const plays = page.locator("dl").nth(1).locator("dd").first();
-  // The number itself is there from the start, so it is still when its copy is gone.
-  const counting = plays.locator("[aria-hidden]");
   await plays.scrollIntoViewIfNeeded();
-  await expect(counting).toBeVisible();
-  await expect(counting).toHaveCount(0);
+  const up = await rolled();
+  expect(up).toEqual(up.toSorted((a, b) => a - b));
   await expect(plays).toHaveText("1.234");
-  const up = await seen();
-  expect(up.filter(({ first, last }) => first > last).length).toBeGreaterThan(3);
-  expect(up.filter(({ first, last }) => first < last)).toEqual([]);
-  expect(up.filter(({ blurred }) => blurred)).toEqual([]);
 
   await page.getByRole("link", { name: "7 days" }).click();
+  const down = await rolled();
+  expect(down).toEqual(down.toSorted((a, b) => b - a));
   await expect(plays).toHaveText("1");
-  const down = await seen();
-  expect(down.filter(({ blurred }) => blurred).length).toBeGreaterThan(3);
 });
 
 test("charts of the report go from the old number to the new one", async ({ page, request }) => {
@@ -72,17 +85,15 @@ test("charts of the report go from the old number to the new one", async ({ page
       ago: 3600 + i * 60,
     })),
   ]);
+  const rolled = await watchRolls(page, "figure:has([role=slider]) p");
   await page.goto(`/user/${account.username}/report`);
   const total = page.locator("figure", { has: page.getByRole("slider") }).locator("p");
-  const counting = total.locator("[aria-hidden]");
   await total.scrollIntoViewIfNeeded();
-  await expect(counting).toBeVisible();
-  await expect(counting).toHaveCount(0);
+  await rolled();
   await expect(total).toHaveText("400 plays");
 
   await page.getByRole("link", { name: "7 days" }).click();
-  await expect(counting).toBeVisible();
-  await expect(counting).toHaveCount(0);
+  await rolled();
   await expect(total).toHaveText("100 plays");
 });
 

@@ -501,31 +501,10 @@
       animation: count-appear 1ms 4s backwards;
     }
   }
-  .fade-up,
-  .count-step {
+  .fade-up {
     display: inline-block;
     white-space: pre;
     animation: fade-up 600ms cubic-bezier(0.3, 1.9, 0.5, 1) backwards;
-    animation-delay: calc(var(--turn, 0) * 120ms + var(--step, 0) * 60ms);
-  }
-  /* Numbers next to each other take turns. */
-  :is(dl, ol) > :nth-child(2) {
-    --turn: 1;
-  }
-  :is(dl, ol) > :nth-child(3) {
-    --turn: 2;
-  }
-  :is(dl, ol) > :nth-child(4) {
-    --turn: 3;
-  }
-  :is(dl, ol) > :nth-child(5) {
-    --turn: 4;
-  }
-  :is(dl, ol) > :nth-child(6) {
-    --turn: 5;
-  }
-  :is(dl, ol) > :nth-child(7) {
-    --turn: 6;
   }
   /* How the marks of charts come in, each after its own `--delay`. */
   .grow-up,
@@ -649,7 +628,6 @@ dialog[data-leaving] {
   from {
     opacity: 0;
     translate: 0 0.6em;
-    filter: blur(var(--blur, 0));
   }
 }
 /* Known as a colour, so that it can fade from one cover's to the next. */

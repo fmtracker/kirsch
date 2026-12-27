@@ -1,24 +1,29 @@
 <script lang="ts">
-  import { untrack } from "svelte";
   import { prefersReducedMotion } from "svelte/motion";
   import { count } from "#lib/format.ts";
+  import { blur, cellsOf, roll } from "#lib/roll.ts";
+  import Digit from "./Digit.svelte";
 
   type Props = {
     value: number;
-    /** Text that follows the number belongs in here, or it stands still while the number rises. */
+    /** Text that follows the number belongs in here, or it jumps when the number gets longer. */
     format?: (value: number) => string;
+    /** Milliseconds before the first roll, where something around it has to appear first. */
+    delay?: number;
   };
-  /** Its digits rise one after the other when it scrolls into view, and again for a new number. */
-  let { value, format = count }: Props = $props();
+  /** Its digits roll up from 0 when it scrolls into view, and later to each new number. */
+  let { value, format = count, delay = 0 }: Props = $props();
 
-  let phase = $state<"waiting" | "rising" | "still">("waiting");
   let seen = $state(false);
-  /** Starts the digits over, also in the middle of the last run. */
-  let run = $state(0);
-  let last: number | null = null;
+  /** Digits that come later belong to a longer number and do not start at 0. */
+  let started = $state(false);
 
-  // A digit is a step of its own, and what stands between two of them is one too.
-  const parts = $derived(format(value).match(/\p{Nd}|\P{Nd}+/gu) ?? []);
+  const glyphs = $derived(Array.from({ length: 10 }, (_, digit) => count(digit)));
+  const cells = $derived(cellsOf(format(value), glyphs));
+
+  $effect(() => {
+    started = seen;
+  });
 
   function whenSeen(node: Element) {
     const observer = new IntersectionObserver((entries) => {
@@ -30,34 +35,35 @@
     return () => observer.disconnect();
   }
 
-  $effect(() => {
-    if (!seen || value === last) return;
-    last = value;
-    untrack(() => {
-      run += 1;
-      phase = prefersReducedMotion.current ? "still" : "rising";
-    });
-  });
+  function column(node: Element) {
+    const width = Number.parseFloat(getComputedStyle(node).width);
+    return {
+      ...roll,
+      // Taller than the line, which cuts off the tails of letters.
+      css: (t: number, u: number) =>
+        `width: ${t * width}px; opacity: ${1 - 1.4 * u}; filter: ${blur(u)}; clip-path: inset(-1em 0)`,
+    };
+  }
 </script>
 
-<!-- The real number is always there, for screen readers and to keep the width. -->
-<span class="relative inline-block whitespace-nowrap" {@attach whenSeen}>
-  <span class={phase === "waiting" ? "count-waiting" : phase === "rising" ? "opacity-0" : ""}>
-    {format(value)}
-  </span>{#if phase === "rising"}
-    {#key run}
-      <span class="absolute inset-x-0 top-0" aria-hidden="true">
-        {#each parts as part, index (index)}
-          <span
-            class="count-step"
-            style:--step={index}
-            style:--blur={run > 1 ? "6px" : null}
-            onanimationend={index === parts.length - 1 ? () => (phase = "still") : undefined}
-          >
-            {part}
-          </span>
-        {/each}
+<span class="inline-block whitespace-nowrap tabular-nums" {@attach whenSeen}>
+  {#if seen && !prefersReducedMotion.current}
+    {#each cells as cell (cell.key)}
+      <span class="inline-flex justify-end" transition:column>
+        {#if cell.digit < 0}
+          <span class="whitespace-pre">{cell.sign}</span>
+        {:else}
+          <Digit
+            digit={cell.digit}
+            {value}
+            {glyphs}
+            from={started ? cell.digit : 0}
+            delay={started ? 0 : delay}
+          />
+        {/if}
       </span>
-    {/key}
+    {/each}
+  {:else}
+    <span class={seen ? "" : "count-waiting"}>{format(value)}</span>
   {/if}
 </span>
