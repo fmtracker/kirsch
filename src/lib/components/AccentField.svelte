@@ -1,25 +1,26 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import Play from "@tabler/icons-svelte-runes/icons/player-play";
   import { accentStyle, defaultAccent, isColor, readable } from "#lib/accent.ts";
   import { ownImage } from "#lib/people.ts";
   import { colorOf } from "#lib/picture.ts";
-  import Button from "./Button.svelte";
   import ColorPicker from "./ColorPicker.svelte";
-  import Notice from "./Notice.svelte";
 
   type Props = {
-    user: { accent: string | null; banner: string | null; banner_color: string | null };
-    failed: string | null;
-    saved: boolean;
+    user: { banner: string | null; banner_color: string | null };
+    /** `default`, `banner` or a colour, which may be unfinished while someone types it. */
+    value: string;
   };
-  let { user, failed, saved }: Props = $props();
+  let { user, value = $bindable() }: Props = $props();
 
-  const stored = $derived(
-    user.accent === null ? "default" : user.accent === "banner" ? "banner" : "custom",
-  );
-  let choice = $derived(stored);
-  let custom = $derived(stored === "custom" ? user.accent! : "#ffb454");
+  const choice = $derived(value === "default" || value === "banner" ? value : "custom");
+  /** Where the own colour starts, or was before another choice. */
+  let last = $state("#ffb454");
+  const custom = $derived(choice === "custom" ? value : last);
+
+  function choose(next: string) {
+    last = custom;
+    value = next === "custom" ? last : next;
+  }
 
   // A banner from before there were accents, or from another app, has no colour yet.
   let found = $state<{ banner: string; color: string } | null>(null);
@@ -56,16 +57,7 @@
   const lightened = $derived(color !== null && readable(color) !== color.toLowerCase());
 </script>
 
-<form
-  method="POST"
-  action="?/accent"
-  class="card flex flex-col items-start gap-5"
-  {@attach enhance(
-    () =>
-      ({ update }) =>
-        update({ reset: false }),
-  )}
->
+<section class="card flex flex-col items-start gap-5">
   <h2>Accent color</h2>
   <fieldset class="flex w-full flex-col gap-2">
     <legend class="mb-3 text-small text-cloud">
@@ -79,7 +71,8 @@
           type="radio"
           name="accent"
           value={option.value}
-          bind:group={choice}
+          checked={choice === option.value}
+          onchange={() => choose(option.value)}
           class="sr-only"
         />
         <span
@@ -98,7 +91,7 @@
     {/each}
   </fieldset>
   {#if bannerColor}<input type="hidden" name="banner_color" value={bannerColor} />{/if}
-  {#if choice === "custom"}<ColorPicker name="custom" bind:value={custom} />{/if}
+  {#if choice === "custom"}<ColorPicker name="custom" bind:value />{/if}
 
   {#if color}
     <div class="flex w-full flex-col gap-2">
@@ -130,10 +123,4 @@
       {/if}
     </div>
   {/if}
-  {#if failed}
-    <Notice tone="error">{failed}</Notice>
-  {:else if saved}
-    <Notice>Saved</Notice>
-  {/if}
-  <Button type="submit">Save color</Button>
-</form>
+</section>

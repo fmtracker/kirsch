@@ -43,18 +43,23 @@ test("pictures and names show on the profile and in the menu", async ({ page, re
   await expect(page.getByText("This is not an image your browser can read")).toBeVisible();
   await page.getByLabel("Choose avatar").setInputFiles(file(await png(900, 600, "red")));
   await expect(page.getByLabel("Change avatar")).toBeAttached();
+  // Neither a new picture nor the data it loads again takes away what is not saved yet.
+  await page.getByLabel("Display name").fill("Ada");
   await page.getByLabel("Choose banner").setInputFiles(file(await png(3000, 900, "blue")));
   await expect(page.getByLabel("Change banner")).toBeAttached();
+  await expect(page.getByLabel("Display name")).toHaveValue("Ada");
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(page.getByLabel("Display name")).toHaveValue("");
+  await expect(page.getByRole("button", { name: "Save changes" })).toHaveCount(0);
 
   const name = `new_${account.username.slice(4)}`;
   await page.getByLabel("Display name").fill("Ada Lovelace ♥");
   await page.getByLabel("Username", { exact: true }).fill("ada");
-  await page.getByRole("button", { name: "Save names" }).click();
+  await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByRole("alert")).toHaveText("That username is taken");
   await page.getByLabel("Username", { exact: true }).fill(name);
-  await page.getByRole("button", { name: "Save names" }).click();
-  const names = page.locator("form").filter({ has: page.getByLabel("Display name") });
-  await expect(names.getByRole("status")).toHaveText("Saved");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByRole("status").filter({ hasText: /^Saved$/ })).toBeVisible();
 
   await page.goto(`/user/${name}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ada Lovelace ♥");
@@ -90,8 +95,8 @@ test("about me is formatted, and nothing in it can touch the page", async ({ pag
 <a href="javascript:alert(3)">trap</a>`,
   );
   await expect(page.locator(".about strong")).toHaveText("bold");
-  await page.getByRole("button", { name: "Save about me" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByRole("status").filter({ hasText: /^Saved$/ })).toBeVisible();
 
   await page.goto(`/user/${account.username}`);
   const about = page.locator(".about");

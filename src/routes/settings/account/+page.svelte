@@ -4,8 +4,12 @@
   import Field from "#lib/components/Field.svelte";
   import Head from "#lib/components/Head.svelte";
   import Notice from "#lib/components/Notice.svelte";
+  import SaveBar from "#lib/components/SaveBar.svelte";
+  import { Draft } from "#lib/draft.svelte.ts";
 
   let { data, form } = $props();
+
+  const draft = new Draft(() => ({ private: data.user.is_private }));
 
   const failed = (of: string) =>
     form && "message" in form && "of" in form && form.of === of ? form.message : null;
@@ -19,21 +23,22 @@
   method="POST"
   action="?/privacy"
   class="card flex flex-col items-start gap-3"
-  {@attach enhance()}
+  {@attach enhance(draft.submit)}
 >
   <h2>Privacy</h2>
   <label class="flex items-center gap-3 text-white">
-    <input type="checkbox" name="private" checked={data.user.is_private} />
+    <input
+      type="checkbox"
+      name="private"
+      bind:checked={() => draft.now.private, (value) => (draft.changes.private = value)}
+    />
     Private profile
   </label>
   <p class="text-small text-cloud">
     A private profile looks like a missing one to everyone else. You are left out of charts of
     listeners and of people with shared taste. Totals still count your plays, without your name.
   </p>
-  {#if form && "saved" in form && form.saved === "privacy"}
-    <Notice>Saved</Notice>
-  {/if}
-  <Button type="submit">Save</Button>
+  <SaveBar {draft} />
 </form>
 
 <form

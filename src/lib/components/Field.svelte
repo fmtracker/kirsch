@@ -23,7 +23,11 @@
   }: Props = $props();
 
   const id = $props.id();
-  let error = $state("");
+  // Of the value it was found in, so another one takes it away, also when a form is reset.
+  let error = $derived.by(() => {
+    void value;
+    return "";
+  });
 
   function complaint({ validity, minLength, validationMessage }: HTMLInputElement) {
     if (validity.valueMissing) return "Fill this in";
@@ -51,7 +55,6 @@
       aria-invalid={error ? "true" : undefined}
       aria-describedby={error || hint ? `${id}-hint` : undefined}
       {oninvalid}
-      oninput={() => (error = "")}
       {...rest}
     />
     {@render end?.()}

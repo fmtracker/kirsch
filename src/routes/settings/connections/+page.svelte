@@ -5,10 +5,22 @@
   import Field from "#lib/components/Field.svelte";
   import Head from "#lib/components/Head.svelte";
   import Notice from "#lib/components/Notice.svelte";
+  import SaveBar from "#lib/components/SaveBar.svelte";
   import Time from "#lib/components/Time.svelte";
+  import { Draft } from "#lib/draft.svelte.ts";
   import { serviceOf } from "#lib/services.ts";
 
   let { data, form } = $props();
+
+  // By the name of the box and the service, as one bar saves them all.
+  const draft = new Draft(() =>
+    Object.fromEntries(
+      data.services.flatMap(({ service, connection }) => [
+        [`shown ${service}`, connection?.shown ?? false],
+        [`scrobbles ${service}`, connection?.scrobbles ?? false],
+      ]),
+    ),
+  );
 
   const busy = (service: string) =>
     `${serviceOf(service).name} is not taking requests from your app right now. Try again later.`;
@@ -28,8 +40,22 @@
 
 <Head title="Connections" description="Your accounts at other services." />
 
+{#snippet box(name: string, service: string, label: string)}
+  {const key = $derived(`${name} ${service}`)}
+  <label class="flex items-center gap-3 text-white">
+    <input
+      type="checkbox"
+      {name}
+      value={service}
+      form="connections"
+      bind:checked={() => draft.now[key] ?? false, (value) => (draft.changes[key] = value)}
+    />
+    {label}
+  </label>
+{/snippet}
+
 <h1>Connections</h1>
-{#if form && "message" in form}
+{#if form && "message" in form && !("of" in form)}
   <Notice tone="error">{form.message}</Notice>
 {:else if problem}
   <Notice tone="error">{problem}</Notice>
@@ -106,33 +132,14 @@
     {/if}
 
     {#if connection}
-      <form
-        method="POST"
-        action="?/save"
-        class="flex flex-col items-start gap-3"
-        {@attach enhance(
-          () =>
-            ({ update }) =>
-              update({ reset: false }),
-        )}
-      >
-        <input type="hidden" name="service" value={service} />
+      <div class="flex flex-col items-start gap-3">
+        <input type="hidden" name="service" value={service} form="connections" />
         {#if can_scrobble}
-          <input type="hidden" name="can_scrobble" value="1" />
-          <label class="flex items-center gap-3 text-white">
-            <input type="checkbox" name="scrobbles" checked={connection.scrobbles} />
-            Count what I play there
-          </label>
+          <input type="hidden" name="can_scrobble" value={service} form="connections" />
+          {@render box("scrobbles", service, "Count what I play there")}
         {/if}
-        <label class="flex items-center gap-3 text-white">
-          <input type="checkbox" name="shown" checked={connection.shown} />
-          Show it on my profile
-        </label>
-        <Button type="submit">Save</Button>
-        {#if form && "saved" in form && form.saved === service}
-          <Notice>Saved</Notice>
-        {/if}
-      </form>
+        {@render box("shown", service, "Show it on my profile")}
+      </div>
       {#if can_scrobble && connection.scrobbles && !connection.expired}
         <p class="text-small text-smoke">
           {#if connection.checked_at}
@@ -145,3 +152,9 @@
     {/if}
   </section>
 {/each}
+
+{#if data.services.some(({ connection }) => connection)}
+  <form id="connections" method="POST" action="?/save" {@attach enhance(draft.submit)}>
+    <SaveBar {draft} />
+  </form>
+{/if}

@@ -88,7 +88,7 @@ test("a connected account scrobbles by itself and shows on the profile when aske
   await page.goto("/settings/connections");
   await page.getByLabel("Show it on my profile").check();
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText("Saved")).toBeVisible();
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Show it on my profile")).toBeChecked();
   await expect(page.getByLabel("Count what I play there")).toBeChecked();
   await page.goto(profile);

@@ -11,7 +11,6 @@ export const actions: Actions = {
     const form = await event.request.formData();
     return attempt(async () => {
       await event.locals.femme.updateMe({ is_private: form.get("private") === "on" });
-      return { saved: "privacy" };
     });
   },
 

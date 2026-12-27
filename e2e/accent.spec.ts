@@ -7,11 +7,9 @@ test("a profile shows the default, the banner's or a chosen colour", async ({ pa
     await page.goto("/settings/profile");
     await page.waitForLoadState("networkidle").catch(() => {});
   };
-  const form = page
-    .locator("form")
-    .filter({ has: page.getByRole("button", { name: "Save color" }) });
+  const form = page.locator("form").filter({ has: page.getByText("Accent color") });
   const save = async () => {
-    await form.getByRole("button", { name: "Save color" }).click();
+    await form.getByRole("button", { name: "Save changes" }).click();
     await expect(form.getByRole("status")).toHaveText("Saved");
   };
   /** The colour of the current tab of the profile, and of the site's own menu above it. */
@@ -32,7 +30,7 @@ test("a profile shows the default, the banner's or a chosen colour", async ({ pa
   const code = form.getByLabel("Color code");
   for (const bad of ["#000000", "#FFFFFF", "red"]) {
     await code.fill(bad);
-    await form.getByRole("button", { name: "Save color" }).click();
+    await form.getByRole("button", { name: "Save changes" }).click();
     await expect(form.getByRole("alert")).toContainText("Pure black and white do not work");
   }
   await code.fill("#ff8040");
