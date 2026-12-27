@@ -27,6 +27,11 @@ test("a name shows a card about the person, until the pointer leaves", async ({
   await name.hover();
   await expect(card).toBeVisible();
   await expect(card).toContainText(`@${guest.username}`);
+  // Below the avatar, as on the profile.
+  const avatar = (await card.locator("[data-person]").boundingBox())!;
+  const title = (await card.getByText("Guest of honour", { exact: true }).first().boundingBox())!;
+  expect(title.y).toBeGreaterThanOrEqual(avatar.y + avatar.height);
+  expect(Math.abs(title.x - avatar.x)).toBeLessThan(1);
   await expect(card).toContainText("2 plays");
   await expect(card).toContainText(/Burial, Portishead|Portishead, Burial/);
   await card.hover();

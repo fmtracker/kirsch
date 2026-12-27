@@ -155,25 +155,23 @@
 >
   {#if card}
     {#if card.banner}
-      <img src={ownImage(card.banner)} alt="" class="h-20 w-full object-cover" />
+      <img
+        src={ownImage(card.banner)}
+        alt=""
+        class="h-20 w-full mask-b-from-30% mask-b-to-100% object-cover"
+      />
     {/if}
     <div class="flex flex-col gap-3 p-4">
-      <div class="flex items-center gap-3">
-        <Avatar
-          person={card}
-          size={56}
-          class={card.banner ? "-mt-10 self-start ring-4 ring-graphite" : ""}
-        />
-        <div class="min-w-0 flex-1">
-          <p class="flex items-center gap-2 font-medium text-white">
-            <span class="truncate">{nameOf(card)}</span>
-            {#if card.country}<Flag country={card.country} />{/if}
-          </p>
-          <p class="truncate text-caption text-smoke">
-            {#if card.display_name}@{card.username} ·{/if}
-            Since {date(card.created_at, timeZone)}
-          </p>
-        </div>
+      <Avatar person={card} size={56} class={card.banner ? "-mt-11 ring-4 ring-graphite" : ""} />
+      <div>
+        <p class="flex items-center gap-2 font-medium text-white">
+          <span class="truncate">{nameOf(card)}</span>
+          {#if card.country}<Flag country={card.country} />{/if}
+        </p>
+        <p class="truncate text-caption text-smoke">
+          {#if card.display_name}@{card.username} ·{/if}
+          Since {date(card.created_at, timeZone)}
+        </p>
       </div>
       {#if card.canFollow}
         <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
