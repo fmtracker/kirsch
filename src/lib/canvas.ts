@@ -11,8 +11,29 @@ export async function picture(src: string): Promise<HTMLImageElement | null> {
   );
 }
 
+export type Drawable = HTMLImageElement | ImageBitmap;
+
+export type Sheet = {
+  draw: CanvasRenderingContext2D;
+  /** Text that does not fit ends in an ellipsis. */
+  text: (
+    value: string,
+    x: number,
+    y: number,
+    size: number,
+    color: string,
+    weight?: number,
+    max?: number,
+  ) => void;
+  /** The size at which text fits, from `least` to `most`. */
+  fitted: (value: string, least: number, most: number, weight: number, max: number) => number;
+  /** The middle of a picture, as large as fills the place; a square without a height. */
+  cover: (image: Drawable, x: number, y: number, width: number, height?: number) => void;
+  finish: () => Promise<Blob>;
+};
+
 /** An empty black sheet and what draws on it. */
-export async function sheet(width: number, height: number) {
+export async function sheet(width: number, height: number): Promise<Sheet> {
   await Promise.all(
     [300, 500, 700].map((weight) => document.fonts.load(`${weight} 40px ${family}`)),
   );
@@ -26,16 +47,7 @@ export async function sheet(width: number, height: number) {
 
   return {
     draw,
-    /** Text that does not fit ends in an ellipsis. */
-    text: (
-      value: string,
-      x: number,
-      y: number,
-      size: number,
-      color: string,
-      weight = 500,
-      max = width - x - 80,
-    ) => {
+    text: (value, x, y, size, color, weight = 500, max = width - x - 80) => {
       draw.font = `${weight} ${size}px ${family}`;
       draw.fillStyle = color;
       let shown = value;
@@ -44,14 +56,18 @@ export async function sheet(width: number, height: number) {
       }
       draw.fillText(shown, x, y);
     },
-    /** The middle of a picture as a square. */
-    square: (image: HTMLImageElement, x: number, y: number, size: number) => {
-      const side = Math.min(image.naturalWidth, image.naturalHeight);
+    fitted: (value, least, most, weight, max) => {
+      draw.font = `${weight} ${most}px ${family}`;
+      const fits = Math.floor((most * max) / draw.measureText(value).width);
+      return Math.max(least, Math.min(most, fits));
+    },
+    cover: (image, x, y, across, down = across) => {
       // Some browsers give a drawing without a size of its own none at all.
-      if (side === 0) return;
-      const left = (image.naturalWidth - side) / 2;
-      const top = (image.naturalHeight - side) / 2;
-      draw.drawImage(image, left, top, side, side, x, y, size, size);
+      if (image.width === 0 || image.height === 0) return;
+      const scale = Math.max(across / image.width, down / image.height);
+      const [w, h] = [across / scale, down / scale];
+      const [left, top] = [(image.width - w) / 2, (image.height - h) / 2];
+      draw.drawImage(image, left, top, w, h, x, y, across, down);
     },
     finish: () =>
       new Promise<Blob>((resolve, reject) => {

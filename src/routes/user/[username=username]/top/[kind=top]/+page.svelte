@@ -32,6 +32,14 @@
       }))}
     />
     <PeriodPicker current={data.period} />
+    {#if data.items.length > 0}
+      <a
+        class="link self-center text-small"
+        href="/user/{data.profile.username}/report/image?of={data.kind}&period={data.period}"
+      >
+        Make an image
+      </a>
+    {/if}
   </div>
   {#if data.items.length === 0}
     <Empty>Nothing to rank here. <a class="link" href="?period=all">See all time</a></Empty>

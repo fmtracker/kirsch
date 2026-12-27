@@ -30,7 +30,7 @@ export async function drawCard({ username, name, running, slides, accent }: Card
 
   const face = artist?.id == null ? null : await picture(`/art/artists/${artist.id}?size=large`);
 
-  const { draw, text, square, finish } = await sheet(width, height);
+  const { draw, text, cover, finish } = await sheet(width, height);
 
   const glow = draw.createRadialGradient(width / 2, 500, 0, width / 2, 500, 1100);
   glow.addColorStop(0, mix(color, "#000000", 0.22));
@@ -48,7 +48,7 @@ export async function drawCard({ username, name, running, slides, accent }: Card
     draw.beginPath();
     draw.arc(width / 2, 300 + size / 2, size / 2, 0, 2 * Math.PI);
     draw.clip();
-    square(face, x, 300, size);
+    cover(face, x, 300, size);
     draw.restore();
   }
 

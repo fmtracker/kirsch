@@ -48,6 +48,7 @@
     { key: "albums" as const, label: "Albums", value: data.summary.albums },
     { key: "tracks" as const, label: "Tracks", value: data.summary.tracks },
   ]);
+  const pictured = $derived({ overview: "summary", artists: "artists", when: "when" }[data.view]);
   const views = [
     { view: "overview", name: "Overview" },
     { view: "artists", name: "Artists" },
@@ -68,6 +69,14 @@
       }))}
     />
     <PeriodPicker current={data.period} />
+    {#if data.summary.plays > 0}
+      <a
+        class="link self-center text-small"
+        href="/user/{data.profile.username}/report/image?of={pictured}&period={data.period}"
+      >
+        Make an image
+      </a>
+    {/if}
   </div>
   {#if data.summary.plays === 0}
     <Empty>

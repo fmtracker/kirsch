@@ -17,13 +17,13 @@ export async function drawCollage(albums: Album[], title: string): Promise<Blob>
     sheet(width, width + footer),
     ...shown.map(({ id }) => (id === undefined ? null : picture(`/art/albums/${id}?size=large`))),
   ]);
-  const { draw, text, square, finish } = paper;
+  const { draw, text, cover, finish } = paper;
 
   for (const [index, album] of shown.entries()) {
     const x = (index % side) * size;
     const y = Math.floor(index / side) * size;
-    const cover = covers[index];
-    if (cover) square(cover, x, y, size);
+    const image = covers[index];
+    if (image) cover(image, x, y, size);
     const shadow = draw.createLinearGradient(0, y + size - 130, 0, y + size);
     shadow.addColorStop(0, "rgb(0 0 0 / 0)");
     shadow.addColorStop(1, "rgb(0 0 0 / 0.85)");
