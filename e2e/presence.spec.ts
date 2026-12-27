@@ -53,6 +53,45 @@ test("a chosen country shows as a flag with a tooltip, and none shows without on
   await expect(page.locator('img[src^="/flags/"]')).toHaveCount(0);
 });
 
+test("a tooltip has its text on one line, from its first frame to its last", async ({
+  page,
+  request,
+}) => {
+  const account = await newAccount(request);
+  await send(request, "PATCH", "/v1/me", account.token, { country: "KR" });
+  await play(request, account, [{ artist: "Burial", title: "Archangel", ago: 3600 }]);
+  await signedIn(page, account);
+  await page.goto(`/user/${account.username}`);
+  const flag = page.getByRole("img", { name: "South Korea" });
+  const time = page.locator("main time").first();
+  await time.scrollIntoViewIfNeeded();
+  const most = page.evaluate(() => {
+    const { promise, resolve } = Promise.withResolvers<number>();
+    const text = document.createRange();
+    const end = performance.now() + 2500;
+    let lines = 0;
+    const look = () => {
+      const tip = document.querySelector(".tip");
+      if (tip) {
+        text.selectNodeContents(tip);
+        lines = Math.max(lines, text.getClientRects().length);
+      }
+      if (performance.now() < end) requestAnimationFrame(look);
+      else resolve(lines);
+    };
+    look();
+    return promise;
+  });
+  // Gone again before it has come in.
+  await flag.hover();
+  await page.mouse.move(0, 0);
+  // A wide one after a narrow one, which on a phone is near the right edge.
+  await flag.hover();
+  await time.hover();
+  await page.mouse.move(0, 0);
+  expect(await most).toBe(1);
+});
+
 test("the name stands below the avatar", async ({ page, request }) => {
   const account = await newAccount(request);
   await signedIn(page, account);

@@ -284,6 +284,8 @@
     position: fixed;
     inset: auto;
     margin: 0;
+    /* Not by the room to the right of where the last one was. */
+    width: max-content;
     max-width: min(320px, calc(100vw - 16px));
     padding: 6px 10px;
     /* The arrow reaches out of it. */

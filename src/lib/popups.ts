@@ -28,12 +28,24 @@ function enter(box: HTMLElement) {
 }
 
 function leave(box: HTMLElement) {
-  const { x, y, width, height } = box.getBoundingClientRect();
-  for (const [name, length] of Object.entries({ x, y, width, height }))
+  // Closed early, it is still small on screen. Its text needs the place of its full size.
+  const seen = box.getBoundingClientRect();
+  const style = getComputedStyle(box);
+  const scale = seen.width / parseFloat(style.width);
+  const [left = 0, top = 0] = style.transformOrigin.split(" ").map(parseFloat);
+  const place = {
+    x: seen.x - left * (1 - scale),
+    y: seen.y - top * (1 - scale),
+    // Rounded down by a hair, the last word would go to a line of its own.
+    width: Math.ceil(seen.width / scale),
+    height: seen.height / scale,
+  };
+  const { opacity } = style;
+  for (const [name, length] of Object.entries(place))
     box.style.setProperty(`--leaving-${name}`, `${length}px`);
   box.toggleAttribute("data-leaving", true);
   const out = box.animate(
-    { opacity: [1, 0], scale: [1, small(box)] },
+    { opacity: [opacity, "0"], scale: [scale, small(box)] },
     { duration: 160, easing: "ease-in", fill: "forwards" },
   );
   // Only a picture of itself from here on, but not before the focus went back to where it was.
