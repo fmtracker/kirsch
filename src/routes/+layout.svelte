@@ -19,7 +19,8 @@
   onNavigate((navigation) => {
     if (!document.startViewTransition) return;
     // Tabs change a part of the page, and the fade would show their sliding mark twice.
-    const from = navigation.type === "link" ? navigation.event.target : null;
+    // A link that was redirected has no event, whatever its type says.
+    const from = navigation.type === "link" ? navigation.event?.target : null;
     if (from instanceof Element && from.closest("[data-sveltekit-reset=false]")) return;
     return new Promise((resolve) => {
       document.startViewTransition(async () => {

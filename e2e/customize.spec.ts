@@ -247,6 +247,10 @@ test("the account menu leads to the profile and out", async ({ page, request }) 
     await page.getByRole("link", { name: "Edit profile" }).click();
     await expect(page).toHaveURL(/\/settings\/profile$/);
     await expect(page.getByRole("link", { name: "Edit profile" })).toBeHidden();
+    // Leads on to the first page of settings.
+    await menu.click();
+    await page.locator("#user-menu").getByRole("link", { name: "Settings" }).click();
+    await expect(page.getByRole("heading", { name: "Account", level: 1 })).toBeVisible();
     await menu.focus();
     await page.keyboard.press("Enter");
     await page.keyboard.press("Escape");
