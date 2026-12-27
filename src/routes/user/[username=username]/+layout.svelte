@@ -17,6 +17,7 @@
   import Clock from "@tabler/icons-svelte-runes/icons/clock";
   import { page } from "$app/state";
   import Avatar from "#lib/components/Avatar.svelte";
+  import Flag from "#lib/components/Flag.svelte";
   import FollowButton from "#lib/components/FollowButton.svelte";
   import Backdrop from "#lib/components/Backdrop.svelte";
   import NowPlaying from "#lib/components/NowPlaying.svelte";
@@ -71,7 +72,7 @@
       <Backdrop kind="artists" id={data.topArtist} />
     {/if}
     <div class="flex flex-wrap items-end justify-between gap-5">
-      <div class="flex min-w-0 flex-wrap items-end gap-x-5 gap-y-3">
+      <div class="flex min-w-0 flex-col gap-3">
         {#if profile.avatar || profile.banner}
           <Avatar
             person={profile}
@@ -80,7 +81,10 @@
           />
         {/if}
         <div class="min-w-0">
-          <h1>{nameOf(profile)}</h1>
+          <div class="flex items-center gap-3">
+            <h1 class="min-w-0">{nameOf(profile)}</h1>
+            {#if profile.country}<Flag country={profile.country} />{/if}
+          </div>
           <p class="text-small text-smoke">
             {#if profile.display_name}@{profile.username} ·{/if}
             Member since {date(profile.created_at, data.timeZone)}
@@ -139,11 +143,7 @@
       </div>
       <div class="flex flex-wrap items-end gap-x-10 gap-y-5 max-sm:w-full">
         {#key profile.username}
-          <NowPlaying
-            username={profile.username}
-            initial={profile.now_playing}
-            class="w-full sm:w-84"
-          />
+          <NowPlaying {profile} class="w-full sm:w-84" />
         {/key}
         <dl class="flex flex-wrap gap-x-10 gap-y-3">
           <Stat label="Plays" icon={Play} value={profile.plays} />

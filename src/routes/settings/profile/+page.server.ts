@@ -1,5 +1,6 @@
 import { fail } from "@sveltejs/kit";
 import * as v from "valibot";
+import { countryCodes, countryName } from "#lib/countries.ts";
 import { usernameRule } from "#lib/server/account.ts";
 import { attempt, field } from "#lib/server/attempt.ts";
 import { requireUser } from "#lib/server/session.ts";
@@ -7,7 +8,13 @@ import type { Actions, PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async (event) => {
   const user = await requireUser(event);
-  return { about: (await event.locals.femme.getProfile(user.username)).about ?? "" };
+  return {
+    about: (await event.locals.femme.getProfile(user.username)).about ?? "",
+    // Named and sorted here, as a browser may know a country by another name.
+    countries: countryCodes
+      .map((value) => ({ value, name: countryName(value) }))
+      .toSorted((a, b) => a.name.localeCompare(b.name, "en")),
+  };
 };
 
 export const actions: Actions = {
@@ -26,6 +33,7 @@ export const actions: Actions = {
         accent: accent === "custom" ? field(form, "custom") : accent,
         ...(bannerColor ? { banner_color: bannerColor } : {}),
         about: field(form, "about"),
+        country: field(form, "country"),
       });
     });
   },

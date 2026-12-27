@@ -19,25 +19,31 @@ function show(text: string) {
   box.showPopover();
 }
 
-function place({ clientX, clientY }: PointerEvent) {
+/** Puts the tip above a point, or below the other one where the sticky header would be behind it. */
+function place(x: number, above: number, below: number) {
   if (!box) return;
   // Not its box on screen, which is smaller while it comes in.
   const { offsetWidth: width, offsetHeight: height } = box;
   const right = document.documentElement.clientWidth - width - 8;
-  // Under the pointer where the sticky header would be behind it.
-  const top = clientY - height - 12;
-  box.style.left = `${Math.max(8, Math.min(right, clientX - width / 2))}px`;
-  box.style.top = `${top < 68 ? clientY + 20 : top}px`;
-  box.style.transformOrigin = top < 68 ? "top" : "bottom";
+  const left = Math.max(8, Math.min(right, x - width / 2));
+  const under = above - height < 68;
+  // The arrow stays off the round corners.
+  const arrow = Math.max(14, Math.min(width - 14, x - left));
+  box.style.left = `${left}px`;
+  box.style.top = `${under ? below : above - height}px`;
+  box.style.setProperty("--arrow", `${arrow}px`);
+  box.toggleAttribute("data-under", under);
+  box.style.transformOrigin = `${arrow}px ${under ? "0%" : "100%"}`;
 }
 
 /**
  * A line of text at the pointer while it is on an element, in place of the browser's `title`.
  * Screen readers do not get it, so it only repeats or adds detail. `touch` shows it for a tap too,
- * for what does nothing else when tapped.
+ * for what does nothing else when tapped. `anchored` points at the element and not at the pointer,
+ * for small ones.
  */
 export const tip =
-  (text: string, { touch = false } = {}) =>
+  (text: string, { touch = false, anchored = false } = {}) =>
   (element: Element) => {
     let shown = false;
     const gone = () => {
@@ -53,6 +59,11 @@ export const tip =
         },
         { signal: listeners.signal },
       );
+    const follow = ({ clientX, clientY }: PointerEvent) => {
+      if (!anchored) return place(clientX, clientY - 12, clientY + 20);
+      const { left, width, top, bottom } = element.getBoundingClientRect();
+      place(left + width / 2, top - 10, bottom + 10);
+    };
 
     on("pointerenter", (event) => {
       // A tap enters before it presses, and the press would hide the tip again.
@@ -60,10 +71,10 @@ export const tip =
       hide = gone;
       shown = true;
       show(text);
-      place(event);
+      follow(event);
     });
     on("pointermove", (event) => {
-      if (shown && event.pointerType !== "touch") place(event);
+      if (shown && event.pointerType !== "touch") follow(event);
     });
     on("pointerleave", (event) => {
       if (shown && event.pointerType !== "touch") gone();
@@ -74,7 +85,7 @@ export const tip =
         hide = gone;
         shown = true;
         show(text);
-        place(event);
+        follow(event);
       });
     }
     return () => {

@@ -9,6 +9,7 @@
   import TagsFilled from "@tabler/icons-svelte-runes/icons/tags-filled";
   import Playlists from "@tabler/icons-svelte-runes/icons/playlist";
   import Settings from "@tabler/icons-svelte-runes/icons/settings";
+  import Shield from "@tabler/icons-svelte-runes/icons/shield";
   import LogOut from "@tabler/icons-svelte-runes/icons/logout";
   import LogIn from "@tabler/icons-svelte-runes/icons/login";
   import UserPlus from "@tabler/icons-svelte-runes/icons/user-plus";
@@ -23,7 +24,7 @@
   import QuickSearch from "./QuickSearch.svelte";
   import UserMenu from "./UserMenu.svelte";
 
-  let { user }: { user: Person | null } = $props();
+  let { user }: { user: (Person & { is_admin: boolean }) | null } = $props();
 
   let search: QuickSearch;
   let menu: HTMLDialogElement;
@@ -162,6 +163,14 @@
       >
         <Settings size={22} class="shrink-0 text-smoke" aria-hidden="true" />Settings
       </a>
+      {#if user.is_admin}
+        <a
+          href="/admin"
+          class="flex items-center gap-3 rounded-lg px-3 py-3 text-white hover:bg-graphite"
+        >
+          <Shield size={22} class="shrink-0 text-smoke" aria-hidden="true" />Admin
+        </a>
+      {/if}
       <form method="POST" action="/logout">
         <button
           type="submit"

@@ -8,6 +8,7 @@
   import { nameOf, ownImage } from "#lib/people.ts";
   import type { PersonCard } from "../../routes/api/people/[username=username]/+server.ts";
   import Avatar from "./Avatar.svelte";
+  import Flag from "./Flag.svelte";
   import FollowButton from "./FollowButton.svelte";
   import Meter from "./Meter.svelte";
 
@@ -164,7 +165,10 @@
           class={card.banner ? "-mt-10 self-start ring-4 ring-graphite" : ""}
         />
         <div class="min-w-0 flex-1">
-          <p class="truncate font-medium text-white">{nameOf(card)}</p>
+          <p class="flex items-center gap-2 font-medium text-white">
+            <span class="truncate">{nameOf(card)}</span>
+            {#if card.country}<Flag country={card.country} />{/if}
+          </p>
           <p class="truncate text-caption text-smoke">
             {#if card.display_name}@{card.username} ·{/if}
             Since {date(card.created_at, timeZone)}

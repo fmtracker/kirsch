@@ -18,6 +18,23 @@
 
   const chosen = $derived(options.findIndex((option) => option.value === value));
 
+  /** What was typed in a row, to find an option by more than its first letter. */
+  let typed = "";
+  let typedAt = 0;
+  function find(event: KeyboardEvent): number {
+    if (event.timeStamp - typedAt > 700) typed = "";
+    if (event.key.length !== 1 || event.ctrlKey || event.metaKey || (event.key === " " && !typed))
+      return -1;
+    typedAt = event.timeStamp;
+    typed += event.key.toLowerCase();
+    return options.findIndex((option) => option.name.toLowerCase().startsWith(typed));
+  }
+
+  function point(index: number) {
+    active = index;
+    popup.children[index]?.scrollIntoView({ block: "nearest" });
+  }
+
   function choose(index: number) {
     const option = options[index];
     if (option) value = option.value;
@@ -27,25 +44,24 @@
   // The focus stays on the button; `active` is the option the keyboard is on.
   function onkeydown(event: KeyboardEvent) {
     const last = options.length - 1;
-    const letter =
-      event.key.length === 1 && event.key !== " " && !event.ctrlKey && !event.metaKey
-        ? options.findIndex((option) =>
-            option.name.toLowerCase().startsWith(event.key.toLowerCase()),
-          )
-        : -1;
+    const letter = find(event);
     if (!open) {
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault();
         // A click, unlike showPopover, also ties the list to the button's place.
         button.click();
-      } else if (letter >= 0) choose(letter);
+      } else if (letter >= 0) {
+        // A space inside a name would press the button.
+        event.preventDefault();
+        choose(letter);
+      }
       return;
     }
-    if (event.key === "ArrowDown") active = Math.min(last, active + 1);
-    else if (event.key === "ArrowUp") active = Math.max(0, active - 1);
-    else if (event.key === "Home") active = 0;
-    else if (event.key === "End") active = last;
-    else if (letter >= 0) active = letter;
+    if (event.key === "ArrowDown") point(Math.min(last, active + 1));
+    else if (event.key === "ArrowUp") point(Math.max(0, active - 1));
+    else if (event.key === "Home") point(0);
+    else if (event.key === "End") point(last);
+    else if (letter >= 0) point(letter);
     else if (event.key === "Enter" || event.key === " ") choose(active);
     else {
       if (event.key === "Tab") choose(active);
@@ -86,10 +102,10 @@
     popover="auto"
     role="listbox"
     aria-labelledby="{id}-label"
-    class="popup w-[anchor-size(width)] [position-area:bottom]"
+    class="popup max-h-80 w-[anchor-size(width)] overflow-y-auto overscroll-contain [position-area:bottom]"
     ontoggle={(event) => {
       open = event.newState === "open";
-      active = Math.max(0, chosen);
+      if (open) point(Math.max(0, chosen));
     }}
   >
     {#each options as option, index (option.value)}

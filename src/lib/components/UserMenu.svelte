@@ -3,13 +3,14 @@
   import Playlists from "@tabler/icons-svelte-runes/icons/playlist";
   import Pencil from "@tabler/icons-svelte-runes/icons/pencil";
   import Settings from "@tabler/icons-svelte-runes/icons/settings";
+  import Shield from "@tabler/icons-svelte-runes/icons/shield";
   import LogOut from "@tabler/icons-svelte-runes/icons/logout";
   import { beforeNavigate } from "$app/navigation";
   import ChevronDown from "@tabler/icons-svelte-runes/icons/chevron-down";
   import { nameOf, type Person } from "#lib/people.ts";
   import Avatar from "./Avatar.svelte";
 
-  let { user }: { user: Person } = $props();
+  let { user }: { user: Person & { is_admin: boolean } } = $props();
 
   let menu: HTMLElement;
   let open = $state(false);
@@ -57,6 +58,11 @@
   <a class={item} href="/settings">
     <Settings size={18} class="shrink-0 text-smoke" aria-hidden="true" />Settings
   </a>
+  {#if user.is_admin}
+    <a class={item} href="/admin">
+      <Shield size={18} class="shrink-0 text-smoke" aria-hidden="true" />Admin
+    </a>
+  {/if}
   <form method="POST" action="/logout" class="mt-1 border-t border-ash pt-1">
     <button type="submit" class={item}>
       <LogOut size={18} class="shrink-0 text-smoke" aria-hidden="true" />Sign out

@@ -11,7 +11,7 @@ export const load: PageServerLoad = async (event) => {
   const { femme, timeZone: tz } = event.locals;
   const name = user.username;
   const now = Math.floor(Date.now() / 1000);
-  const profile = await femme.getProfile(name);
+  const { about: _, ...profile } = await femme.getProfile(name);
   if (profile.plays === 0) return { name, now, week: null };
 
   const week = { ...rangeOf("7d", now), tz };
@@ -23,7 +23,7 @@ export const load: PageServerLoad = async (event) => {
     name,
     now,
     week: {
-      nowPlaying: profile.now_playing,
+      profile,
       summary,
       recent: recent.scrobbles,
       previous: settled(femme.summary(name, { ...previousRange("7d", now)!, tz })),

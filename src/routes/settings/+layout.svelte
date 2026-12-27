@@ -5,6 +5,8 @@
   import LockFilled from "@tabler/icons-svelte-runes/icons/lock-filled";
   import Headphones from "@tabler/icons-svelte-runes/icons/headphones";
   import HeadphonesFilled from "@tabler/icons-svelte-runes/icons/headphones-filled";
+  import Disc from "@tabler/icons-svelte-runes/icons/disc";
+  import DiscFilled from "@tabler/icons-svelte-runes/icons/disc-filled";
   import Link from "@tabler/icons-svelte-runes/icons/link";
   import LinkFilled from "@tabler/icons-svelte-runes/icons/link-filled";
   import Apps from "@tabler/icons-svelte-runes/icons/apps";
@@ -22,6 +24,7 @@
 
   const pages = [
     { path: "profile", name: "Profile", icon: { outline: User, filled: UserFilled } },
+    { path: "now-playing", name: "Now playing", icon: { outline: Disc, filled: DiscFilled } },
     { path: "account", name: "Account", icon: { outline: Lock, filled: LockFilled } },
     { path: "players", name: "Players", icon: { outline: Headphones, filled: HeadphonesFilled } },
     { path: "connections", name: "Connections", icon: { outline: Link, filled: LinkFilled } },

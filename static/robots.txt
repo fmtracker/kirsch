@@ -1,4 +1,5 @@
 User-agent: *
+Disallow: /admin
 Disallow: /settings
 Disallow: /oauth
 Disallow: /connect

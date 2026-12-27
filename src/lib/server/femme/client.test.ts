@@ -11,7 +11,17 @@ const ada = {
   banner: null,
   accent: null,
   banner_color: null,
+  country: null,
+  widget: {
+    color: "cover",
+    visualizer: "bars",
+    background: "moving",
+    cover: true,
+    client: true,
+    visibility: "everyone",
+  },
   is_private: false,
+  is_admin: false,
   created_at: 1,
 };
 const server = createServer((request, response) => {

@@ -1,4 +1,7 @@
 <script lang="ts">
+  /** `mirror` has the bars grow both ways out of the middle. */
+  let { mirror = false }: { mirror?: boolean } = $props();
+
   // The page cannot hear the music, so the bars only look alive: each has its own height and pace.
   // Fixed ones, so that the server and the browser draw the same.
   const bars = Array.from({ length: 32 }, (_, i) => {
@@ -11,7 +14,7 @@
   });
 </script>
 
-<div class="visualizer" aria-hidden="true">
+<div class={["visualizer", { mirror }]} aria-hidden="true">
   {#each bars as { peak, seconds, start }, i (i)}
     <span
       style:--peak={peak}

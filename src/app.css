@@ -286,12 +286,30 @@
     margin: 0;
     max-width: min(320px, calc(100vw - 16px));
     padding: 6px 10px;
+    /* The arrow reaches out of it. */
+    overflow: visible;
     border-radius: var(--radius-lg);
-    background: var(--color-graphite);
-    box-shadow: var(--shadow-raised);
+    background: #060607;
+    box-shadow: 0 0 22px 6px rgb(0 0 0 / 0.8);
     color: var(--color-white);
     font-size: var(--text-caption);
     pointer-events: none;
+  }
+  .tip::after {
+    content: "";
+    position: absolute;
+    bottom: -4px;
+    left: calc(var(--arrow) - 5px);
+    width: 10px;
+    height: 10px;
+    border-radius: 0 0 2px;
+    background: inherit;
+    rotate: 45deg;
+  }
+  .tip[data-under]::after {
+    top: -4px;
+    bottom: auto;
+    border-radius: 2px 0 0;
   }
   .person-card {
     position: fixed;
@@ -341,6 +359,15 @@
     background: var(--lit);
     transform: scaleY(calc(var(--peak) * 0.6));
     transform-origin: bottom;
+  }
+  /* Out of the middle, both ways. */
+  .visualizer.mirror {
+    inset: 8% 0;
+    mask: linear-gradient(to top, transparent, black 40%, black 60%, transparent);
+  }
+  .visualizer.mirror > span {
+    border-radius: 3px;
+    transform-origin: center;
   }
   .slider {
     appearance: none;
@@ -550,6 +577,9 @@
   }
   .ambient-light {
     animation: ambient 14s ease-in-out infinite alternate;
+  }
+  .ambient-light.still {
+    animation: none;
   }
   .visualizer > span {
     animation: visualizer ease-in-out infinite;

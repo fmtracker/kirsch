@@ -47,3 +47,6 @@ for each, which femme reads with `FEMME_TRUST_PROXY=1`.
 
 The test of connections plays Spotify itself, on port 5997. It is skipped unless femme and its worker have
 `FEMME_CONNECTIONS_KEY` set to 64 hex digits, `FEMME_SPOTIFY_AUTH_URL` and `FEMME_SPOTIFY_API_URL` to `http://127.0.0.1:5997`, and `FEMME_WEB_URL` to `http://localhost:4173`.
+
+The test of the admin page is skipped unless `E2E_ADMIN` names the only admin of the local femme, with the
+password `fmtracker-dev`. `femme admin ada` makes one of the seeded listeners an admin.

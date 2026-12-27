@@ -11,6 +11,7 @@ export const load: LayoutServerLoad = async ({ locals, depends }) => {
       username: user.username,
       display_name: user.display_name,
       avatar: user.avatar,
+      is_admin: user.is_admin,
     },
     hasNoPlays: profile?.plays === 0,
     timeZone: locals.timeZone,

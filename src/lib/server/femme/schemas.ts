@@ -15,15 +15,41 @@ export const apiError = v.object({ error: v.object({ code: text, message: text }
 /** Someone as lists show them. */
 const person = { username: text, display_name: v.nullable(text), avatar: v.nullable(text) };
 
+/** How a profile shows what its user is playing. */
+const widgetFields = {
+  color: v.union([v.picklist(["cover", "accent"]), color]),
+  visualizer: v.picklist(["bars", "mirror", "none"]),
+  background: v.picklist(["moving", "still", "none"]),
+  cover: v.boolean(),
+  client: v.boolean(),
+};
+const widget = v.object(widgetFields);
+const country = v.nullable(v.pipe(text, v.regex(/^[A-Z]{2}$/)));
+
 export const user = v.object({
   ...person,
   banner: v.nullable(text),
   accent: v.nullable(v.union([v.literal("banner"), color])),
   banner_color: v.nullable(color),
+  country,
+  widget: v.object({ ...widgetFields, visibility: v.picklist(["everyone", "me"]) }),
   is_private: v.boolean(),
+  is_admin: v.boolean(),
   created_at: int,
 });
 export const session = v.object({ token: text, user });
+
+export const adminOverview = v.object({
+  users: int,
+  new_users: int,
+  active_users: int,
+  listening_now: int,
+  plays_day: int,
+  plays_week: int,
+  lookups_waiting: int,
+  imports_waiting: int,
+});
+export const admins = v.object({ items: v.array(v.object(person)) });
 
 const tokenFields = {
   id: int,
@@ -71,6 +97,8 @@ export const profile = v.object({
   /** As it was typed. Only `renderAbout` makes it fit to show. */
   about: v.nullable(text),
   accent_color: v.nullable(color),
+  country,
+  widget,
   connections: v.array(v.object({ service: text, name: text, url: v.nullable(text) })),
   created_at: int,
   ...totals,
@@ -291,6 +319,7 @@ export const authorizations = v.object({
 });
 
 export type User = v.InferOutput<typeof user>;
+export type Widget = v.InferOutput<typeof widget>;
 export type Playlist = v.InferOutput<typeof playlist>;
 export type PlaylistSummary = v.InferOutput<typeof playlistSummaries>["items"][number];
 export type FollowedActivity = v.InferOutput<typeof followingActivity>["items"][number];

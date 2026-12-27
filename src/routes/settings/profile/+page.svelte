@@ -6,6 +6,7 @@
   import Notice from "#lib/components/Notice.svelte";
   import ProfilePictures from "#lib/components/ProfilePictures.svelte";
   import SaveBar from "#lib/components/SaveBar.svelte";
+  import Select from "#lib/components/Select.svelte";
   import { Draft } from "#lib/draft.svelte.ts";
   import { imageHosts } from "#lib/image-hosts.ts";
 
@@ -16,6 +17,7 @@
     username: data.user.username,
     accent: data.user.accent ?? "default",
     about: data.about,
+    country: data.user.country ?? "",
   }));
   const about = $derived(draft.now.about);
   let preview = $state("");
@@ -81,6 +83,17 @@
       A new username breaks links to your old address, and anyone can take the old name. Your
       players stay connected.
     </p>
+  </section>
+
+  <section class="card flex flex-col gap-3">
+    <h2>Where you are from</h2>
+    <Select
+      label="Country"
+      name="country"
+      options={[{ value: "", name: "Not shown" }, ...data.countries]}
+      bind:value={() => draft.now.country, (value) => (draft.changes.country = value)}
+    />
+    <p class="text-small text-cloud">Its flag shows next to your name, for everyone.</p>
   </section>
 
   <AccentField

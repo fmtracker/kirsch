@@ -36,7 +36,7 @@
     {const week = $derived(data.week)}
     <div class="flex flex-col gap-5">
       <h1>Hello, {data.name}</h1>
-      <NowPlaying username={data.name} initial={week.nowPlaying} />
+      <NowPlaying profile={week.profile} />
       <!-- Columns and heights that do not change when the lines under the numbers arrive. -->
       <dl class="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6">
         {#each

@@ -132,7 +132,15 @@ export function createFemme(options: {
       /** `default`, `banner` or a colour. */
       accent?: string;
       banner_color?: string;
+      /** Empty for none. */
+      country?: string;
+      widget?: Record<string, string | boolean>;
     }) => read(s.user, "PATCH", "/v1/me", { json }),
+    adminOverview: () => read(s.adminOverview, "GET", "/v1/admin/overview"),
+    listAdmins: () => read(s.admins, "GET", "/v1/admin/admins"),
+    addAdmin: (username: string) => done("PUT", `/v1/admin/admins/${encodeURIComponent(username)}`),
+    removeAdmin: (username: string) =>
+      done("DELETE", `/v1/admin/admins/${encodeURIComponent(username)}`),
     setPicture: (kind: "avatar" | "banner", body: Uint8Array<ArrayBuffer>) =>
       done("PUT", `/v1/me/${kind}`, { body }),
     removePicture: (kind: "avatar" | "banner") => done("DELETE", `/v1/me/${kind}`),
