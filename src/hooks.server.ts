@@ -72,9 +72,11 @@ export const handle: Handle = async ({ event, resolve }) => {
   );
   // Whoever has the address of such a page can set the password.
   const secret = event.url.pathname.startsWith("/reset/");
+  // No other site gets the secret. With `no-referrer` a form sent before the scripts are here would
+  // have no origin, and be refused.
   response.headers.set(
     "referrer-policy",
-    secret ? "no-referrer" : "strict-origin-when-cross-origin",
+    secret ? "same-origin" : "strict-origin-when-cross-origin",
   );
   response.headers.set("x-content-type-options", "nosniff");
   if (secret) response.headers.set("x-robots-tag", "noindex");

@@ -19,7 +19,7 @@ test("a reset link sets a new password once, and its address goes nowhere", asyn
   const next = `${password}-next`;
 
   const answer = await page.goto(link);
-  expect(answer?.headers()["referrer-policy"]).toBe("no-referrer");
+  expect(answer?.headers()["referrer-policy"]).toBe("same-origin");
   expect(answer?.headers()["x-robots-tag"]).toBe("noindex");
   // Before the page's script runs, the form would go without it and be refused.
   await page.waitForLoadState("networkidle");

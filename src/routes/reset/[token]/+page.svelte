@@ -13,8 +13,6 @@
 <svelte:head>
   <title>Set a new password · {data.site.name}</title>
   <meta name="robots" content="noindex" />
-  <!-- With `no-referrer` a form sent without JavaScript has no origin, and is refused. -->
-  <noscript><meta name="referrer" content="same-origin" /></noscript>
 </svelte:head>
 
 <div class="mx-auto flex max-w-sm flex-col gap-6 py-10">
