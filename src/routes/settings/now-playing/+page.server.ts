@@ -1,19 +1,11 @@
 import { attempt, field } from "#lib/server/attempt.ts";
-import type { NowPlaying } from "#lib/server/femme/schemas.ts";
 import { requireUser } from "#lib/server/session.ts";
 import type { Actions, PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async (event) => {
   const user = await requireUser(event);
-  const { femme } = event.locals;
-  const [profile, { scrobbles }] = await Promise.all([
-    femme.getProfile(user.username),
-    femme.history(user.username, { limit: 1 }),
-  ]);
-  const last = scrobbles[0];
-  const sample: NowPlaying | null =
-    profile.now_playing ?? (last ? { ...last, started_at: last.listened_at } : null);
-  return { sample, accent: profile.accent_color };
+  const profile = await event.locals.femme.getProfile(user.username);
+  return { sample: profile.now_playing ?? profile.last_played, accent: profile.accent_color };
 };
 
 export const actions: Actions = {

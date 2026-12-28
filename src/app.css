@@ -401,10 +401,10 @@
     width: 200%;
     height: 100%;
     fill: var(--lit);
+    transform-origin: bottom;
   }
   .visualizer.wave > svg + svg {
     opacity: 0.5;
-    transform-origin: bottom;
     scale: 1 1.4;
   }
   /* Out of the cover. */
@@ -424,6 +424,17 @@
     translate: -50% -50%;
     transform: scale(calc((var(--i) + 1) / 4));
     transform-origin: center;
+  }
+  /* Nothing plays: it stands still, low and dim. */
+  .off .visualizer {
+    opacity: 0.25;
+  }
+  .off .visualizer > span,
+  .off .visualizer.wave > svg {
+    scale: 1 0.25;
+  }
+  .off .visualizer:is(.dots, .rings) > span {
+    scale: 0.4;
   }
   .slider {
     appearance: none;
@@ -651,6 +662,17 @@
   }
   .visualizer.rings > span {
     animation: rings 6s linear calc(var(--i) * -1.5s) infinite;
+  }
+  /* Going off and on it moves from one side to the other. */
+  .visualizer {
+    transition: opacity 900ms;
+  }
+  .visualizer > * {
+    transition: scale 700ms cubic-bezier(0.3, 0, 0.2, 1) calc(var(--i, 0) * 15ms);
+  }
+  .off .ambient-light,
+  .off .visualizer > * {
+    animation-play-state: paused !important;
   }
   .meter > span {
     animation: meter 900ms ease-in-out infinite alternate;

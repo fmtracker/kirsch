@@ -8,12 +8,14 @@
 
   type Props = {
     play: NowPlaying;
+    /** Without it the visualizer is off. */
+    playing?: boolean;
     widget: Widget;
     /** The colour of the profile; null for the site's own. */
     accent: string | null;
     class?: string | undefined;
   };
-  let { play, widget, accent, class: extra }: Props = $props();
+  let { play, playing = true, widget, accent, class: extra }: Props = $props();
 
   const art = $derived({
     kind: play.album ? ("albums" as const) : ("artists" as const),
@@ -44,7 +46,7 @@
 </script>
 
 <div
-  class={["ambient flex items-center gap-4 rounded-xl p-4", extra]}
+  class={["ambient flex items-center gap-4 rounded-xl p-4", !playing && "off", extra]}
   style:--ambient={color}
   data-testid="now-playing"
   transition:fly={{ y: 24, duration: prefersReducedMotion.current ? 0 : 400 }}
@@ -58,7 +60,9 @@
   {/if}
   <div class="min-w-0 flex-1">
     <p class="truncate text-caption font-medium text-white">
-      Listening now{widget.client && play.client ? ` with ${play.client}` : ""}
+      {playing ? "Listening now" : "Last played"}{widget.client && play.client
+        ? ` with ${play.client}`
+        : ""}
     </p>
     <p class="truncate font-medium text-white">
       <a class="quiet-link" href="/track/{play.track.id}">{play.track.title}</a>

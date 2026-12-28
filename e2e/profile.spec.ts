@@ -1,11 +1,21 @@
 import { expect, login, newAccount, play, send, signedIn, test } from "./fixtures.ts";
 
-test("now playing appears on an open profile without a reload", async ({ page, request }) => {
+test("now playing follows an open profile, and keeps what was played last", async ({
+  page,
+  request,
+}) => {
   const account = await newAccount(request);
   await play(request, account, [{ artist: "Portishead", title: "Roads", ago: 4000 }]);
   await page.goto(`/user/${account.username}`);
-  const panel = page.getByText("Listening now with e2e");
-  await expect(panel).toBeHidden();
+  const panel = page.getByTestId("now-playing");
+  const moving = () =>
+    panel
+      .locator(".visualizer > *")
+      .first()
+      .evaluate((bar) => getComputedStyle(bar).animationPlayState);
+  await expect(panel).toContainText("Last played");
+  await expect(panel).toContainText("Roads");
+  expect(await moving()).toBe("paused");
   await page.waitForLoadState("networkidle").catch(() => {});
 
   await send(request, "PUT", "/v1/now-playing", account.token, {
@@ -13,7 +23,15 @@ test("now playing appears on an open profile without a reload", async ({ page, r
     title: "Hunter",
     client: "e2e",
   });
-  await expect(panel).toBeVisible({ timeout: 3000 });
+  await expect(panel).toContainText("Listening now with e2e", { timeout: 3000 });
+  expect(await moving()).toBe("running");
+
+  // It has not counted as a play, and still is what played last.
+  await send(request, "DELETE", "/v1/now-playing", account.token);
+  await expect(panel).toContainText("Last played with e2e");
+  await page.waitForLoadState("networkidle").catch(() => {});
+  await expect(panel).toContainText("Hunter");
+  expect(await moving()).toBe("paused");
 });
 
 test("now playing takes the colour of the cover", async ({ page, request }) => {
@@ -87,7 +105,7 @@ test("love stays, a play can be edited and deleted", async ({ page, request }) =
     .getByRole("button", { name: "Delete" })
     .click();
   await expect(page.getByRole("link", { name: "Ghost Hardware" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Archangel" })).toBeVisible();
+  await expect(page.getByRole("listitem").getByRole("link", { name: "Archangel" })).toBeVisible();
 });
 
 test("the period changes the numbers, and going back brings the old ones", async ({

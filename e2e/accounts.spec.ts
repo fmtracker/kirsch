@@ -31,7 +31,9 @@ test("register, connect a player, send a play and see it", async ({ page, reques
   expect(sent.ok()).toBe(true);
 
   await page.goto(`/user/${username}/library`);
-  await expect(page.getByRole("link", { name: "Roads", exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("listitem").getByRole("link", { name: "Roads", exact: true }),
+  ).toBeVisible();
 });
 
 test("a wrong password says so, and another site is never where sign-in leads", async ({

@@ -300,6 +300,8 @@ export const profile = v.object({
   following: int,
   you: v.nullable(v.object({ follows: v.boolean(), followed_by: v.boolean() })),
   now_playing: v.nullable(nowPlaying),
+  /** Null also for whoever may not see what plays. */
+  last_played: v.nullable(nowPlaying),
 });
 
 export const followed = v.object({

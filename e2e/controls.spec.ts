@@ -26,7 +26,7 @@ test("days are picked in the calendar, by keyboard and by pointer", async ({ pag
   await expect(from).toHaveValue("2026-02-10");
   await page.getByRole("button", { name: "Show these days" }).click();
   await expect(page).toHaveURL(/from=2026-02-10/);
-  await expect(page.getByRole("link", { name: "Archangel" })).toBeVisible();
+  await expect(page.getByRole("listitem").getByRole("link", { name: "Archangel" })).toBeVisible();
 });
 
 test("a play is added at a picked day and typed time", async ({ page, request }) => {
@@ -45,7 +45,7 @@ test("a play is added at a picked day and typed time", async ({ page, request })
   await expect(page.getByRole("alert")).toHaveText("Write it as 2026-12-26 14:05");
   await page.getByLabel("When", { exact: true }).fill(`${today()} 00:01`);
   await page.getByRole("button", { name: "Add play" }).click();
-  await expect(page.getByRole("link", { name: "Near Dark" })).toBeVisible();
+  await expect(page.getByRole("listitem").getByRole("link", { name: "Near Dark" })).toBeVisible();
 });
 
 test("a list is chosen from by keyboard and by pointer", async ({ page, request }) => {
