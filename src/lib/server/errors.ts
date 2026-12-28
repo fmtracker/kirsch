@@ -8,7 +8,7 @@ export function friendly(error: FemmeError): string {
       ? `Too many requests. Try again in ${error.retryAfter} seconds`
       : "Too many requests. Try again later";
   }
-  if (error.status >= 500) return "fmtracker is not answering. Try again in a moment";
+  if (error.status >= 500) return "The site is not answering. Try again in a moment";
   return error.message.charAt(0).toUpperCase() + error.message.slice(1);
 }
 

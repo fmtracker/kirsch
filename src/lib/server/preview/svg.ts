@@ -1,5 +1,5 @@
 /** The picture a shared link to a profile or a Wrapped shows, as an SVG. */
-import { defaultAccent, mix, readable } from "../../accent.ts";
+import { mix, readable } from "../../accent.ts";
 import { plural } from "../../format.ts";
 
 export const previewSize = { width: 1200, height: 630 };
@@ -12,8 +12,9 @@ export type Preview = {
   artists: string[];
   /** The first artist's picture as a data URI. */
   face: string | null;
-  /** The colour of the profile, or null for the site's own. */
-  accent: string | null;
+  accent: string;
+  /** Where the site is. */
+  address: string;
 };
 
 /** What Manrope has letters for. Anything else would come out as blocks. */
@@ -23,8 +24,9 @@ const writable =
 const escapes: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
 const escaped = (text: string) => text.replace(/[&<>"]/g, (sign) => escapes[sign]!);
 
-export function previewSvg({ label, title, plays, artists, face, accent }: Preview): string {
-  const color = readable(accent ?? defaultAccent);
+export function previewSvg(preview: Preview): string {
+  const { label, title, plays, artists, face, accent, address } = preview;
+  const color = readable(accent);
   const { width, height } = previewSize;
   const rows = artists
     .map((name, index) => ({ place: index + 1, name: name.normalize("NFC") }))
@@ -52,7 +54,7 @@ ${face ? `<image href="${face}" x="748" y="100" width="380" height="380" preserv
 <text x="70" y="200" font-size="${titleSize}" font-weight="300" fill="#ffffff">${escaped(title)}</text>
 ${rows.length > 0 ? `<text x="72" y="272" font-size="24" fill="#a1a1aa">Top artists</text>${rows.join("")}` : ""}
 <text x="72" y="580" font-size="36" fill="${color}">${plural(plays, "play")}</text>
-<text x="1128" y="580" font-size="28" text-anchor="end" fill="#a1a1aa">fm.elisiei.cc</text>
+<text x="1128" y="580" font-size="28" text-anchor="end" fill="#a1a1aa">${escaped(address)}</text>
 </g>
 </svg>`;
 }

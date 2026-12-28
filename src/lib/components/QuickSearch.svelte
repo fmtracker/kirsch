@@ -1,5 +1,6 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
+  import { page } from "$app/state";
   import { nameOf, type Person } from "#lib/people.ts";
   import Art from "./Art.svelte";
   import Avatar from "./Avatar.svelte";
@@ -137,7 +138,7 @@
     type="search"
     class="input"
     placeholder="Artists, albums, tracks, listeners"
-    aria-label="Search fmtracker"
+    aria-label="Search {page.data.site.name}"
     role="combobox"
     aria-expanded={options.length > 0}
     aria-controls="quick-results"

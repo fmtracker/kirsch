@@ -44,7 +44,7 @@
   <Pager current={data.page} more={data.genres.length === 200} />
 {/snippet}
 
-<Head title="Genres" description="Every genre fmtracker knows, with its top artists." />
+<Head title="Genres" description="Every genre {data.site.name} knows, with its top artists." />
 
 <div class="sections">
   <div class="flex flex-col gap-5">

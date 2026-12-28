@@ -9,7 +9,7 @@ const footer = 120;
 /** Covers along one side: a full square of 3, 2 or 1, whatever the albums fill. */
 export const sideOf = (albums: number) => Math.min(3, Math.floor(Math.sqrt(albums)));
 
-export async function drawCollage(albums: Album[], title: string): Promise<Blob> {
+export async function drawCollage(albums: Album[], title: string, address: string): Promise<Blob> {
   const side = sideOf(albums.length);
   const size = width / side;
   const shown = albums.slice(0, side * side);
@@ -17,7 +17,7 @@ export async function drawCollage(albums: Album[], title: string): Promise<Blob>
     sheet(width, width + footer),
     ...shown.map(({ id }) => (id === undefined ? null : picture(`/art/albums/${id}?size=large`))),
   ]);
-  const { draw, text, cover, finish } = paper;
+  const { draw, text, fitted, cover, finish } = paper;
 
   for (const [index, album] of shown.entries()) {
     const x = (index % side) * size;
@@ -33,6 +33,6 @@ export async function drawCollage(albums: Album[], title: string): Promise<Blob>
     text(album.artist ?? "", x + 16, y + size - 16, 20, "#cfcfd3", 500, size - 32);
   }
   text(title, 32, width + 72, 32, "#ffffff", 500, 760);
-  text("fm.elisiei.cc", 850, width + 72, 28, "#8d8d96", 500, 210);
+  text(address, 850, width + 72, fitted(address, 14, 28, 500, 210), "#8d8d96", 500, 210);
   return finish();
 }

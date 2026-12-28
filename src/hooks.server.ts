@@ -1,10 +1,21 @@
 import type { Handle, HandleServerError } from "@sveltejs/kit/hooks";
 import { FEMME_API_URL } from "$app/env/private";
+import { accentStyle, defaultAccent } from "#lib/accent.ts";
 import { friendly } from "#lib/server/errors.ts";
 import { createFemme, FemmeError } from "#lib/server/femme/client.ts";
 import type { User } from "#lib/server/femme/schemas.ts";
 import { readerLocale, withLocale } from "#lib/server/locale.ts";
 import { endSession, sessionCookie } from "#lib/server/session.ts";
+import { keepSite } from "#lib/server/site.ts";
+
+// One for the whole process, so not under a visitor's address. Slow counts as not answering.
+const site = createFemme({
+  baseUrl: FEMME_API_URL,
+  token: null,
+  address: "0.0.0.0",
+  timeout: 2000,
+});
+const getSite = keepSite(() => site.getSite());
 
 function knownTimeZone(name: string | undefined): string {
   if (!name) return "UTC";
@@ -34,6 +45,7 @@ export const handle: Handle = async ({ event, resolve }) => {
   event.locals.femme = femme;
   event.locals.anonymous = createFemme({ ...visitor, token: null });
   event.locals.timeZone = knownTimeZone(event.cookies.get("tz"));
+  event.locals.getSite = getSite;
 
   let user: Promise<User | null> | undefined;
   event.locals.getUser = () =>
@@ -49,11 +61,24 @@ export const handle: Handle = async ({ event, resolve }) => {
 
   const locale = readerLocale(event.request.headers.get("accept-language"));
   const response = await withLocale(locale, () =>
-    resolve(event, { transformPageChunk: ({ html }) => html.replace("%numbers%", locale) }),
+    resolve(event, {
+      transformPageChunk: async ({ html }) => {
+        const { accent } = await getSite();
+        return html
+          .replace("%numbers%", locale)
+          .replace("%accent%", accentStyle(accent === defaultAccent ? null : accent) ?? "");
+      },
+    }),
   );
-  response.headers.set("referrer-policy", "strict-origin-when-cross-origin");
+  // Whoever has the address of such a page can set the password.
+  const secret = event.url.pathname.startsWith("/reset/");
+  response.headers.set(
+    "referrer-policy",
+    secret ? "no-referrer" : "strict-origin-when-cross-origin",
+  );
   response.headers.set("x-content-type-options", "nosniff");
-  if (token && !event.url.pathname.startsWith("/art/")) {
+  if (secret) response.headers.set("x-robots-tag", "noindex");
+  if (secret || (token && !event.url.pathname.startsWith("/art/"))) {
     response.headers.set("cache-control", "private, no-store");
   }
   return response;
@@ -67,6 +92,8 @@ export const handleError: HandleServerError = ({ kind, error, event }) => {
       return { status: error.status, message: friendly(error) };
     }
   }
-  console.error(`${event.request.method} ${event.url.pathname}:`, error);
+  // The rest of that address is a secret.
+  const path = event.url.pathname.replace(/^\/reset\/.*/, "/reset/…");
+  console.error(`${event.request.method} ${path}:`, error);
   return { status: 500, message: "Something broke on our side" };
 };

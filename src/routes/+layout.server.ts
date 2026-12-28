@@ -6,6 +6,7 @@ export const load: LayoutServerLoad = async ({ locals, depends }) => {
   const user = await locals.getUser().catch(() => null);
   const profile = user ? await locals.femme.getProfile(user.username).catch(() => null) : null;
   return {
+    site: await locals.getSite(),
     username: user?.username ?? null,
     me: user && {
       username: user.username,

@@ -34,6 +34,8 @@
   >
     {#if form}
       <Notice tone="error">{form.message}</Notice>
+    {:else if page.url.searchParams.has("reset")}
+      <Notice>Your new password is set. Sign in with it.</Notice>
     {/if}
     <Field
       label="Username"
@@ -60,12 +62,15 @@
     <Button type="submit" variant="primary" {busy}>{title}</Button>
     {#if kind === "register"}
       <p class="text-small text-cloud">
-        There is no password recovery yet. Keep it in a password manager.
+        Keep it in a password manager. If you lose it, only an admin can give you a link to set a
+        new one.
       </p>
     {/if}
   </form>
-  <p class="text-small text-cloud">
-    {kind === "login" ? "New here?" : "Have an account?"}
-    <a class="link" href={other}>{kind === "login" ? "Create an account" : "Sign in"}</a>
-  </p>
+  {#if kind === "register" || page.data.site.features.sign_ups}
+    <p class="text-small text-cloud">
+      {kind === "login" ? "New here?" : "Have an account?"}
+      <a class="link" href={other}>{kind === "login" ? "Create an account" : "Sign in"}</a>
+    </p>
+  {/if}
 </div>

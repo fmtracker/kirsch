@@ -8,6 +8,7 @@ export const POST: RequestHandler = ({ request, locals }) =>
   answer(async () => {
     if (!(await locals.getUser())) return refuse("Sign in first", 401);
     const source = await request.text();
-    if (source.length > 20_000) return refuse("This is too long", 413);
+    const { about_length } = (await locals.getSite()).limits;
+    if (source.length > 2 * about_length) return refuse("This is too long", 413);
     return json({ html: renderAbout(source) });
   });

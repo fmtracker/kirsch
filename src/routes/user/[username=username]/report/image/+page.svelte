@@ -63,7 +63,12 @@
   {:else}
     <Drawing
       draw={() =>
-        drawReport(card, { name, period: data.period, accent: data.profile.accent_color })
+        drawReport(card, {
+          name,
+          period: data.period,
+          accent: data.profile.accent_color ?? data.site.accent,
+          address: data.site.address,
+        })
       }
       file="{data.profile.username}-{card.part}-{data.period}.png"
       {title}

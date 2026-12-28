@@ -26,7 +26,7 @@
 
 <Head
   title={artist.name}
-  description="{artist.name} on fmtracker: {plural(artist.plays, 'play')} by {plural(
+  description="{artist.name} on {data.site.name}: {plural(artist.plays, 'play')} by {plural(
     artist.listeners,
     'listener',
   )}."

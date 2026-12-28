@@ -13,7 +13,8 @@
         : `/user/${username}/preview.png`),
   );
   const picture = $derived(image ?? preview);
-  const full = $derived(`${title} · fmtracker`);
+  const site = $derived(page.data.site.name);
+  const full = $derived(`${title} · ${site}`);
 </script>
 
 <svelte:head>
@@ -22,7 +23,7 @@
   <meta property="og:title" content={full} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={page.url.href} />
-  <meta property="og:site_name" content="fmtracker" />
+  <meta property="og:site_name" content={site} />
   <meta property="og:type" content="website" />
   {#if picture}
     <meta property="og:image" content={new URL(picture, page.url.origin).href} />

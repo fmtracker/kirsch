@@ -1,84 +1,110 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
-  import Avatar from "#lib/components/Avatar.svelte";
-  import Button from "#lib/components/Button.svelte";
-  import Field from "#lib/components/Field.svelte";
   import Head from "#lib/components/Head.svelte";
   import Notice from "#lib/components/Notice.svelte";
   import Stat from "#lib/components/Stat.svelte";
-  import { nameOf } from "#lib/people.ts";
 
-  let { data, form } = $props();
+  let { data } = $props();
 
-  const stats = $derived([
-    { label: "Users", value: data.overview.users },
-    { label: "New users", value: data.overview.new_users, note: "In 7 days" },
-    { label: "Active users", value: data.overview.active_users, note: "With a play in 7 days" },
-    { label: "Listening now", value: data.overview.listening_now },
-    { label: "Plays today", value: data.overview.plays_day, note: "In 24 hours" },
-    { label: "Plays this week", value: data.overview.plays_week, note: "In 7 days" },
-    { label: "Tracks to look up", value: data.overview.lookups_waiting, note: "At MusicBrainz" },
-    { label: "Imports to finish", value: data.overview.imports_waiting },
+  const overview = $derived(data.overview);
+  const listeners = $derived([
+    { label: "Users", value: overview.users },
+    { label: "New users", value: overview.new_users, note: "In 7 days" },
+    { label: "Active users", value: overview.active_users, note: "With a play in 7 days" },
+    { label: "Suspended", value: overview.suspended },
+    { label: "Listening now", value: overview.listening_now },
+    { label: "Plays today", value: overview.plays_day, note: "In 24 hours" },
+    { label: "Plays this week", value: overview.plays_week, note: "In 7 days" },
+  ]);
+  const work = $derived([
+    { label: "Tracks to look up", value: overview.lookups_waiting, note: "At MusicBrainz" },
+    { label: "Imports to finish", value: overview.imports_waiting },
+    { label: "Failed imports", value: overview.imports_failed },
+    { label: "Connections", value: overview.connections, note: "To accounts elsewhere" },
+    { label: "Failing connections", value: overview.connections_failing },
+    {
+      label: "Database",
+      value: Math.round(overview.database_bytes / (1024 * 1024)),
+      unit: "\u00a0MB",
+    },
+  ]);
+  const environment = $derived([
+    {
+      name: "Key for connections",
+      set: overview.environment.connections_key,
+      text: "Without it nobody can connect an account elsewhere",
+    },
+    {
+      name: "Bucket",
+      set: overview.environment.bucket,
+      text: "Keeps pictures outside of the database",
+    },
+    {
+      name: "MusicBrainz mirror",
+      set: overview.environment.musicbrainz_mirror,
+      text: "Without it lookups go to the public server, which is slow",
+    },
+    {
+      name: "Address of the API",
+      set: overview.environment.public_url,
+      text: "Without it the answers to Last.fm players have no pictures or links",
+    },
+    {
+      name: "Address of the website",
+      set: overview.environment.web_url,
+      text: "Needed to sign in from apps and to connect accounts elsewhere",
+    },
+    {
+      name: "Trust in the proxy",
+      set: overview.environment.trust_proxy,
+      text: "Without it all visitors behind a proxy share one limit",
+    },
   ]);
 </script>
 
-<Head title="Admin" description="Numbers about this server, and who runs it." />
+<Head title="Admin" description="Numbers about this server, and what needs attention." />
 
-<div class="flex flex-col gap-8">
-  <h1>Admin</h1>
+<h1>Admin</h1>
 
-  <dl class="card grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4">
-    {#each stats as stat (stat.label)}<Stat {...stat} />{/each}
+{#if !overview.worker_running}
+  <Notice tone="error">
+    The worker is not running. Imports, lookups and connections wait until it is started on the
+    server.
+  </Notice>
+{/if}
+
+<section class="card flex flex-col gap-6" aria-labelledby="listeners-title">
+  <h2 id="listeners-title">Listeners</h2>
+  <dl class="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
+    {#each listeners as stat (stat.label)}<Stat {...stat} />{/each}
   </dl>
+</section>
 
-  <section class="card flex flex-col gap-5" aria-labelledby="admins-title">
-    <div>
-      <h2 id="admins-title">Admins</h2>
-      <p class="text-small text-cloud">They see this page, and add and remove each other.</p>
-    </div>
-    {#if form && "message" in form}
-      <Notice tone="error">{form.message}</Notice>
-    {/if}
-    <ul class="flex flex-col gap-3">
-      {#each data.admins as admin (admin.username)}
-        <li class="flex items-center gap-3">
-          <Avatar person={admin} size={40} />
-          <div class="min-w-0 flex-1">
-            <a class="quiet-link block truncate text-white" href="/user/{admin.username}">
-              {nameOf(admin)}
-            </a>
-            {#if admin.display_name}
-              <p class="truncate text-caption text-smoke">@{admin.username}</p>
-            {/if}
-          </div>
-          <form method="POST" action="?/remove" {@attach enhance()}>
-            <input type="hidden" name="username" value={admin.username} />
-            <Button type="submit" variant="danger" small aria-label="Remove {admin.username}">
-              Remove
-            </Button>
-          </form>
-        </li>
-      {/each}
-    </ul>
-    <form
-      method="POST"
-      action="?/add"
-      class="flex max-w-md flex-col items-start gap-3"
-      {@attach enhance()}
-    >
-      <Field
-        class="w-full"
-        label="Username"
-        name="username"
-        hint="They become an admin at once"
-        unfit="2 to 32 letters, numbers, _ or -"
-        pattern={"[A-Za-z0-9_\\-]{2,32}"}
-        autocomplete="off"
-        autocapitalize="off"
-        spellcheck="false"
-        required
-      />
-      <Button type="submit" variant="primary">Add admin</Button>
-    </form>
-  </section>
-</div>
+<section class="card flex flex-col gap-6" aria-labelledby="work-title">
+  <h2 id="work-title">Work in the background</h2>
+  <dl class="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
+    <Stat label="Worker" value={overview.worker_running ? "Running" : "Stopped"} />
+    {#each work as stat (stat.label)}<Stat {...stat} />{/each}
+  </dl>
+</section>
+
+<section class="card flex flex-col gap-4" aria-labelledby="environment-title">
+  <div>
+    <h2 id="environment-title">Server</h2>
+    <p class="text-small text-cloud">
+      These are changed on the server, in its environment. Their values never show here.
+    </p>
+  </div>
+  <dl class="flex flex-col gap-3">
+    {#each environment as { name, set, text } (name)}
+      <div class="flex items-start justify-between gap-4">
+        <dt class="min-w-0">
+          <span class="block text-white">{name}</span>
+          <span class="block text-small text-cloud">{text}</span>
+        </dt>
+        <dd class={["shrink-0 text-small", set ? "text-white" : "text-smoke"]}>
+          {set ? "Set" : "Not set"}
+        </dd>
+      </div>
+    {/each}
+  </dl>
+</section>

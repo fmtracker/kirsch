@@ -22,9 +22,10 @@ function asked(url: URL) {
 
 export const load: PageServerLoad = async (event) => {
   const request = asked(event.url);
+  const { name } = await event.locals.getSite();
   const app = await event.locals.femme.aboutApp(request.client_id).catch((cause: unknown) => {
     if (cause instanceof FemmeError && cause.status === 404)
-      error(404, "This app is not registered with fmtracker");
+      error(404, `This app is not registered with ${name}`);
     throw cause;
   });
   const user = await requireUser(event);

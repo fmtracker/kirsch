@@ -51,6 +51,12 @@ export class ArtStore {
     return loading;
   }
 
+  /** A picture that was changed is asked for again. */
+  forget(key: string) {
+    this.#bytes -= this.#cache.get(key)?.picture.body.byteLength ?? 0;
+    this.#cache.delete(key);
+  }
+
   async #queued(key: string, load: () => Promise<Picture>): Promise<Picture> {
     if (this.#running >= this.#limit) {
       // Whoever finishes hands its place over.
@@ -88,7 +94,8 @@ export class ArtStore {
 
 export const art = new ArtStore();
 
-export type ArtSize = "small" | "medium" | "large";
+const sizes = ["small", "medium", "large"] as const;
+export type ArtSize = (typeof sizes)[number];
 
 /** Public art, which is the same whoever asks. */
 export function artOf(femme: Femme, kind: string, id: string | number, size: ArtSize) {
@@ -107,6 +114,10 @@ export function artOf(femme: Femme, kind: string, id: string | number, size: Art
       placeholder: false,
     };
   });
+}
+
+export function forgetArt(kind: string, id: number) {
+  for (const size of sizes) art.forget(`${kind}/${id}/${size}`);
 }
 
 export function artResponse(picture: Picture, cacheControl: string): Response {

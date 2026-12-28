@@ -5,7 +5,7 @@
   import NowPlayingCard from "#lib/components/NowPlayingCard.svelte";
   import SaveBar from "#lib/components/SaveBar.svelte";
   import Select from "#lib/components/Select.svelte";
-  import { defaultAccent, isColor } from "#lib/accent.ts";
+  import { isColor } from "#lib/accent.ts";
   import { Draft } from "#lib/draft.svelte.ts";
 
   let { data } = $props();
@@ -13,7 +13,7 @@
   const draft = new Draft(() => data.user.widget);
   const now = $derived(draft.now);
   const custom = $derived(now.color !== "cover" && now.color !== "accent");
-  const own = $derived(data.accent ?? defaultAccent);
+  const own = $derived(data.accent ?? data.site.accent);
   const color = $derived(custom && !isColor(now.color) ? own : now.color);
 </script>
 

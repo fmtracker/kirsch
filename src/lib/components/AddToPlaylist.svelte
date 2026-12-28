@@ -1,5 +1,6 @@
 <script lang="ts">
   import ListPlus from "@tabler/icons-svelte-runes/icons/playlist-add";
+  import { page } from "$app/state";
   import { call, messageOf } from "#lib/api.ts";
   import Button from "./Button.svelte";
 
@@ -13,6 +14,7 @@
   type Choice = { id: number; title: string; has: boolean };
 
   const id = $props.id();
+  const canCreate = $derived(page.data.site.features.playlists);
   let dialog: HTMLDialogElement;
   let choices = $state<Choice[] | null>(null);
   let title = $state("");
@@ -91,21 +93,27 @@
         {/each}
       </ul>
     {:else if choices}
-      <p class="text-small text-cloud">You have no playlists yet. Make the first one.</p>
+      <p class="text-small text-cloud">
+        {canCreate
+          ? "You have no playlists yet. Make the first one."
+          : "You have no playlists, and new ones are turned off for now."}
+      </p>
     {:else if busy}
       <p class="text-small text-cloud" role="status">Loading</p>
     {/if}
-    <form onsubmit={create} class="flex gap-2">
-      <input
-        class="input"
-        bind:value={title}
-        aria-label="Title of a new playlist"
-        placeholder="New playlist"
-        maxlength={100}
-        autocomplete="off"
-      />
-      <Button type="submit" disabled={busy || !title.trim()}>Create</Button>
-    </form>
+    {#if canCreate}
+      <form onsubmit={create} class="flex gap-2">
+        <input
+          class="input"
+          bind:value={title}
+          aria-label="Title of a new playlist"
+          placeholder="New playlist"
+          maxlength={100}
+          autocomplete="off"
+        />
+        <Button type="submit" disabled={busy || !title.trim()}>Create</Button>
+      </form>
+    {/if}
     {#if error}<p class="text-small text-fault" role="alert">{error}</p>{/if}
     <div class="flex justify-end">
       <Button variant="ghost" onclick={() => dialog.close()}>Done</Button>

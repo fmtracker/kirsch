@@ -1,5 +1,9 @@
 import { expect, test } from "vite-plus/test";
-import { duration, listeningTime, ordinal, playedAt } from "./format.ts";
+import { duration, fileSize, listeningTime, ordinal, playedAt } from "./format.ts";
+
+test("file sizes have the unit people know them by", () => {
+  expect([524_288, 1_048_576, 2_621_440].map(fileSize)).toEqual(["512 KB", "1 MB", "2.5 MB"]);
+});
 
 test("listening time says how much of it is known", () => {
   expect(listeningTime(468 * 3_600_000, 0, 9000)).toEqual({

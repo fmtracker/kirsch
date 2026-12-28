@@ -17,11 +17,14 @@ export class FemmeError extends Error {
 }
 
 export type Item = "artists" | "albums" | "tracks";
+/** Items that have a picture of their own. */
+export type Pictured = "artists" | "albums";
 export type TopKind = Item | "genres" | "countries" | "years";
 export type BucketKind = "day" | "week" | "month" | "hour_of_day" | "weekday";
 export type Range = { from?: number | undefined; to?: number | undefined; tz?: string | undefined };
 
 type Query = Record<string, string | number | undefined>;
+type Listed = { q?: string | undefined; before?: number | undefined; limit?: number };
 type Options = { query?: Query; json?: unknown; body?: BodyInit; headers?: Record<string, string> };
 
 export type Femme = ReturnType<typeof createFemme>;
@@ -114,6 +117,7 @@ export function createFemme(options: {
     await call(method, path, init);
   };
   const user = (username: string) => `/v1/users/${encodeURIComponent(username)}`;
+  const account = (username: string) => `/v1/admin/users/${encodeURIComponent(username)}`;
   const connection = (service: string) => `/v1/me/connections/${encodeURIComponent(service)}`;
 
   return {
@@ -122,6 +126,9 @@ export function createFemme(options: {
     login: (json: { username: string; password: string }) =>
       read(s.session, "POST", "/v1/auth/login", { json }),
     logout: () => done("POST", "/v1/auth/logout"),
+    resetPassword: (token: string, new_password: string) =>
+      done("POST", "/v1/auth/reset", { json: { token, new_password } }),
+    getSite: () => read(s.site, "GET", "/v1/site"),
 
     getMe: () => read(s.user, "GET", "/v1/me"),
     updateMe: (json: {
@@ -136,11 +143,6 @@ export function createFemme(options: {
       country?: string;
       widget?: Record<string, string | boolean>;
     }) => read(s.user, "PATCH", "/v1/me", { json }),
-    adminOverview: () => read(s.adminOverview, "GET", "/v1/admin/overview"),
-    listAdmins: () => read(s.admins, "GET", "/v1/admin/admins"),
-    addAdmin: (username: string) => done("PUT", `/v1/admin/admins/${encodeURIComponent(username)}`),
-    removeAdmin: (username: string) =>
-      done("DELETE", `/v1/admin/admins/${encodeURIComponent(username)}`),
     setPicture: (kind: "avatar" | "banner", body: Uint8Array<ArrayBuffer>) =>
       done("PUT", `/v1/me/${kind}`, { body }),
     removePicture: (kind: "avatar" | "banner") => done("DELETE", `/v1/me/${kind}`),
@@ -312,6 +314,78 @@ export function createFemme(options: {
     albumTracks: (id: number) => read(s.albumTracks, "GET", `/v1/albums/${id}/tracks`),
     listeners: (kind: Item, id: number, limit: number) =>
       read(s.listeners, "GET", `/v1/${kind}/${id}/listeners`, { query: { limit } }),
+
+    adminOverview: () => read(s.adminOverview, "GET", "/v1/admin/overview"),
+    adminUsers: (query: Listed & { filter?: "all" | "suspended" | "staff" }) =>
+      read(s.adminUsers, "GET", "/v1/admin/users", { query }),
+    adminUser: (username: string) => read(s.adminUser, "GET", account(username)),
+    /** Empty text for none, except for the accent, where that is `default`. */
+    adminEditUser: (
+      username: string,
+      json: {
+        username?: string;
+        display_name?: string;
+        about?: string;
+        accent?: string;
+        country?: string;
+      },
+    ) => done("PATCH", account(username), { json }),
+    adminRemovePicture: (username: string, kind: "avatar" | "banner") =>
+      done("DELETE", `${account(username)}/${kind}`),
+    suspendUser: (username: string, reason: string) =>
+      done("PUT", `${account(username)}/suspension`, { json: { reason } }),
+    unsuspendUser: (username: string) => done("DELETE", `${account(username)}/suspension`),
+    signOutUser: (username: string) => done("POST", `${account(username)}/sign-out`),
+    makeReset: (username: string) => read(s.passwordReset, "POST", `${account(username)}/reset`),
+    adminDeleteUser: (username: string) => done("DELETE", account(username)),
+    listAdmins: () => read(s.admins, "GET", "/v1/admin/admins"),
+    setAdmin: (username: string, role: s.Role) =>
+      done("PUT", `/v1/admin/admins/${encodeURIComponent(username)}`, { json: { role } }),
+    removeAdmin: (username: string) =>
+      done("DELETE", `/v1/admin/admins/${encodeURIComponent(username)}`),
+
+    adminShouts: (query: Listed) => read(s.adminShouts, "GET", "/v1/admin/shouts", { query }),
+    adminDeleteShout: (id: number) => done("DELETE", `/v1/admin/shouts/${id}`),
+    adminPlaylists: (query: Listed) =>
+      read(s.adminPlaylists, "GET", "/v1/admin/playlists", { query }),
+    adminEditPlaylist: (id: number, json: { title?: string; description?: string }) =>
+      done("PATCH", `/v1/admin/playlists/${id}`, { json }),
+    adminDeletePlaylist: (id: number) => done("DELETE", `/v1/admin/playlists/${id}`),
+    adminApps: (query: Listed) => read(s.adminApps, "GET", "/v1/admin/apps", { query }),
+    adminDeleteApp: (id: number) => done("DELETE", `/v1/admin/apps/${id}`),
+
+    adminItem: (kind: Item, id: number) =>
+      read(s.adminItem[kind], "GET", `/v1/admin/${kind}/${id}`),
+    /** Answers with the id it has now, as a renamed artist gets a new one. */
+    adminEditItem: (
+      kind: Item,
+      id: number,
+      json: {
+        name?: string;
+        title?: string;
+        country?: string;
+        mbid?: string;
+        release_year?: number;
+        duration_ms?: number;
+        genres?: string[];
+      },
+    ) => read(s.created, "PATCH", `/v1/admin/${kind}/${id}`, { json }),
+    mergeItem: (kind: Item, id: number, into: number) =>
+      read(s.created, "POST", `/v1/admin/${kind}/${id}/merge`, { json: { into } }),
+    splitArtist: (id: number) => done("POST", `/v1/admin/artists/${id}/split`),
+    lookUpItem: (kind: "artists" | "tracks", id: number) =>
+      done("POST", `/v1/admin/${kind}/${id}/lookup`),
+    setItemPicture: (kind: Pictured, id: number, body: Uint8Array<ArrayBuffer>) =>
+      done("PUT", `/v1/admin/${kind}/${id}/picture`, { body }),
+    removeItemPicture: (kind: Pictured, id: number) =>
+      done("DELETE", `/v1/admin/${kind}/${id}/picture`),
+
+    adminSettings: () => read(s.settings, "GET", "/v1/admin/settings"),
+    /** `null` goes back to the default. */
+    changeSettings: (changes: Record<string, string | number | boolean | null>) =>
+      done("PATCH", "/v1/admin/settings", { json: { changes } }),
+    adminLog: (query: { before?: number | undefined; limit?: number }) =>
+      read(s.adminLog, "GET", "/v1/admin/log", { query }),
 
     /** The answer as it comes, without a time limit: the event stream, the export and art. */
     stream: async (path: string, signal: AbortSignal): Promise<Response> => {

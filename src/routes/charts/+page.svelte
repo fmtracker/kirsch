@@ -28,7 +28,7 @@
   );
 </script>
 
-<Head title="Charts" description="What everyone on fmtracker played lately." />
+<Head title="Charts" description="What everyone on {data.site.name} played lately." />
 
 <div class="flex flex-col gap-5">
   <h1>Charts</h1>

@@ -17,7 +17,8 @@
     name={spanName(data.span)}
     running={data.running}
     slides={data.slides}
-    accent={data.profile.accent_color}
+    accent={data.profile.accent_color ?? data.site.accent}
+    address={data.site.address}
     back="/user/{params.username}/wrapped"
   />
 {/key}

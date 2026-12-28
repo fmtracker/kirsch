@@ -39,7 +39,7 @@
 
 <Head
   title={name}
-  description="What {name} listens to: {plural(data.profile.plays, 'play')} on fmtracker."
+  description="What {name} listens to: {plural(data.profile.plays, 'play')} on {data.site.name}."
 />
 
 {#snippet shouts()}
@@ -67,8 +67,11 @@
   {#if data.profile.plays === 0}
     <Empty>
       {#if data.own}
-        No plays yet. <a class="link" href="/settings/players">Connect a player</a> or
-        <a class="link" href="/settings/import">import your history</a>.
+        No plays yet. <a class="link" href="/settings/players">Connect a player</a>{#if
+          data.site.features.imports
+        }
+          or <a class="link" href="/settings/import">import your history</a>
+        {/if}.
       {:else}
         {name} has not played anything yet.
       {/if}

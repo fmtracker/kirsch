@@ -82,7 +82,7 @@
     const answer: { deleted?: number; message?: string } | null = await response
       ?.json()
       .catch(() => null);
-    if (!response?.ok) throw new Error(answer?.message ?? "Could not reach fmtracker");
+    if (!response?.ok) throw new Error(answer?.message ?? "Could not reach the site");
     undone = `${plural(answer?.deleted ?? 0, "play")} removed`;
     await refreshAll();
   }
@@ -123,94 +123,98 @@
 
 <section class="card flex flex-col gap-4">
   <h2>Import a file</h2>
-  <label
-    class={[
-      "flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed px-4 py-10 text-center has-focus-visible:outline-2 has-focus-visible:outline-accent",
-      over ? "border-accent bg-graphite" : "border-steel bg-carbon",
-    ]}
-    ondragover={(event) => {
-      event.preventDefault();
-      over = true;
-    }}
-    ondragleave={() => (over = false)}
-    ondrop={drop}
-  >
-    <span class="font-medium text-white">Drop a file here or choose one</span>
-    <span class="text-small text-smoke">
-      At most 32 MB and 500,000 entries. Sending a file again adds nothing.
-    </span>
-    <input
-      type="file"
-      class="sr-only"
-      accept=".json,.jsonl,.csv"
-      onchange={choose}
-      disabled={progress !== null}
-    />
-  </label>
-  {#if progress !== null}
-    <label class="flex items-center gap-3 text-small text-silver">
-      Uploading
-      <progress class="flex-1" max="100" value={progress}></progress>
-      <span class="tabular-nums">{progress}%</span>
+  {#if data.site.features.imports}
+    <label
+      class={[
+        "flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed px-4 py-10 text-center has-focus-visible:outline-2 has-focus-visible:outline-accent",
+        over ? "border-accent bg-graphite" : "border-steel bg-carbon",
+      ]}
+      ondragover={(event) => {
+        event.preventDefault();
+        over = true;
+      }}
+      ondragleave={() => (over = false)}
+      ondrop={drop}
+    >
+      <span class="font-medium text-white">Drop a file here or choose one</span>
+      <span class="text-small text-smoke">
+        At most 32 MB and 500,000 entries. Sending a file again adds nothing.
+      </span>
+      <input
+        type="file"
+        class="sr-only"
+        accept=".json,.jsonl,.csv"
+        onchange={choose}
+        disabled={progress !== null}
+      />
     </label>
-  {/if}
-  {#if message}
-    <Notice tone={failed ? "error" : "info"}>{message}</Notice>
-  {/if}
-  {#if large}
-    <p class="text-small text-cloud">
-      A file with one object or row per line can be split like this:
-    </p>
-    <code class="rounded-lg bg-carbon px-3 py-2 font-mono text-small">
-      split -C 30M history.jsonl part-
-    </code>
-  {/if}
+    {#if progress !== null}
+      <label class="flex items-center gap-3 text-small text-silver">
+        Uploading
+        <progress class="flex-1" max="100" value={progress}></progress>
+        <span class="tabular-nums">{progress}%</span>
+      </label>
+    {/if}
+    {#if message}
+      <Notice tone={failed ? "error" : "info"}>{message}</Notice>
+    {/if}
+    {#if large}
+      <p class="text-small text-cloud">
+        A file with one object or row per line can be split like this:
+      </p>
+      <code class="rounded-lg bg-carbon px-3 py-2 font-mono text-small">
+        split -C 30M history.jsonl part-
+      </code>
+    {/if}
 
-  <dl class="grid gap-3 text-small md:grid-cols-2">
-    <div>
-      <dt class="font-medium text-white">Last.fm</dt>
-      <dd>
-        Without ezcrobbler, or for loved tracks, use an export tool such as
-        <a class="link" href="https://lastfm.ghan.nl/export/" rel="noreferrer">lastfm.ghan.nl</a>
-        (Scrobbles, CSV; loved tracks as JSON) or
-        <a class="link" href="https://benjaminbenben.com/lastfm-to-csv/" rel="noreferrer">
-          lastfm-to-csv
-        </a>. Use one tool's file, not both.
-      </dd>
-    </div>
-    <div>
-      <dt class="font-medium text-white">ListenBrainz</dt>
-      <dd>
-        The files in <code class="font-mono">listens/</code> of the ZIP, joined:
-        <code class="font-mono">cat listens/*/*.jsonl &gt; history.jsonl</code>
-      </dd>
-    </div>
-    <div>
-      <dt class="font-medium text-white">Spotify</dt>
-      <dd>
-        Each <code class="font-mono">Streaming_History_Audio_*.json</code> of the extended streaming
-        history.
-      </dd>
-    </div>
-    <div>
-      <dt class="font-medium text-white">Apple Music</dt>
-      <dd>
-        <code class="font-mono">Apple Music - Play History Daily Tracks.csv</code>, from the copy of
-        your data you can request at
-        <a class="link" href="https://privacy.apple.com/" rel="noreferrer">privacy.apple.com</a>. It
-        has no albums and only the hour of a play, so the minutes are made up. Do not import months
-        that are already here from another service, or they count twice.
-      </dd>
-    </div>
-    <div>
-      <dt class="font-medium text-white">fmtracker or anything else</dt>
-      <dd>
-        Your export, or one JSON object per line with <code class="font-mono">artist</code>,
-        <code class="font-mono">title</code> and <code class="font-mono">listened_at</code> in Unix
-        seconds.
-      </dd>
-    </div>
-  </dl>
+    <dl class="grid gap-3 text-small md:grid-cols-2">
+      <div>
+        <dt class="font-medium text-white">Last.fm</dt>
+        <dd>
+          Without ezcrobbler, or for loved tracks, use an export tool such as
+          <a class="link" href="https://lastfm.ghan.nl/export/" rel="noreferrer">lastfm.ghan.nl</a>
+          (Scrobbles, CSV; loved tracks as JSON) or
+          <a class="link" href="https://benjaminbenben.com/lastfm-to-csv/" rel="noreferrer">
+            lastfm-to-csv
+          </a>. Use one tool's file, not both.
+        </dd>
+      </div>
+      <div>
+        <dt class="font-medium text-white">ListenBrainz</dt>
+        <dd>
+          The files in <code class="font-mono">listens/</code> of the ZIP, joined:
+          <code class="font-mono">cat listens/*/*.jsonl &gt; history.jsonl</code>
+        </dd>
+      </div>
+      <div>
+        <dt class="font-medium text-white">Spotify</dt>
+        <dd>
+          Each <code class="font-mono">Streaming_History_Audio_*.json</code> of the extended
+          streaming history.
+        </dd>
+      </div>
+      <div>
+        <dt class="font-medium text-white">Apple Music</dt>
+        <dd>
+          <code class="font-mono">Apple Music - Play History Daily Tracks.csv</code>, from the copy
+          of your data you can request at
+          <a class="link" href="https://privacy.apple.com/" rel="noreferrer">privacy.apple.com</a>.
+          It has no albums and only the hour of a play, so the minutes are made up. Do not import
+          months that are already here from another service, or they count twice.
+        </dd>
+      </div>
+      <div>
+        <dt class="font-medium text-white">{data.site.name} or anything else</dt>
+        <dd>
+          Your export, or one JSON object per line with <code class="font-mono">artist</code>,
+          <code class="font-mono">title</code> and <code class="font-mono">listened_at</code> in
+          Unix seconds.
+        </dd>
+      </div>
+    </dl>
+  {:else}
+    <p class="text-cloud">Imports are turned off for now.</p>
+  {/if}
 </section>
 
 <section class="card flex flex-col gap-3">

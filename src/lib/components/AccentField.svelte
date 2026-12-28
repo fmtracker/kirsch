@@ -1,6 +1,7 @@
 <script lang="ts">
   import Play from "@tabler/icons-svelte-runes/icons/player-play";
-  import { accentStyle, defaultAccent, isColor, readable } from "#lib/accent.ts";
+  import { page } from "$app/state";
+  import { accentStyle, isColor, readable } from "#lib/accent.ts";
   import { ownImage } from "#lib/people.ts";
   import { colorOf } from "#lib/picture.ts";
   import ColorPicker from "./ColorPicker.svelte";
@@ -11,6 +12,8 @@
     value: string;
   };
   let { user, value = $bindable() }: Props = $props();
+
+  const site = $derived(page.data.site);
 
   const choice = $derived(value === "default" || value === "banner" ? value : "custom");
   /** Where the own colour starts, or was before another choice. */
@@ -37,14 +40,19 @@
   );
 
   const options = $derived([
-    { value: "default", name: "Default", text: "The blue of fmtracker", color: defaultAccent },
+    {
+      value: "default",
+      name: "Default",
+      text: `The color of ${site.name}`,
+      color: site.accent,
+    },
     {
       value: "banner",
       name: "From your banner",
       text: user.banner
         ? "The color that stands out in it, also when you change it"
         : "You have no banner, so this is the default for now",
-      color: bannerColor ?? defaultAccent,
+      color: bannerColor ?? site.accent,
     },
     {
       value: "custom",

@@ -30,6 +30,7 @@
   let menu: HTMLDialogElement;
   let scrollY = $state(0);
 
+  const site = $derived(page.data.site);
   const links = $derived(
     user
       ? [
@@ -68,7 +69,7 @@
 >
   <div class="page flex items-center gap-2 py-2">
     <a href={user ? "/home" : "/"} class="mr-2 flex min-h-11 items-center">
-      <img src="/logo.png" alt="fmtracker" width="51" height="24" />
+      <img src="/logo.png" alt={site.name} width="51" height="24" />
     </a>
     <nav aria-label="Site" class="hidden items-center gap-1 md:flex">
       {#each links as link (link.href)}
@@ -96,7 +97,9 @@
         <UserMenu {user} />
       {:else}
         <Button href="/login" variant="ghost">Sign in</Button>
-        <Button href="/register" variant="white">Sign up</Button>
+        {#if site.features.sign_ups}
+          <Button href="/register" variant="white">Sign up</Button>
+        {/if}
       {/if}
     </div>
     <a
@@ -186,12 +189,14 @@
       >
         <LogIn size={22} class="shrink-0 text-smoke" aria-hidden="true" />Sign in
       </a>
-      <a
-        href="/register"
-        class="flex items-center gap-3 rounded-lg px-3 py-3 text-white hover:bg-graphite"
-      >
-        <UserPlus size={22} class="shrink-0 text-smoke" aria-hidden="true" />Sign up
-      </a>
+      {#if site.features.sign_ups}
+        <a
+          href="/register"
+          class="flex items-center gap-3 rounded-lg px-3 py-3 text-white hover:bg-graphite"
+        >
+          <UserPlus size={22} class="shrink-0 text-smoke" aria-hidden="true" />Sign up
+        </a>
+      {/if}
     {/if}
   </nav>
 </dialog>

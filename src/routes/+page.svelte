@@ -23,6 +23,8 @@
 
   let { data } = $props();
 
+  const site = $derived(data.site);
+
   const hours = [
     3, 2, 1, 0, 0, 1, 4, 11, 16, 12, 9, 10, 13, 12, 10, 12, 15, 19, 24, 28, 33, 39, 26, 12,
   ];
@@ -62,7 +64,7 @@
       text: "Every song is counted for you. Come back any time to see what you have been into.",
     },
   ];
-  const sources: Tile[] = [
+  const sources: Tile[] = $derived([
     {
       icon: DeviceMobile,
       title: "On your phone",
@@ -78,12 +80,16 @@
       title: "In other apps",
       text: "Apps made for Last.fm or ListenBrainz work too, if they let you change the server.",
     },
-    {
-      icon: History,
-      title: "From before today",
-      text: "Bring your history from Last.fm, ListenBrainz, Spotify or Apple Music.",
-    },
-  ];
+    ...(site.features.imports
+      ? [
+          {
+            icon: History,
+            title: "From before today",
+            text: "Bring your history from Last.fm, ListenBrainz, Spotify or Apple Music.",
+          },
+        ]
+      : []),
+  ]);
   const perks: Tile[] = [
     {
       icon: Compass,
@@ -104,8 +110,10 @@
 </script>
 
 <Head
-  title="Keep what you play"
-  description="fmtracker keeps every play you make and shows you what you listen to."
+  title={site.home_title || "Keep what you play"}
+  description={
+    site.description || `${site.name} keeps every play you make and shows you what you listen to.`
+  }
 />
 
 {#snippet tile({ icon: Mark, title, text }: Tile, step?: number)}
@@ -125,28 +133,37 @@
   <section
     class="relative isolate flex min-h-[min(100svh-9rem,48rem)] flex-col items-center justify-center gap-6 py-44 text-center lg:py-24"
   >
-    <h1 class="max-w-2xl text-head font-light md:text-display">
-      Every play you make, kept and <span class="text-accent">counted</span>
+    <h1 class="max-w-2xl text-head font-light wrap-anywhere md:text-display">
+      {#if site.home_title}
+        {site.home_title}
+      {:else}
+        Every play you make, kept and <span class="text-accent">counted</span>
+      {/if}
     </h1>
-    <p class="max-w-md text-sub text-silver">
-      See your favourite artists, your busiest hours and how your taste changes over the years.
+    <p class="max-w-md text-sub wrap-anywhere text-silver">
+      {site.home_text ||
+        "See your favourite artists, your busiest hours and how your taste changes over the years."}
     </p>
     <div class="flex flex-wrap items-center justify-center gap-3">
-      <Button href="/register" variant="primary">
-        Create an account <ArrowRight size={16} aria-hidden="true" />
-      </Button>
+      {#if site.features.sign_ups}
+        <Button href="/register" variant="primary">
+          Create an account <ArrowRight size={16} aria-hidden="true" />
+        </Button>
+      {/if}
       <Button href="/charts">See the charts</Button>
     </div>
     <!-- Last, so that the Tab key reaches the buttons first. -->
     <FloatingArtists artists={data.stars} />
   </section>
 
-  <section class="flex flex-col gap-6">
-    <h2 class="text-title">Ready in three steps</h2>
-    <ol class="grid gap-5 md:grid-cols-3">
-      {#each steps as step, index (step.title)}{@render tile(step, index + 1)}{/each}
-    </ol>
-  </section>
+  {#if site.features.sign_ups}
+    <section class="flex flex-col gap-6">
+      <h2 class="text-title">Ready in three steps</h2>
+      <ol class="grid gap-5 md:grid-cols-3">
+        {#each steps as step, index (step.title)}{@render tile(step, index + 1)}{/each}
+      </ol>
+    </section>
+  {/if}
 
   <section class="relative flex flex-col gap-6">
     <div class="glow" aria-hidden="true"></div>
@@ -180,7 +197,7 @@
   {#if data.artists.length >= 5}
     <section class="flex flex-col gap-6">
       <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-        <h2 class="text-title">This week on fmtracker</h2>
+        <h2 class="text-title">This week on {site.name}</h2>
         <a class="link text-small font-medium" href="/charts">See the charts</a>
       </div>
       <ArtGrid
@@ -210,23 +227,25 @@
     </ul>
   </section>
 
-  <section
-    class="ambient reveal flex flex-col items-center gap-6 rounded-2xl px-5 py-16 text-center md:py-24"
-  >
-    <div class="ambient-light" aria-hidden="true"></div>
-    {#if data.stars.length}
-      <div class="flex -space-x-3" aria-hidden="true">
-        {#each data.stars.slice(0, 5) as star (star.id)}
-          <Art kind="artists" id={star.id} size={56} class="ring-2 ring-white" />
-        {/each}
-      </div>
-    {/if}
-    <h2 class="text-head font-light">Start counting today</h2>
-    <p class="max-w-md text-white">The next song you play could be the first one you keep.</p>
-    <Button href="/register" variant="white">
-      Create an account <ArrowRight size={16} aria-hidden="true" />
-    </Button>
-  </section>
+  {#if site.features.sign_ups}
+    <section
+      class="ambient reveal flex flex-col items-center gap-6 rounded-2xl px-5 py-16 text-center md:py-24"
+    >
+      <div class="ambient-light" aria-hidden="true"></div>
+      {#if data.stars.length}
+        <div class="flex -space-x-3" aria-hidden="true">
+          {#each data.stars.slice(0, 5) as star (star.id)}
+            <Art kind="artists" id={star.id} size={56} class="ring-2 ring-white" />
+          {/each}
+        </div>
+      {/if}
+      <h2 class="text-head font-light">Start counting today</h2>
+      <p class="max-w-md text-white">The next song you play could be the first one you keep.</p>
+      <Button href="/register" variant="white">
+        Create an account <ArrowRight size={16} aria-hidden="true" />
+      </Button>
+    </section>
+  {/if}
 </div>
 
 <style>

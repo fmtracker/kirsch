@@ -77,3 +77,17 @@ test("a placeholder is kept five minutes and art a day", async () => {
   await get("real", false);
   expect(loads).toBe(4);
 });
+
+test("a picture that was changed is loaded again", async () => {
+  const store = new ArtStore();
+  let loads = 0;
+  const get = () =>
+    store.get("a", async () => {
+      loads += 1;
+      return picture();
+    });
+  await get();
+  store.forget("a");
+  await get();
+  expect(loads).toBe(2);
+});

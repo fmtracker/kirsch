@@ -22,6 +22,7 @@ const ada = {
   },
   is_private: false,
   is_admin: false,
+  role: null,
   created_at: 1,
 };
 const server = createServer((request, response) => {

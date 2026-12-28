@@ -90,7 +90,7 @@
         type="search"
         name="q"
         value={data.q}
-        aria-label="Search fmtracker"
+        aria-label="Search {data.site.name}"
         placeholder="Artists, albums, tracks, listeners"
       />
       {#if data.kind}

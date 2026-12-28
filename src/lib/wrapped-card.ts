@@ -1,5 +1,5 @@
 /** The summary of a Wrapped as a 1080 × 1920 picture, drawn in the browser. */
-import { defaultAccent, mix, readable } from "./accent.ts";
+import { mix, readable } from "./accent.ts";
 import { picture, sheet } from "./canvas.ts";
 import { count } from "./format.ts";
 import type { Entry, Slide } from "./wrapped.ts";
@@ -9,7 +9,9 @@ type Card = {
   name: string;
   running: boolean;
   slides: Slide[];
-  accent: string | null;
+  accent: string;
+  /** Where the site is. */
+  address: string;
 };
 
 const width = 1080;
@@ -20,8 +22,9 @@ function find<Kind extends Slide["kind"]>(slides: Slide[], kind: Kind) {
   return slides.find((slide): slide is Extract<Slide, { kind: Kind }> => slide.kind === kind);
 }
 
-export async function drawCard({ username, name, running, slides, accent }: Card): Promise<Blob> {
-  const color = readable(accent ?? defaultAccent);
+export async function drawCard(card: Card): Promise<Blob> {
+  const { username, name, running, slides, accent, address } = card;
+  const color = readable(accent);
   const artist = find(slides, "artist")?.artist;
   const artists = find(slides, "artists")?.entries ?? (artist ? [artist] : []);
   const tracks = find(slides, "tracks")?.entries ?? [];
@@ -68,7 +71,7 @@ export async function drawCard({ username, name, running, slides, accent }: Card
     text("Top genre", width / 2 + 20, 1500, 32, "#a1a1aa");
     text(genre.name, width / 2 + 20, 1590, 56, color, 300);
   }
-  text("fm.elisiei.cc", edge, height - 90, 32, "#8d8d96");
+  text(address, edge, height - 90, 32, "#8d8d96");
 
   return finish();
 }

@@ -1,4 +1,4 @@
-import { expect, login, newAccount, play, send, signedIn, test } from "./fixtures.ts";
+import { expect, newAccount, play, send, signedIn, test } from "./fixtures.ts";
 
 test("a chosen country shows as a flag with a tooltip, and none shows without one", async ({
   page,
@@ -197,31 +197,4 @@ test("someone changes how what they play shows, and hides it from others", async
   await expect(panel).toContainText("Near Dark");
   await expect(panel.locator(".visualizer, .ambient-light")).toHaveCount(0);
   await visitor.context().close();
-});
-
-test("admins see the dashboard, and add and remove each other", async ({ page, request }) => {
-  const name = process.env.E2E_ADMIN;
-  test.skip(!name, "E2E_ADMIN names no admin");
-  const other = await newAccount(request);
-  await signedIn(page, other);
-  expect((await page.goto("/admin"))?.status()).toBe(404);
-
-  await signedIn(page, await login(request, name!));
-  await page.goto("/admin");
-  await expect(page.getByText("Active users")).toBeVisible();
-  await page.getByLabel("Username").fill("nobody-here");
-  await page.getByRole("button", { name: "Add admin" }).click();
-  await expect(page.getByText("No such user")).toBeVisible();
-  await page.getByRole("button", { name: `Remove ${name}`, exact: true }).click();
-  await expect(page.getByText("The last admin cannot be removed")).toBeVisible();
-  await page.getByLabel("Username").fill(other.username);
-  await page.getByRole("button", { name: "Add admin" }).click();
-  const remove = page.getByRole("button", { name: `Remove ${other.username}` });
-  await expect(remove).toBeVisible();
-
-  await signedIn(page, other);
-  await page.goto("/admin");
-  await remove.click();
-  await expect(page).toHaveURL(/\/home$/);
-  expect((await page.goto("/admin"))?.status()).toBe(404);
 });

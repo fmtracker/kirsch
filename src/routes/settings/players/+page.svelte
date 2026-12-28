@@ -11,16 +11,19 @@
   let { data, form } = $props();
 </script>
 
-<Head title="Players" description="Connect a music player to fmtracker." />
+<Head title="Players" description="Connect a music player to {data.site.name}." />
 
 <h1>Players</h1>
 {#if data.welcome}
   <Notice>Your account is ready. Connect a player to start counting.</Notice>
 {/if}
 
-<p>
-  Some services need no player: <a class="link" href="/settings/connections">connect an account</a>.
-</p>
+{#if data.site.features.connections}
+  <p>
+    Some services need no player:
+    <a class="link" href="/settings/connections">connect an account</a>.
+  </p>
+{/if}
 
 <section class="card flex flex-col gap-4">
   <h2>Create a token</h2>

@@ -17,11 +17,12 @@
     /** The year or month is not over. */
     running: boolean;
     slides: Slide[];
-    /** The colour of the profile, or null for the site's own. */
-    accent: string | null;
+    /** The colour and the address on the saved picture. */
+    accent: string;
+    address: string;
     back: string;
   };
-  let { username, name, running, slides, accent, back }: Props = $props();
+  let { username, name, running, slides, accent, address, back }: Props = $props();
 
   let at = $state(0);
   let paused = $state(false);
@@ -54,7 +55,7 @@
     saving = true;
     failed = false;
     try {
-      const blob = await drawCard({ username, name, running, slides, accent });
+      const blob = await drawCard({ username, name, running, slides, accent, address });
       download(blob, `${username}-wrapped-${name.replaceAll(" ", "-").toLowerCase()}.png`);
     } catch (error) {
       console.error(error);

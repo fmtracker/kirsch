@@ -16,7 +16,7 @@
     );
     if (!response?.ok) {
       const answer: { message?: string } | null = await response?.json().catch(() => null);
-      throw new Error(answer?.message ?? "Could not reach fmtracker");
+      throw new Error(answer?.message ?? "Could not reach the site");
     }
     await refreshAll();
   }

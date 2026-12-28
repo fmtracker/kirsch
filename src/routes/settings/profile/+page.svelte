@@ -49,7 +49,7 @@
   });
 </script>
 
-<Head title="Profile" description="How your fmtracker profile looks." />
+<Head title="Profile" description="How your {data.site.name} profile looks." />
 
 <h1>Profile</h1>
 <p><a class="link" href="/user/{data.user.username}">See your profile</a></p>
@@ -112,7 +112,7 @@
       id="about"
       name="about"
       class="input min-h-48 font-mono text-small"
-      maxlength={10_000}
+      maxlength={data.site.limits.about_length}
       spellcheck="false"
       bind:value={() => about, (value) => (draft.changes.about = value)}
       placeholder={"# Hello\n\n**Shoegaze** and *trip hop*, mostly at night."}

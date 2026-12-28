@@ -61,6 +61,11 @@
   <Notice tone="error">{problem}</Notice>
 {/if}
 
+{#if !data.site.features.connections}
+  <p class="text-cloud">
+    New connections are turned off for now. You can still change or remove the ones you have.
+  </p>
+{/if}
 {#if data.services.length === 0}
   <Empty>No service can be connected yet.</Empty>
 {/if}
@@ -97,10 +102,10 @@
     {#if !connection || connection.expired}
       {#if connection}
         <Notice tone="error">{name} no longer lets us in. Connect again to go on.</Notice>
-      {:else if Steps && redirect_uri}
+      {:else if Steps && redirect_uri && data.site.features.connections}
         <Steps redirectUri={redirect_uri} />
       {/if}
-      {#if available}
+      {#if available && data.site.features.connections}
         <form
           method="POST"
           action="?/connect"

@@ -13,7 +13,7 @@
   const kept = $derived(failed && "redirects" in failed ? failed : null);
 </script>
 
-<Head title="Developer" description="Register apps that use fmtracker." />
+<Head title="Developer" description="Register apps that use {data.site.name}." />
 
 <h1>Developer</h1>
 <p>
@@ -22,29 +22,36 @@
   <a class="link" href="{PUBLIC_API_URL}/openapi.yaml">Read the API description</a>.
 </p>
 
-<form
-  method="POST"
-  action="?/create"
-  class="card flex flex-col items-start gap-3"
-  {@attach enhance()}
->
-  <h2>Register an app</h2>
-  <Field label="Name" name="name" value={kept?.name ?? ""} maxlength={100} required />
-  <label class="flex w-full flex-col gap-1 text-small font-medium text-white">
-    Redirect addresses
-    <textarea name="redirect_uris" class="input font-mono" rows="3">{
-      kept?.redirects ?? ""
-    }</textarea>
-    <span class="text-caption font-normal text-smoke">
-      One per line, up to 5: https, http://127.0.0.1 or a reverse-domain scheme. None for the device
-      flow.
-    </span>
-  </label>
+{#if data.site.features.apps}
+  <form
+    method="POST"
+    action="?/create"
+    class="card flex flex-col items-start gap-3"
+    {@attach enhance()}
+  >
+    <h2>Register an app</h2>
+    <Field label="Name" name="name" value={kept?.name ?? ""} maxlength={100} required />
+    <label class="flex w-full flex-col gap-1 text-small font-medium text-white">
+      Redirect addresses
+      <textarea name="redirect_uris" class="input font-mono" rows="3">{
+        kept?.redirects ?? ""
+      }</textarea>
+      <span class="text-caption font-normal text-smoke">
+        One per line, up to 5: https, http://127.0.0.1 or a reverse-domain scheme. None for the
+        device flow.
+      </span>
+    </label>
+    {#if failed}
+      <Notice tone="error">{failed.message}</Notice>
+    {/if}
+    <Button type="submit">Register</Button>
+  </form>
+{:else}
+  <p class="text-cloud">New apps are turned off for now. You can still delete yours.</p>
   {#if failed}
     <Notice tone="error">{failed.message}</Notice>
   {/if}
-  <Button type="submit">Register</Button>
-</form>
+{/if}
 
 {#each data.apps as app (app.id)}
   <section class="card flex flex-col items-start gap-3">

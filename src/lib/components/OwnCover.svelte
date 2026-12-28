@@ -1,10 +1,12 @@
 <script lang="ts">
   import { refreshAll } from "$app/navigation";
+  import { page } from "$app/state";
   import Button from "./Button.svelte";
 
   let { track, has }: { track: number; has: boolean } = $props();
 
   const id = $props.id();
+  const open = $derived(page.data.site.features.pictures);
   let file = $state<File | null>(null);
   let preview = $state<string | null>(null);
   let message = $state("");
@@ -34,7 +36,7 @@
     if (!response?.ok) {
       const answer: { message?: string } | null = await response?.json().catch(() => null);
       failed = true;
-      message = answer?.message ?? "Could not reach fmtracker";
+      message = answer?.message ?? "Could not reach the site";
       return;
     }
     message = method === "PUT" ? "Your cover is set" : "Your cover is removed";
@@ -48,20 +50,26 @@
 <section class="card flex flex-col gap-3">
   <h2 id="{id}-title">Set your own cover</h2>
   <p class="text-small text-cloud">
-    A JPEG, PNG or WebP image of at most 1 MB. Only your plays show it.
+    {#if open}
+      A JPEG, PNG or WebP image of at most 1 MB. Only your plays show it.
+    {:else}
+      New covers are turned off for now.
+    {/if}
   </p>
   <div class="flex flex-wrap items-center gap-3">
-    <label
-      class="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-graphite px-6 py-2 text-small font-medium text-white shadow-hairline hover:bg-ash has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
-    >
-      {preview ? "Choose another image" : "Choose an image"}
-      <input
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        onchange={choose}
-        class="sr-only"
-      />
-    </label>
+    {#if open}
+      <label
+        class="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-graphite px-6 py-2 text-small font-medium text-white shadow-hairline hover:bg-ash has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+      >
+        {preview ? "Choose another image" : "Choose an image"}
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onchange={choose}
+          class="sr-only"
+        />
+      </label>
+    {/if}
     {#if preview}
       <img
         src={preview}

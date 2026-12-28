@@ -25,31 +25,225 @@ const widgetFields = {
 };
 const widget = v.object(widgetFields);
 const country = v.nullable(v.pipe(text, v.regex(/^[A-Z]{2}$/)));
+const role = v.picklist(["owner", "moderator"]);
+const accent = v.nullable(v.union([v.literal("banner"), color]));
 
 export const user = v.object({
   ...person,
   banner: v.nullable(text),
-  accent: v.nullable(v.union([v.literal("banner"), color])),
+  accent,
   banner_color: v.nullable(color),
   country,
   widget: v.object({ ...widgetFields, visibility: v.picklist(["everyone", "me"]) }),
   is_private: v.boolean(),
   is_admin: v.boolean(),
+  role: v.nullable(role),
   created_at: int,
 });
 export const session = v.object({ token: text, user });
+
+export const site = v.object({
+  name: text,
+  /** Empty, like the texts below, for what this website says by itself. */
+  description: text,
+  home_title: text,
+  home_text: text,
+  footer_text: text,
+  address: text,
+  accent: color,
+  banner: v.nullable(
+    v.object({ text, link: v.nullable(text), tone: v.picklist(["info", "warning"]) }),
+  ),
+  features: v.object({
+    sign_ups: v.boolean(),
+    shouts: v.boolean(),
+    playlists: v.boolean(),
+    imports: v.boolean(),
+    connections: v.boolean(),
+    pictures: v.boolean(),
+    apps: v.boolean(),
+  }),
+  limits: v.object({
+    shout_length: int,
+    about_length: int,
+    playlist_tracks: int,
+    playlist_members: int,
+    picture_bytes: int,
+  }),
+});
 
 export const adminOverview = v.object({
   users: int,
   new_users: int,
   active_users: int,
+  suspended: int,
   listening_now: int,
   plays_day: int,
   plays_week: int,
   lookups_waiting: int,
   imports_waiting: int,
+  imports_failed: int,
+  connections: int,
+  connections_failing: int,
+  database_bytes: int,
+  worker_running: v.boolean(),
+  environment: v.object({
+    connections_key: v.boolean(),
+    bucket: v.boolean(),
+    musicbrainz_mirror: v.boolean(),
+    public_url: v.boolean(),
+    web_url: v.boolean(),
+    trust_proxy: v.boolean(),
+  }),
 });
-export const admins = v.object({ items: v.array(v.object(person)) });
+const accountFields = {
+  ...person,
+  id: int,
+  role: v.nullable(role),
+  is_private: v.boolean(),
+  suspended_at: v.nullable(int),
+  created_at: int,
+};
+export const adminUsers = v.object({
+  items: v.array(v.object(accountFields)),
+  next: v.nullable(int),
+});
+export const adminUser = v.object({
+  ...accountFields,
+  banner: v.nullable(text),
+  about: v.nullable(text),
+  accent,
+  country,
+  suspended_reason: v.nullable(text),
+  last_play_at: v.nullable(int),
+  plays: int,
+  shouts: int,
+  playlists: int,
+  followers: int,
+  following: int,
+  players: int,
+  sessions: int,
+  apps: int,
+  connections: int,
+});
+export const passwordReset = v.object({ token: text, expires_at: int });
+export const admins = v.object({ items: v.array(v.object({ ...person, role })) });
+
+export const adminShouts = v.object({
+  items: v.array(
+    v.object({
+      id: int,
+      author: v.object(person),
+      profile: v.object(person),
+      body: text,
+      created_at: int,
+    }),
+  ),
+  next: v.nullable(int),
+});
+export const adminPlaylists = v.object({
+  items: v.array(
+    v.object({
+      id: int,
+      title: text,
+      description: v.nullable(text),
+      owner: v.object(person),
+      tracks: int,
+      created_at: int,
+    }),
+  ),
+  next: v.nullable(int),
+});
+export const adminApps = v.object({
+  items: v.array(
+    v.object({ id: int, name: text, owner: v.object(person), users: int, created_at: int }),
+  ),
+  next: v.nullable(int),
+});
+
+const otherNames = v.array(v.object({ id: v.null(), name: text }));
+export const adminItem = {
+  artists: v.object({
+    id: int,
+    name: text,
+    mbid: v.nullable(text),
+    country: v.nullable(text),
+    genres: v.array(text),
+    fixed: v.boolean(),
+    state: text,
+    plays: int,
+    has_picture: v.boolean(),
+    /** Artists that were merged into this one. */
+    other_names: v.array(named),
+  }),
+  albums: v.object({
+    id: int,
+    title: text,
+    artist: named,
+    mbid: v.nullable(text),
+    release_year: v.nullable(int),
+    fixed: v.boolean(),
+    plays: int,
+    has_picture: v.boolean(),
+    other_names: otherNames,
+  }),
+  tracks: v.object({
+    id: int,
+    title: text,
+    artist: named,
+    mbid: v.nullable(text),
+    release_year: v.nullable(int),
+    duration_ms: v.nullable(int),
+    genres: v.array(text),
+    fixed: v.boolean(),
+    state: text,
+    plays: int,
+    other_names: otherNames,
+  }),
+};
+
+export const setting = v.variant("type", [
+  v.object({ key: text, type: v.literal("switch"), value: v.boolean(), default: v.boolean() }),
+  v.object({
+    key: text,
+    type: v.literal("number"),
+    value: int,
+    default: int,
+    min: v.nullish(int),
+    max: v.nullish(int),
+  }),
+  v.object({
+    key: text,
+    type: v.literal("text"),
+    value: text,
+    default: text,
+    /** In characters. */
+    max: v.nullish(int),
+  }),
+  v.object({ key: text, type: v.literal("color"), value: text, default: text }),
+  v.object({
+    key: text,
+    type: v.literal("choice"),
+    value: text,
+    default: text,
+    choices: v.array(text),
+  }),
+]);
+export const settings = v.object({ items: v.array(setting) });
+
+export const adminLog = v.object({
+  items: v.array(
+    v.object({
+      id: int,
+      at: int,
+      admin: text,
+      action: text,
+      target: v.nullable(text),
+      detail: v.nullable(text),
+    }),
+  ),
+  next: v.nullable(int),
+});
 
 const tokenFields = {
   id: int,
@@ -332,3 +526,9 @@ export type Bucket = v.InferOutput<typeof activity>[number];
 export type TopItem = v.InferOutput<typeof top>["items"][number];
 export type Import = v.InferOutput<typeof fileImport>;
 export type Correction = v.InferOutput<typeof correction>;
+export type Role = v.InferOutput<typeof role>;
+export type Site = v.InferOutput<typeof site>;
+export type AdminUser = v.InferOutput<typeof adminUser>;
+export type Setting = v.InferOutput<typeof setting>;
+export type LogEntry = v.InferOutput<typeof adminLog>["items"][number];
+export type AdminItem = v.InferOutput<(typeof adminItem)[keyof typeof adminItem]>;

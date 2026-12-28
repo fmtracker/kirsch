@@ -26,7 +26,7 @@
   let { data } = $props();
 </script>
 
-<Head title="Home" description="Your week on fmtracker." />
+<Head title="Home" description="Your week on {data.site.name}." />
 
 <div class="sections">
   {#if !data.week}

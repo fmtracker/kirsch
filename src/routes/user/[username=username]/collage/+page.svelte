@@ -33,7 +33,7 @@
     <Empty>No albums played here. <a class="link" href="?period=all">See all time</a></Empty>
   {:else}
     <Drawing
-      draw={() => drawCollage(data.albums, title)}
+      draw={() => drawCollage(data.albums, title, data.site.address)}
       file="{name}-albums-{data.period}.png"
       {title}
       {alt}

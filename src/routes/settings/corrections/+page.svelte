@@ -20,7 +20,7 @@
     name.title ? `${name.title} by ${name.artist}` : name.artist;
 </script>
 
-<Head title="Corrections" description="Names fmtracker always replaces in your plays." />
+<Head title="Corrections" description="Names {data.site.name} always replaces in your plays." />
 
 <h1>Corrections</h1>
 

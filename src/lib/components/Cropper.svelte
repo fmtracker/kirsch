@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { page } from "$app/state";
   import { untrack } from "svelte";
   import { canReadPixels, cropAround, fit, type PictureKind, pictures } from "#lib/picture.ts";
   import Button from "./Button.svelte";
@@ -56,7 +57,8 @@
         "Your browser keeps this site from reading pictures, to protect you from trackers. Allow it with the picture icon in the address bar, then save again.";
       return;
     }
-    const picture = await fit(image, kind, crop).catch(() => null);
+    const { picture_bytes } = page.data.site.limits;
+    const picture = await fit(image, kind, crop, picture_bytes).catch(() => null);
     if (!picture) {
       problem = "Your browser could not crop this picture";
       return;

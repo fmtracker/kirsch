@@ -26,7 +26,7 @@
     if (response?.ok) return;
     shown = !next;
     const body: { message?: string } | null = await response?.json().catch(() => null);
-    error = body?.message ?? "Could not reach fmtracker";
+    error = body?.message ?? "Could not reach the site";
   }
 </script>
 

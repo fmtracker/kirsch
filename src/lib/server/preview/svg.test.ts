@@ -7,7 +7,8 @@ const base = {
   plays: 1,
   artists: [],
   face: null,
-  accent: null,
+  accent: "#58bfff",
+  address: "music.example",
 };
 
 test("names the font cannot write are left out, and the others keep their places", () => {
@@ -24,7 +25,7 @@ test("names the font cannot write are left out, and the others keep their places
     "5",
     "Łódź",
     "1 play",
-    "fm.elisiei.cc",
+    "music.example",
   ]);
 });
 

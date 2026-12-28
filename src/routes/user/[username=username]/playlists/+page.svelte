@@ -15,6 +15,7 @@
 
   let dialog = $state<HTMLDialogElement>();
   const name = $derived(nameOf(data.profile));
+  const canCreate = $derived(data.own && data.site.features.playlists);
 </script>
 
 <Head title="{name}: playlists" description="The playlists of {name}." />
@@ -22,15 +23,18 @@
 <div class="flex flex-col gap-5">
   <div class="flex items-center justify-between gap-3">
     <Title icon={Playlists}>Playlists</Title>
-    {#if data.own}
+    {#if canCreate}
       <Button variant="primary" small onclick={() => dialog?.showModal()}>
         <Plus size={16} aria-hidden="true" />New playlist
       </Button>
     {/if}
   </div>
+  {#if data.own && !canCreate}
+    <p class="text-small text-cloud">New playlists are turned off for now.</p>
+  {/if}
   {#if data.playlists.length === 0}
     <Empty>
-      {data.own
+      {canCreate
         ? "No playlists yet. Make one, and invite friends to fill it with you."
         : "No playlists yet."}
     </Empty>
@@ -63,7 +67,7 @@
   {/if}
 </div>
 
-{#if data.own}
+{#if canCreate}
   <dialog
     bind:this={dialog}
     aria-label="New playlist"

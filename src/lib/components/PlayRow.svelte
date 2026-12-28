@@ -48,7 +48,7 @@
       headers: body ? { "content-type": "application/json" } : {},
       body: body ? JSON.stringify(body) : null,
     }).catch(() => null);
-    if (!response) throw new Error("Could not reach fmtracker");
+    if (!response) throw new Error("Could not reach the site");
     if (!response.ok) {
       const answer: { message?: string } | null = await response.json().catch(() => null);
       throw new Error(answer?.message ?? "Something broke on our side");

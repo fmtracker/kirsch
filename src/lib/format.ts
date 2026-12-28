@@ -20,6 +20,12 @@ function inLocale(value: number, maximumFractionDigits: number) {
 /** A number the way the reader's locale writes it, "47,490" or "47.490". */
 export const count = (value: number) => inLocale(value, 0);
 
+/** The size of a file, "1 MB". */
+export const fileSize = (bytes: number) =>
+  bytes < 1024 * 1024
+    ? `${inLocale(bytes / 1024, 0)} KB`
+    : `${inLocale(bytes / (1024 * 1024), 1)} MB`;
+
 /** Five digits and more in little room, "11.9K". */
 export const compactCount = (value: number) =>
   value < 10_000 ? count(value) : `${inLocale(value / 1000, 1)}K`;

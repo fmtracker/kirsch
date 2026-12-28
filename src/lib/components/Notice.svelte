@@ -1,12 +1,18 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
 
-  type Props = { tone?: "bar" | "info" | "error"; children: Snippet };
+  /** `bar` and `warning` go across the page. */
+  type Props = { tone?: "bar" | "warning" | "info" | "error"; children: Snippet };
   let { tone = "info", children }: Props = $props();
 </script>
 
-{#if tone === "bar"}
-  <div class="bg-accent px-4 py-2 text-center text-small font-medium text-void">
+{#if tone === "bar" || tone === "warning"}
+  <div
+    class={[
+      "px-4 py-2 text-center text-small font-medium text-void",
+      tone === "bar" ? "bg-accent" : "bg-fault",
+    ]}
+  >
     {@render children()}
   </div>
 {:else}

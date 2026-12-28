@@ -15,7 +15,7 @@
     form && "message" in form && "of" in form && form.of === of ? form.message : null;
 </script>
 
-<Head title="Account" description="Your fmtracker account." />
+<Head title="Account" description="Your {data.site.name} account." />
 
 <h1>Account</h1>
 

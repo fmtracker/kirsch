@@ -5,7 +5,7 @@ import { read } from "$app/server";
 import { type Span, spanKey, spanName, spanRange } from "../../wrapped.ts";
 import { ArtStore, artOf, artResponse } from "../art.ts";
 import type { Femme } from "../femme/client.ts";
-import type { Profile } from "../femme/schemas.ts";
+import type { Profile, Site } from "../femme/schemas.ts";
 import { withLocale } from "../locale.ts";
 import light from "./manrope-light.ttf?url";
 import medium from "./manrope-medium.ttf?url";
@@ -44,6 +44,7 @@ async function draw(preview: Preview): Promise<Uint8Array<ArrayBuffer>> {
 
 async function load(
   femme: Femme,
+  site: Site,
   { username, accent_color }: Pick<Profile, "username" | "accent_color">,
   span: Span | null,
   now: number,
@@ -62,11 +63,14 @@ async function load(
   const running = span !== null && spanRange(span, "UTC").to > now;
   return {
     body: await draw({
-      label: span ? `${username}'s Wrapped${running ? " so far" : ""}` : "Listening on fmtracker",
+      label: span
+        ? `${username}'s Wrapped${running ? " so far" : ""}`
+        : `Listening on ${site.name}`,
       title: span ? spanName(span) : username,
       plays: summary.plays,
       artists: items.map((artist) => artist.name),
-      accent: accent_color,
+      accent: accent_color ?? site.accent,
+      address: site.address,
       face: shown && `data:${shown.type};base64,${Buffer.from(shown.body).toString("base64")}`,
     }),
     type: "image/png",
@@ -76,12 +80,18 @@ async function load(
 }
 
 /** `femme` must be the one without a session: the picture is kept and shown to everyone. */
-export async function previewResponse(femme: Femme, name: string, span: Span | null) {
+export async function previewResponse(femme: Femme, site: Site, name: string, span: Span | null) {
   const now = Math.floor(Date.now() / 1000);
   if (span && spanRange(span, "UTC").from > now) error(404, "That time has not come yet");
   // Asked every time, so a profile that became private or was deleted is gone at once.
   const profile = await femme.getProfile(name);
-  const key = `${profile.username} ${span ? spanKey(span) : ""} ${profile.accent_color}`;
-  const picture = await previews.get(key, () => load(femme, profile, span, now));
+  const key = [
+    profile.username,
+    span ? spanKey(span) : "",
+    profile.accent_color ?? site.accent,
+    site.address,
+    site.name,
+  ].join(" ");
+  const picture = await previews.get(key, () => load(femme, site, profile, span, now));
   return artResponse(picture, `public, max-age=${picture.placeholder ? 300 : 3600}`);
 }

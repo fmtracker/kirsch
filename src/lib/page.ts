@@ -17,3 +17,12 @@ export function withQuery(
   const search = params.toString();
   return search ? `?${search}` : url.pathname;
 }
+
+/** An action of the current page that comes back to the same query parameters. */
+export function actionHere(url: { search: string }, action: string): string {
+  const params = new URLSearchParams(url.search);
+  // Without scripts the page of an answer still has the last action in its address.
+  for (const key of Array.from(params.keys())) if (key.startsWith("/")) params.delete(key);
+  const search = params.toString();
+  return `?${search ? `${search}&` : ""}/${action}`;
+}

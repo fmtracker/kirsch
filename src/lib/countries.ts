@@ -31,3 +31,9 @@ export const isOnMap = (code: string) => !Object.hasOwn(offMap, code);
 export function countryName(code: string): string {
   return offMap[code] ?? (/^[A-Z]{2}$/.test(code) ? (regions.of(code) ?? code) : code);
 }
+
+/** For a list to choose from, by name. Made on the server, as a browser may know a country by another name. */
+export const countryOptions = () =>
+  countryCodes
+    .map((value) => ({ value, name: countryName(value) }))
+    .toSorted((a, b) => a.name.localeCompare(b.name, "en"));

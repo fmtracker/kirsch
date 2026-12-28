@@ -11,7 +11,10 @@
   let { data } = $props();
 </script>
 
-<Head title={data.genre.name} description="The top {data.genre.name} artists on fmtracker." />
+<Head
+  title={data.genre.name}
+  description="The top {data.genre.name} artists on {data.site.name}."
+/>
 
 <div class="sections">
   <header class="relative">

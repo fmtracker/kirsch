@@ -34,6 +34,18 @@
   });
 </script>
 
+{#if data.site.banner}
+  {const { text, link, tone } = $derived(data.site.banner)}
+  <section aria-label={tone === "warning" ? "Warning" : "Announcement"}>
+    <Notice tone={tone === "warning" ? "warning" : "bar"}>
+      {#if link}
+        <a class="wrap-anywhere underline" href={link} rel="noreferrer">{text}</a>
+      {:else}
+        <span class="wrap-anywhere">{text}</span>
+      {/if}
+    </Notice>
+  </section>
+{/if}
 {#if data.hasNoPlays}
   <Notice tone="bar">
     <a class="underline" href="/settings/players">Connect a player to start counting</a>

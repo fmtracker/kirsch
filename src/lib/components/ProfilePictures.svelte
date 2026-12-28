@@ -3,6 +3,7 @@
   import PhotoPlus from "@tabler/icons-svelte-runes/icons/photo-plus";
   import Trash from "@tabler/icons-svelte-runes/icons/trash";
   import { refreshAll } from "$app/navigation";
+  import { page } from "$app/state";
   import { ownImage, type Person } from "#lib/people.ts";
   import { colorOf, type PictureKind } from "#lib/picture.ts";
   import Avatar from "./Avatar.svelte";
@@ -16,6 +17,7 @@
   let busy = $state<PictureKind | null>(null);
   let chosen = $state.raw<{ kind: PictureKind; image: ImageBitmap } | null>(null);
 
+  const open = $derived(page.data.site.features.pictures);
   const badge = "absolute grid size-8 place-items-center rounded-full shadow-raised";
 
   async function choose(kind: PictureKind, file: File) {
@@ -46,7 +48,7 @@
       message = `Your ${kind} is ${body ? "saved" : "removed"}`;
       await refreshAll();
     } catch {
-      message = "Could not reach fmtracker";
+      message = "Could not reach the site";
     } finally {
       busy = null;
     }
@@ -63,7 +65,8 @@
   >
     <label
       class={[
-        "group block cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent",
+        "group block has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent",
+        open && "cursor-pointer",
         kind === "banner" ? "rounded-xl" : "rounded-full bg-obsidian p-1",
       ]}
     >
@@ -77,10 +80,10 @@
           class="flex aspect-4/1 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-fog bg-carbon text-small text-cloud group-hover:border-cloud group-hover:text-white max-sm:pl-20"
           aria-hidden="true"
         >
-          <PhotoPlus size={20} />Add a banner
+          {#if open}<PhotoPlus size={20} />Add a banner{:else}No banner{/if}
         </span>
       {/if}
-      {#if current || kind === "avatar"}
+      {#if open && (current || kind === "avatar")}
         <span
           class={[
             badge,
@@ -96,7 +99,7 @@
         type="file"
         accept="image/*"
         class="sr-only"
-        disabled={busy !== null}
+        disabled={busy !== null || !open}
         onchange={(event) => {
           const file = event.currentTarget.files?.[0];
           event.currentTarget.value = "";
@@ -129,7 +132,10 @@
     {@render picture("avatar")}
   </div>
   <p role="status" class={["text-caption", failed && message ? "text-fault" : "text-smoke"]}>
-    {message || "Click a picture to change it. You can crop the new one before it is saved."}
+    {message ||
+      (open
+        ? "Click a picture to change it. You can crop the new one before it is saved."
+        : "New pictures are turned off for now. You can still remove yours.")}
   </p>
 </section>
 

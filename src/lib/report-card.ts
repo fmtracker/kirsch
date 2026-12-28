@@ -1,5 +1,5 @@
 /** A part of the report as a 1080 × 1350 picture, drawn in the browser. */
-import { defaultAccent, mix, readable } from "./accent.ts";
+import { mix, readable } from "./accent.ts";
 import { type Drawable, picture, type Sheet, sheet } from "./canvas.ts";
 import { countryName } from "./countries.ts";
 import { count, listeningTime, plural } from "./format.ts";
@@ -80,7 +80,12 @@ type Look = { paper: Sheet; color: string; hero: boolean; line: number };
 
 export async function drawReport(
   card: Card,
-  { name, period, accent }: { name: string; period: Period; accent: string | null },
+  {
+    name,
+    period,
+    accent,
+    address,
+  }: { name: string; period: Period; accent: string; address: string },
 ): Promise<Blob> {
   const source = card.art && `/art/${card.art.kind}/${card.art.id}?size=large`;
   const [paper, hero, own] = await Promise.all([
@@ -89,7 +94,7 @@ export async function drawReport(
     source === null ? null : colorOf(source).catch(() => null),
   ]);
   const { draw, text, cover, finish } = paper;
-  const color = readable(own ?? accent ?? defaultAccent);
+  const color = readable(own ?? accent);
   const items = "items" in card ? card.items.slice(0, hero ? 5 : 10) : [];
   // A short list leaves its room to the picture above.
   let line = 1250 - 100 * items.length;
@@ -125,7 +130,7 @@ export async function drawReport(
   else if (card.part === "when") drawClock(card, look);
   else await drawTop(card.part, items, look);
 
-  text("fm.elisiei.cc", edge, height - 48, 28, grey);
+  text(address, edge, height - 48, 28, grey);
   return finish();
 }
 

@@ -5,7 +5,7 @@ export async function call(method: string, path: string, body?: unknown): Promis
     headers: body === undefined ? {} : { "content-type": "application/json" },
     body: body === undefined ? null : JSON.stringify(body),
   }).catch(() => null);
-  if (!response) throw new Error("Could not reach fmtracker");
+  if (!response) throw new Error("Could not reach the site");
   if (response.status === 204) return null;
   const answer = (await response.json().catch(() => null)) as { message?: string } | null;
   if (!response.ok) throw new Error(answer?.message ?? "Something broke on our side");

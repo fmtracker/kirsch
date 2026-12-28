@@ -58,7 +58,12 @@ export function cropAround(
  * A part of an image, no larger than needed. Drawing it anew also leaves out what a camera writes
  * into its files, such as the place.
  */
-export async function fit(image: ImageBitmap, kind: PictureKind, crop: Crop): Promise<Blob> {
+export async function fit(
+  image: ImageBitmap,
+  kind: PictureKind,
+  crop: Crop,
+  mostBytes: number,
+): Promise<Blob> {
   const { width, height } = pictures[kind];
   // A small image stays small; the page scales it.
   const shrink = Math.min(1, crop.width / width);
@@ -73,7 +78,7 @@ export async function fit(image: ImageBitmap, kind: PictureKind, crop: Crop): Pr
     new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.9));
   let blob = await encode("image/webp");
   // A browser that cannot write WebP gives a PNG, which is large for a photo.
-  if (blob?.type !== "image/webp" && blob && blob.size > 1024 * 1024)
+  if (blob?.type !== "image/webp" && blob && blob.size > mostBytes)
     blob = await encode("image/jpeg");
   if (!blob) throw new Error("no picture");
   return blob;

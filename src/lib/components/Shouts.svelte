@@ -29,6 +29,7 @@
   let empty = $state(false);
   let busy = $state(false);
 
+  const site = $derived(page.data.site);
   const login = $derived(`/login?${new URLSearchParams({ next: page.url.pathname })}`);
 
   async function remove() {
@@ -37,14 +38,16 @@
     );
     if (!response?.ok) {
       const answer: { message?: string } | null = await response?.json().catch(() => null);
-      throw new Error(answer?.message ?? "Could not reach fmtracker");
+      throw new Error(answer?.message ?? "Could not reach the site");
     }
     await refreshAll();
   }
 </script>
 
 <div class="card flex flex-col gap-5">
-  {#if viewer}
+  {#if !site.features.shouts}
+    <p class="text-cloud">New shouts are turned off for now.</p>
+  {:else if viewer}
     <form
       method="POST"
       action="?/shout"
@@ -63,7 +66,7 @@
         name="body"
         class="input"
         rows="3"
-        maxlength={1000}
+        maxlength={site.limits.shout_length}
         required
         placeholder={
           viewer === profile.username

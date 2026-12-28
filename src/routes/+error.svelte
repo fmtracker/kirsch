@@ -4,7 +4,10 @@
   import Head from "#lib/components/Head.svelte";
 </script>
 
-<Head title={page.error?.message ?? "Error"} description="fmtracker could not show this page." />
+<Head
+  title={page.error?.message ?? "Error"}
+  description="{page.data.site.name} could not show this page."
+/>
 
 <div class="mx-auto flex max-w-md flex-col items-center gap-5 py-20 text-center">
   <p class="text-display font-light text-white tabular-nums">{page.status}</p>

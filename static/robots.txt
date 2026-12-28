@@ -3,4 +3,5 @@ Disallow: /admin
 Disallow: /settings
 Disallow: /oauth
 Disallow: /connect
+Disallow: /reset
 Disallow: /api
