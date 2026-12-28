@@ -27,7 +27,7 @@ test("a chosen country shows as a flag with a tooltip, and none shows without on
   await page.goto(profile);
   await expect(flag).toBeVisible();
   const at = (await flag.boundingBox())!;
-  // It stands on the line of the name, as tall as its capitals.
+  // Level with the middle of the name's capitals, which are 0.72 of the font size, and a bit smaller.
   const name = await page.getByRole("heading", { level: 1 }).evaluate((heading) => {
     const mark = document.createElement("span");
     mark.style.display = "inline-block";
@@ -36,8 +36,8 @@ test("a chosen country shows as a flag with a tooltip, and none shows without on
     mark.remove();
     return { line, size: parseFloat(getComputedStyle(heading).fontSize) };
   });
-  expect(Math.abs(at.y + at.height - name.line)).toBeLessThan(1);
-  expect(at.height / name.size).toBeCloseTo(0.72, 1);
+  expect(Math.abs(at.y + at.height / 2 - (name.line - 0.36 * name.size))).toBeLessThan(1);
+  expect(at.height / name.size).toBeCloseTo(0.58, 1);
   expect(at.width / at.height).toBeCloseTo(1.5, 1);
   expect(await flag.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 
