@@ -269,7 +269,7 @@ test("Web Scrobbler can use the address that Players shows", async ({ page, requ
   const account = await newAccount(request);
   await signedIn(page, account);
   await page.goto("/settings/players");
-  const shown = await page.locator("code", { hasText: "/listenbrainz" }).innerText();
+  const shown = await page.locator("code", { hasText: "/webscrobbler" }).innerText();
   await page.getByLabel("Player name").fill("Web Scrobbler");
   await page.getByRole("button", { name: "Create token" }).click();
   const token = await page.getByRole("status").locator("code").innerText();

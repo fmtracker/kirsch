@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { prefersReducedMotion } from "svelte/motion";
+  import { fly } from "svelte/transition";
   import { colorOf } from "#lib/picture.ts";
   import type { NowPlaying, Widget } from "#lib/server/femme/schemas.ts";
   import Art from "./Art.svelte";
@@ -45,6 +47,7 @@
   class={["ambient flex items-center gap-4 rounded-xl p-4", extra]}
   style:--ambient={color}
   data-testid="now-playing"
+  transition:fly={{ y: 24, duration: prefersReducedMotion.current ? 0 : 400 }}
 >
   {#if widget.background !== "none"}
     <div class={["ambient-light", widget.background]} aria-hidden="true"></div>

@@ -54,7 +54,7 @@
   </div>
   <div class="flex flex-col gap-1">
     <h3 class="text-small font-medium">Web Scrobbler: API URL, with your token</h3>
-    <Copy value="{PUBLIC_API_URL}/listenbrainz" label="the Web Scrobbler address" />
+    <Copy value="{PUBLIC_API_URL}/webscrobbler" label="the Web Scrobbler address" />
     <p class="text-small text-cloud">
       In the extension's options, open Accounts, then the properties of ListenBrainz.
     </p>
