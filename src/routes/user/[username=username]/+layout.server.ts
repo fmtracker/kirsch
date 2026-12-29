@@ -1,9 +1,10 @@
+import { profileOf } from "#lib/server/profile.ts";
 import { renderAbout } from "#lib/server/about.ts";
 import type { LayoutServerLoad } from "./$types";
 
 export const load: LayoutServerLoad = async ({ params, locals }) => {
   const [{ about, ...profile }, user, topArtist] = await Promise.all([
-    locals.femme.getProfile(params.username),
+    profileOf(locals, params.username),
     locals.getUser(),
     // All time, so the backdrop does not change with the period. It is decoration, so a failure
     // only leaves it out.

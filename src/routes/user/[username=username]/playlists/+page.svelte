@@ -2,13 +2,11 @@
   import Plus from "phosphor-svelte/lib/PlusIcon";
   import Title from "#lib/components/Title.svelte";
   import Playlists from "phosphor-svelte/lib/PlaylistIcon";
-  import Lock from "phosphor-svelte/lib/LockIcon";
   import Button from "#lib/components/Button.svelte";
   import Empty from "#lib/components/Empty.svelte";
   import Head from "#lib/components/Head.svelte";
-  import PlaylistArt from "#lib/components/PlaylistArt.svelte";
+  import PlaylistGrid from "#lib/components/PlaylistGrid.svelte";
   import PlaylistForm from "#lib/components/PlaylistForm.svelte";
-  import { plural } from "#lib/format.ts";
   import { nameOf } from "#lib/people.ts";
 
   let { data, form } = $props();
@@ -39,31 +37,7 @@
         : "No playlists yet."}
     </Empty>
   {:else}
-    <ul class="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
-      {#each data.playlists as playlist (playlist.id)}
-        <li class="min-w-0">
-          <a href="/playlist/{playlist.id}" tabindex="-1" aria-hidden="true">
-            <PlaylistArt artists={playlist.artists} class="w-full" />
-          </a>
-          <p class="mt-2 flex items-center gap-2 font-medium text-white">
-            <a class="quiet-link truncate" href="/playlist/{playlist.id}">{playlist.title}</a>
-            {#if playlist.is_private}
-              <Lock size={14} class="shrink-0 text-smoke" aria-label="Private" />
-            {/if}
-          </p>
-          <p class="truncate text-small text-cloud">
-            {plural(playlist.tracks, "track")}{#if
-              playlist.owner.username !== data.profile.username
-            }
-              , by
-              <a class="quiet-link" href="/user/{playlist.owner.username}">
-                {nameOf(playlist.owner)}
-              </a>
-            {/if}
-          </p>
-        </li>
-      {/each}
-    </ul>
+    <PlaylistGrid playlists={data.playlists} username={data.profile.username} />
   {/if}
 </div>
 
