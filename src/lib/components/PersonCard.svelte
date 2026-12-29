@@ -6,6 +6,7 @@
   import { call } from "#lib/api.ts";
   import { compactCount, date } from "#lib/format.ts";
   import { nameOf, ownImage } from "#lib/people.ts";
+  import { still } from "#lib/picture.ts";
   import type { PersonCard } from "../../routes/api/people/[username=username]/+server.ts";
   import Avatar from "./Avatar.svelte";
   import Flag from "./Flag.svelte";
@@ -156,6 +157,7 @@
   {#if card}
     {#if card.banner}
       <img
+        {@attach still()}
         src={ownImage(card.banner)}
         alt=""
         class="h-20 w-full mask-b-from-30% mask-b-to-100% object-cover"

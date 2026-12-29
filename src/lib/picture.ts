@@ -83,3 +83,36 @@ export async function fit(
   if (!blob) throw new Error("no picture");
   return blob;
 }
+
+/** Whether an image moves. A canvas would keep only one frame of it. */
+export function isAnimated(file: Uint8Array): boolean {
+  const text = new TextDecoder("latin1").decode(file);
+  if (text.startsWith("GIF8")) {
+    // What controls a frame stands before each one.
+    // oxlint-disable-next-line no-control-regex -- These are bytes.
+    return (text.match(/\x21\xf9\x04[^]{4}\x00[\x21\x2c]/g)?.length ?? 0) > 1;
+  }
+  // The byte before is another character here, as latin1 means Windows-1252 to browsers.
+  if (text.startsWith("PNG", 1)) {
+    const control = text.indexOf("acTL");
+    return control > 0 && control < text.indexOf("IDAT");
+  }
+  return text.startsWith("RIFF") && text.startsWith("WEBPVP8X", 8) && (file[20]! & 2) !== 0;
+}
+
+/** Stops a moving image at a frame: for whoever asked for less motion, or `always`. */
+export const still = (always = false) => {
+  return (image: HTMLImageElement) => {
+    if (!always && !matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const stop = () => {
+      if (image.src.startsWith("data:") || !canReadPixels()) return;
+      const canvas = document.createElement("canvas");
+      [canvas.width, canvas.height] = [image.naturalWidth, image.naturalHeight];
+      canvas.getContext("2d")?.drawImage(image, 0, 0);
+      image.src = canvas.toDataURL("image/webp", 0.9);
+    };
+    if (image.complete && image.naturalWidth > 0) stop();
+    image.addEventListener("load", stop);
+    return () => image.removeEventListener("load", stop);
+  };
+};
