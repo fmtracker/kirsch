@@ -1,14 +1,17 @@
 <script lang="ts" generics="Value extends string">
   import Check from "phosphor-svelte/lib/CheckIcon";
   import ChevronDown from "phosphor-svelte/lib/CaretDownIcon";
+  import Flag from "./Flag.svelte";
 
   type Props = {
     label: string;
     name: string;
     options: { value: Value; name: string }[];
     value: Value;
+    /** The values are codes of countries, or empty for none. */
+    flags?: boolean;
   };
-  let { label, name, options, value = $bindable() }: Props = $props();
+  let { label, name, options, value = $bindable(), flags = false }: Props = $props();
 
   const id = $props.id();
   let button: HTMLButtonElement;
@@ -71,6 +74,13 @@
   }
 </script>
 
+{#snippet shown(option: { value: Value; name: string })}
+  <span class="flex min-w-0 items-center gap-2">
+    {#if flags && option.value}<Flag country={option.value} decorative />{/if}
+    <span class="truncate">{option.name}</span>
+  </span>
+{/snippet}
+
 <div class="flex max-w-xs flex-col gap-1">
   <span id="{id}-label" class="text-small font-medium text-white">{label}</span>
   <input type="hidden" {name} {value} />
@@ -87,7 +97,7 @@
     class="input flex items-center justify-between gap-3 text-left"
     {onkeydown}
   >
-    {options[chosen]?.name}
+    {#if options[chosen]}{@render shown(options[chosen])}{/if}
     <ChevronDown
       size={18}
       aria-hidden="true"
@@ -122,7 +132,7 @@
         onpointermove={() => (active = index)}
         onclick={() => choose(index)}
       >
-        {option.name}
+        {@render shown(option)}
         {#if index === chosen}
           <Check weight="bold" size={16} class="text-accent" aria-hidden="true" />
         {/if}

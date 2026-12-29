@@ -90,6 +90,7 @@
     <Select
       label="Country"
       name="country"
+      flags
       options={[{ value: "", name: "Not shown" }, ...data.countries]}
       bind:value={() => draft.now.country, (value) => (draft.changes.country = value)}
     />
