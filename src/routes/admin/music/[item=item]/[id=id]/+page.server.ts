@@ -52,6 +52,7 @@ export const load: PageServerLoad = async (event) => {
   // It was merged into another one.
   if (item.id !== id) redirect(303, `/admin/music/${kind}/${item.id}`);
   const into = event.url.searchParams.get("into")?.trim().slice(0, 200) ?? "";
+  const refetch = kind !== "tracks" && event.url.searchParams.has("refetch");
   return {
     kind,
     item,
@@ -59,6 +60,7 @@ export const load: PageServerLoad = async (event) => {
     values: valuesOf(item),
     into,
     targets: into ? await targets(femme, kind, item, into) : null,
+    found: refetch ? (await femme.findItemPictures(kind, id)).items : null,
     now: Date.now(),
   };
 };
@@ -126,6 +128,13 @@ export const actions: Actions = {
     const image = new Uint8Array(await file.arrayBuffer());
     return changePicture(event, "The picture is set", (kind, id) =>
       event.locals.femme.setItemPicture(kind, id, image),
+    );
+  },
+  takePicture: async (event) => {
+    await requireAdmin(event, "owner");
+    const source = field(await event.request.formData(), "source");
+    return changePicture(event, "The picture is set", (kind, id) =>
+      event.locals.femme.takeItemPicture(kind, id, source),
     );
   },
   removePicture: async (event) => {

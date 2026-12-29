@@ -187,6 +187,23 @@ test("an artist is renamed for everyone", async ({ page, request }) => {
   await expect(page.getByRole("heading", { level: 1 })).toContainText(`${artist} new`);
 });
 
+test("a track leads to the covers that sources have for its album", async ({ page, request }) => {
+  const other = await newAccount(request);
+  const title = `Track ${other.username}`;
+  await play(request, other, [{ artist: "Burial", title, album: "Untrue", ago: 3600 }]);
+  await asOwner(page, request);
+  await page.goto(`/admin/music?${new URLSearchParams({ q: title, kind: "tracks" })}`);
+  await page
+    .getByRole("list", { name: "Found tracks" })
+    .getByRole("link", { name: title })
+    .first()
+    .click();
+  await page.getByRole("link", { name: "Re-fetch the cover of Untrue" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Untrue");
+  // Which sources have one is up to them.
+  await expect(page.getByRole("list", { name: "Found pictures" })).toBeVisible();
+});
+
 test("no page of the dashboard is wider than the window", async ({ page, request }) => {
   await asOwner(page, request);
   for (const path of [
