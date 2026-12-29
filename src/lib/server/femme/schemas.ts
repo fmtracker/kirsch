@@ -327,6 +327,13 @@ export const followingActivity = v.object({
   ),
 });
 
+const pinned = { id: int, title: text, artist: named, note: v.nullable(text) };
+export const pins = v.object({
+  albums: v.array(v.object(pinned)),
+  track: v.nullable(v.object({ ...pinned, plays: int, first_at: v.nullable(int) })),
+});
+export type Pins = v.InferOutput<typeof pins>;
+
 const playlistFields = {
   id: int,
   title: text,
