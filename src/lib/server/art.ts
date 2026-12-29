@@ -57,6 +57,11 @@ export class ArtStore {
     this.#cache.delete(key);
   }
 
+  forgetAll() {
+    this.#cache.clear();
+    this.#bytes = 0;
+  }
+
   async #queued(key: string, load: () => Promise<Picture>): Promise<Picture> {
     if (this.#running >= this.#limit) {
       // Whoever finishes hands its place over.

@@ -29,6 +29,7 @@ const verbs: Record<string, string> = {
   "track.merge": "merged track",
   "track.lookup": "asked for a new lookup of track",
   "setting.change": "changed the setting",
+  "art.refetch": "re-fetched",
 };
 
 type Said = { verb: string; target: string; href: string | null; detail: string | null };

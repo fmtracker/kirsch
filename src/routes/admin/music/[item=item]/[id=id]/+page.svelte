@@ -13,9 +13,10 @@
   const words = { artists: "artist", albums: "album", tracks: "track" };
   const word = $derived(words[data.kind]);
   const sources: Record<string, string> = {
-    applemusic: "Apple Music",
     spotify: "Spotify",
     deezer: "Deezer",
+    tidal: "Tidal",
+    itunes: "iTunes",
     coverartarchive: "Cover Art Archive",
   };
   const nameOf = (source: string) => sources[source] ?? source;
@@ -108,7 +109,7 @@
 {#if data.kind !== "tracks" && "has_picture" in item}
   <section class="card flex flex-col items-start gap-4" aria-labelledby="picture-title">
     <h2 id="picture-title">Picture</h2>
-    <!-- The time makes the browser ask again, as it keeps pictures for a day. -->
+    <!-- The time makes the browser ask again, as it keeps pictures for an hour. -->
     <img
       src="/art/{data.kind}/{data.id}?size=medium&at={data.now}"
       alt="Now shown for {data.name}"
@@ -176,7 +177,7 @@
           required
         />
         <span class="text-caption font-normal text-smoke">
-          A JPEG, PNG or WebP image of at most 1 MB. Browsers may show the old one for a day.
+          A JPEG, PNG or WebP image of at most 1 MB. Browsers may show the old one for an hour.
         </span>
       </label>
       <Button type="submit" small>Set picture</Button>
