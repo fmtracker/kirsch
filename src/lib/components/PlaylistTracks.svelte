@@ -86,7 +86,7 @@
         {/if}
         <span class={editable ? "[@media(hover:hover)]:group-hover:hidden" : ""}>{index + 1}</span>
       </span>
-      <Art kind="artists" id={track.artist.id} size={40} />
+      <Art kind="tracks" id={track.id} size={40} />
       <p class="min-w-0 flex-1 truncate">
         <a class="quiet-link text-white" href="/track/{track.id}" draggable="false">
           {track.title}

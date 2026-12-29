@@ -39,7 +39,17 @@
           </span>
           <span class="shrink-0 text-small text-cloud tabular-nums">
             {#if unit === "play"}
-              {count(item.count)}<span class="sr-only">plays</span>
+              {#if item.countHref}
+                <a
+                  class="link"
+                  href={item.countHref}
+                  aria-label="{plural(item.count, 'play')} of {item.name}, by track"
+                >
+                  {count(item.count)}
+                </a>
+              {:else}
+                {count(item.count)}<span class="sr-only">plays</span>
+              {/if}
             {:else}
               {plural(item.count, unit)}
             {/if}

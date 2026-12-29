@@ -2,7 +2,7 @@
   import { ownImage } from "#lib/people.ts";
 
   type Props =
-    | { kind: "albums" | "artists"; id: number }
+    | { kind: "albums" | "artists" | "tracks"; id: number }
     /** An image a user sent, as femme names it. */
     | { image: string };
 

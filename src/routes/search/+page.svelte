@@ -55,8 +55,7 @@
               href: `/track/${t.id}`,
               name: t.name,
               sub: t.artist?.name ?? "",
-              // femme has no album for a track it finds.
-              art: t.artist && { kind: "artists" as const, id: t.artist.id },
+              art: { kind: "tracks" as const, id: t.id },
               person: undefined,
             })),
           },

@@ -23,7 +23,7 @@
       href: `/${one}/${item.id}`,
       sub: [item.artist, plural(item.plays, "play")].filter(Boolean).join(" · "),
       count: item.listeners,
-      art: data.kind === "tracks" ? undefined : { kind: data.kind, id: item.id },
+      art: { kind: data.kind, id: item.id },
     })),
   );
 </script>

@@ -5,6 +5,7 @@
   import MapPin from "@tabler/icons-svelte-runes/icons/map-pin";
   import Music from "@tabler/icons-svelte-runes/icons/music";
   import Users from "@tabler/icons-svelte-runes/icons/users";
+  import Headphones from "@tabler/icons-svelte-runes/icons/headphones";
   import Art from "#lib/components/Art.svelte";
   import Backdrop from "#lib/components/Backdrop.svelte";
   import ArtGrid from "#lib/components/ArtGrid.svelte";
@@ -18,6 +19,7 @@
   import YourPlays from "#lib/components/YourPlays.svelte";
   import { countryName } from "#lib/countries.ts";
   import { plural } from "#lib/format.ts";
+  import { ranked } from "#lib/ranked.ts";
 
   let { data } = $props();
 
@@ -65,6 +67,28 @@
     </div>
   </header>
 
+  {#if data.yours}
+    <section class="flex flex-col gap-3">
+      <Title icon={Headphones}>Your tracks</Title>
+      <div class="card">
+        <RankList
+          items={ranked(
+            "tracks",
+            data.yours.tracks.map((t) => ({ ...t, artist: undefined })),
+          )}
+        />
+      </div>
+      {#if data.yours.tracks.length === 10}
+        <a
+          class="link self-start text-small"
+          href="/user/{data.yours.username}/top/tracks?artist={artist.id}"
+        >
+          All your tracks by {artist.name}
+        </a>
+      {/if}
+    </section>
+  {/if}
+
   <div class="grid gap-5 lg:grid-cols-[2fr_1fr]">
     <section class="flex min-w-0 flex-col gap-3">
       <Title icon={Music}>Top tracks</Title>
@@ -75,6 +99,7 @@
             name: t.name,
             href: `/track/${t.id}`,
             count: t.plays,
+            art: { kind: "tracks", id: t.id },
           }))}
         />
       </div>

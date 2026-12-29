@@ -57,9 +57,9 @@ export class ArtStore {
     this.#cache.delete(key);
   }
 
-  forgetAll() {
-    this.#cache.clear();
-    this.#bytes = 0;
+  /** Forgets what has such a key, or everything. */
+  forgetAll(prefix = "") {
+    for (const key of Array.from(this.#cache.keys())) if (key.startsWith(prefix)) this.forget(key);
   }
 
   async #queued(key: string, load: () => Promise<Picture>): Promise<Picture> {
@@ -123,6 +123,8 @@ export function artOf(femme: Femme, kind: string, id: string | number, size: Art
 
 export function forgetArt(kind: string, id: number) {
   for (const size of sizes) art.forget(`${kind}/${id}/${size}`);
+  // Any track can show it.
+  art.forgetAll("tracks/");
 }
 
 export function artResponse(picture: Picture, cacheControl: string): Response {
