@@ -81,6 +81,20 @@ export async function signInThroughForm(page: Page, username: string) {
   await page.getByRole("button", { name: "Sign in" }).click();
 }
 
+/**
+ * Chooses from a list. Playwright scrolls the page when what it clicks still moves, and then clicks
+ * beside the list, which closes it. So this waits until the list has come in.
+ */
+export async function choose(page: Page, name: string, option: string) {
+  await page.getByRole("combobox", { name }).click();
+  const item = page.getByRole("option", { name: option, exact: true });
+  await item.evaluate(async (node) => {
+    const list = node.closest("[popover]")!;
+    await Promise.all(list.getAnimations().map((animation) => animation.finished));
+  });
+  await item.click();
+}
+
 /** An app's address: remembers the first request sent to it. */
 export async function callbackServer() {
   const { promise, resolve } = Promise.withResolvers<URL>();

@@ -1,4 +1,4 @@
-import { expect, newAccount, play, send, signedIn, test } from "./fixtures.ts";
+import { choose, expect, newAccount, play, send, signedIn, test } from "./fixtures.ts";
 
 test("a chosen country shows as a flag with a tooltip, and none shows without one", async ({
   page,
@@ -56,8 +56,7 @@ test("a chosen country shows as a flag with a tooltip, and none shows without on
   await expect(tip).toBeHidden();
 
   await page.goto("/settings/profile");
-  await country.click();
-  await page.getByRole("option", { name: "Not shown" }).click();
+  await choose(page, "Country", "Not shown");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Saved", { exact: true })).toBeVisible();
   await page.goto(profile);
@@ -140,17 +139,13 @@ test("someone changes how what they play shows, and hides it from others", async
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page.getByText("Saved", { exact: true })).toBeVisible();
   };
-  const choose = async (name: string, option: string) => {
-    await page.getByRole("combobox", { name }).click();
-    await page.getByRole("option", { name: option, exact: true }).click();
-  };
   const panel = page.getByTestId("now-playing");
   const lit = () => panel.evaluate((node) => getComputedStyle(node).getPropertyValue("--ambient"));
 
   await page.goto("/settings/now-playing");
   await expect(panel).toContainText("Near Dark");
   await expect(panel.locator(".visualizer")).toHaveCount(1);
-  await choose("Color", "Your own color");
+  await choose(page, "Color", "Your own color");
   await page.getByLabel("Color code").fill("#ff8040");
   for (const [option, kind] of [
     ["Blocks", "blocks"],
@@ -158,13 +153,13 @@ test("someone changes how what they play shows, and hides it from others", async
     ["Wave", "wave"],
     ["Rings", "rings"],
   ] as const) {
-    await choose("Visualizer", option);
+    await choose(page, "Visualizer", option);
     await save();
     await page.reload();
     await expect(panel.locator(`.visualizer.${kind}`)).toHaveCount(1);
   }
-  await choose("Visualizer", "Mirrored bars");
-  await choose("Background", "Still light");
+  await choose(page, "Visualizer", "Mirrored bars");
+  await choose(page, "Background", "Still light");
   await page.getByLabel("Show the cover").uncheck();
   // The preview has it before it is saved.
   await expect(panel.locator(".visualizer.mirror")).toHaveCount(1);
@@ -187,9 +182,9 @@ test("someone changes how what they play shows, and hides it from others", async
   await expect(visitor.getByTestId("now-playing")).toContainText("Near Dark");
 
   await page.goto("/settings/now-playing");
-  await choose("Visualizer", "None");
-  await choose("Background", "Plain");
-  await choose("Who sees it", "Only you");
+  await choose(page, "Visualizer", "None");
+  await choose(page, "Background", "Plain");
+  await choose(page, "Who sees it", "Only you");
   await save();
   // Without loading the page again.
   await expect(visitor.getByTestId("now-playing")).toHaveCount(0);

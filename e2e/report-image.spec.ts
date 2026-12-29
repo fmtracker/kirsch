@@ -3,17 +3,19 @@ import { expect, newAccount, play, test } from "./fixtures.ts";
 
 test("each part of the report is saved as an image", async ({ page, request }) => {
   const account = await newAccount(request);
+  // femme looks up the genres of artists it can find, so nobody may know these.
+  const [first, second] = [`${account.username} one`, `${account.username} two`];
   await play(request, account, [
-    { artist: "Burial", title: "Archangel", album: "Untrue", ago: 3600 },
-    { artist: "Burial", title: "Near Dark", album: "Untrue", ago: 7200 },
-    { artist: "Portishead", title: "Roads", album: "Dummy", ago: 10_800 },
+    { artist: first, title: "Archangel", album: "Untrue", ago: 3600 },
+    { artist: first, title: "Near Dark", album: "Untrue", ago: 7200 },
+    { artist: second, title: "Roads", album: "Dummy", ago: 10_800 },
   ]);
   await page.goto(`/user/${account.username}/report?period=7d`);
   await page.getByRole("link", { name: "Make an image" }).click();
 
   const parts = [
     { name: "Summary", file: "summary", says: "3 plays" },
-    { name: "Artists", file: "artists", says: "Burial, Portishead" },
+    { name: "Artists", file: "artists", says: `${first}, ${second}` },
     { name: "Albums", file: "albums", says: "Untrue, Dummy" },
     { name: "Tracks", file: "tracks", says: "Roads" },
     { name: "When", file: "when", says: "most at" },
