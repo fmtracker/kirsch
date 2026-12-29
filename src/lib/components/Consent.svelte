@@ -19,9 +19,6 @@
     </ul>
   </div>
   <p class="text-small text-smoke">Signed in as <span class="text-white">{username}</span></p>
-  {#if message}
-    <p class="text-small text-fault" role="alert">{message}</p>
-  {/if}
   <div class="flex gap-3">
     <Button type="submit" name="decision" value="approve" variant="primary">Approve</Button>
     <Button type="submit" name="decision" value="deny">Deny</Button>

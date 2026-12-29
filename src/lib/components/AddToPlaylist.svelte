@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { toast } from "#lib/toast.ts";
   import ListPlus from "phosphor-svelte/lib/ListPlusIcon";
   import { page } from "$app/state";
   import { call, messageOf } from "#lib/api.ts";
@@ -18,7 +19,6 @@
   let dialog: HTMLDialogElement;
   let choices = $state<Choice[] | null>(null);
   let title = $state("");
-  let error = $state("");
   let busy = $state(false);
 
   export function open() {
@@ -34,11 +34,10 @@
 
   async function attempt(work: () => Promise<void>) {
     busy = true;
-    error = "";
     try {
       await work();
     } catch (cause) {
-      error = messageOf(cause);
+      toast(messageOf(cause), "error");
     } finally {
       busy = false;
     }
@@ -114,7 +113,6 @@
         <Button type="submit" disabled={busy || !title.trim()}>Create</Button>
       </form>
     {/if}
-    {#if error}<p class="text-small text-fault" role="alert">{error}</p>{/if}
     <div class="flex justify-end">
       <Button variant="ghost" onclick={() => dialog.close()}>Done</Button>
     </div>

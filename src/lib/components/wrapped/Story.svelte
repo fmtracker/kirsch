@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { toast } from "#lib/toast.ts";
   import ChevronLeft from "phosphor-svelte/lib/CaretLeftIcon";
   import ChevronRight from "phosphor-svelte/lib/CaretRightIcon";
   import Download from "phosphor-svelte/lib/DownloadSimpleIcon";
@@ -27,7 +28,6 @@
   let at = $state(0);
   let paused = $state(false);
   let saving = $state(false);
-  let failed = $state(false);
 
   const slide = $derived(slides[at]);
   const last = $derived(at === slides.length - 1);
@@ -53,13 +53,12 @@
 
   async function save() {
     saving = true;
-    failed = false;
     try {
       const blob = await drawCard({ username, name, running, slides, accent, address });
       download(blob, `${username}-wrapped-${name.replaceAll(" ", "-").toLowerCase()}.png`);
     } catch (error) {
       console.error(error);
-      failed = true;
+      toast("The image could not be made. Try again.", "error");
     } finally {
       saving = false;
     }
@@ -143,9 +142,6 @@
           <Download size={18} aria-hidden="true" />
           {saving ? "Making the image…" : "Download image"}
         </button>
-        {#if failed}
-          <p class="text-small text-fault" role="alert">The image could not be made. Try again.</p>
-        {/if}
       {/if}
       <div class="flex items-center justify-between">
         <button type="button" class="story-button" disabled={at === 0} onclick={() => go(-1)}>

@@ -21,17 +21,14 @@ export const actions: Actions = {
     const current = v.safeParse(v.string(), form.get("current"));
     const next = v.safeParse(passwordRule, form.get("new"));
     if (!current.success || !next.success)
-      return fail(400, { of: "password", message: "Passwords are 8 to 128 characters" });
-    return attempt(
-      async () => {
-        await event.locals.femme.changePassword({
-          current_password: current.output,
-          new_password: next.output,
-        });
-        return { saved: "password" };
-      },
-      { of: "password" },
-    );
+      return fail(400, { message: "Passwords are 8 to 128 characters" });
+    return attempt(async () => {
+      await event.locals.femme.changePassword({
+        current_password: current.output,
+        new_password: next.output,
+      });
+      return { done: "Password changed" };
+    });
   },
 
   delete: async (event) => {
@@ -39,16 +36,13 @@ export const actions: Actions = {
     const form = await event.request.formData();
     const password = form.get("password");
     if (field(form, "username") !== user.username) {
-      return fail(400, { of: "delete", message: `Type ${user.username} to confirm` });
+      return fail(400, { message: `Type ${user.username} to confirm` });
     }
     if (typeof password !== "string" || !password)
-      return fail(400, { of: "delete", message: "Give your password" });
-    const failed = await attempt(
-      async () => {
-        await event.locals.femme.deleteMe({ password });
-      },
-      { of: "delete" },
-    );
+      return fail(400, { message: "Give your password" });
+    const failed = await attempt(async () => {
+      await event.locals.femme.deleteMe({ password });
+    });
     if (failed) return failed;
     endSession(event.cookies);
     redirect(303, "/");

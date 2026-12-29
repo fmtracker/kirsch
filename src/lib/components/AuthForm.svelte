@@ -4,7 +4,7 @@
   import Button from "./Button.svelte";
   import Field from "./Field.svelte";
   import Head from "./Head.svelte";
-  import Notice from "./Notice.svelte";
+  import Toast from "./Toast.svelte";
 
   type Props = { kind: "login" | "register"; form: { username: string; message: string } | null };
   let { kind, form }: Props = $props();
@@ -32,10 +32,8 @@
       };
     })}
   >
-    {#if form}
-      <Notice tone="error">{form.message}</Notice>
-    {:else if page.url.searchParams.has("reset")}
-      <Notice>Your new password is set. Sign in with it.</Notice>
+    {#if !form && page.url.searchParams.has("reset")}
+      <Toast tone="info" text="Your new password is set. Sign in with it." />
     {/if}
     <Field
       label="Username"

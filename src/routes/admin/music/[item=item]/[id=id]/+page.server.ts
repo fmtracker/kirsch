@@ -72,15 +72,12 @@ async function changePicture(
   work: (kind: "artists" | "albums", id: number) => Promise<void>,
 ) {
   const { item: kind, id } = event.params;
-  if (kind === "tracks") return fail(400, { of: "picture", message: "Tracks have no picture" });
-  return attempt(
-    async () => {
-      await work(kind, id);
-      forgetArt(kind, id);
-      return { of: "picture", done };
-    },
-    { of: "picture" },
-  );
+  if (kind === "tracks") return fail(400, { message: "Tracks have no picture" });
+  return attempt(async () => {
+    await work(kind, id);
+    forgetArt(kind, id);
+    return { done };
+  });
 }
 
 export const actions: Actions = {
@@ -122,9 +119,8 @@ export const actions: Actions = {
     await requireAdmin(event, "owner");
     const file = (await event.request.formData()).get("picture");
     if (!(file instanceof File) || file.size === 0)
-      return fail(400, { of: "picture", message: "Choose an image" });
-    if (file.size > 1024 * 1024)
-      return fail(413, { of: "picture", message: "A picture is at most 1 MB" });
+      return fail(400, { message: "Choose an image" });
+    if (file.size > 1024 * 1024) return fail(413, { message: "A picture is at most 1 MB" });
     const image = new Uint8Array(await file.arrayBuffer());
     return changePicture(event, "The picture is set", (kind, id) =>
       event.locals.femme.setItemPicture(kind, id, image),
@@ -147,33 +143,25 @@ export const actions: Actions = {
     await requireAdmin(event, "owner");
     const { item: kind, id } = event.params;
     const into = Number(field(await event.request.formData(), "into"));
-    const result = await attempt(() => event.locals.femme.mergeItem(kind, id, into), {
-      of: "merge",
-    });
+    const result = await attempt(() => event.locals.femme.mergeItem(kind, id, into), {});
     if ("id" in result) redirect(303, `/admin/music/${kind}/${result.id}`);
     return result;
   },
   split: async (event) => {
     await requireAdmin(event, "owner");
     const other = Number(field(await event.request.formData(), "id"));
-    return attempt(
-      async () => {
-        await event.locals.femme.splitArtist(other);
-        return { of: "names", done: "The name is an artist of its own again" };
-      },
-      { of: "names" },
-    );
+    return attempt(async () => {
+      await event.locals.femme.splitArtist(other);
+      return { done: "The name is an artist of its own again" };
+    });
   },
   lookup: async (event) => {
     await requireAdmin(event, "owner");
     const { item: kind, id } = event.params;
-    if (kind === "albums") return fail(400, { of: "lookup", message: "Albums are not looked up" });
-    return attempt(
-      async () => {
-        await event.locals.femme.lookUpItem(kind, id);
-        return { of: "lookup", done: "It is looked up again soon" };
-      },
-      { of: "lookup" },
-    );
+    if (kind === "albums") return fail(400, { message: "Albums are not looked up" });
+    return attempt(async () => {
+      await event.locals.femme.lookUpItem(kind, id);
+      return { done: "It is looked up again soon" };
+    });
   },
 };

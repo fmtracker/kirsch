@@ -19,26 +19,23 @@ export const actions: Actions = {
   update: async (event) => {
     await requireUser(event);
     const fields = playlistFields(await event.request.formData());
-    return attempt(
-      async () => {
-        await event.locals.femme.updatePlaylist(event.params.id, fields);
-        return { of: "update" };
-      },
-      { of: "update" },
-    );
+    return attempt(async () => {
+      await event.locals.femme.updatePlaylist(event.params.id, fields);
+      return {};
+    });
   },
   invite: async (event) => {
     await requireUser(event);
     return attempt(async () => {
       await event.locals.femme.inviteToPlaylist(event.params.id);
-      return { of: "invite" };
+      return {};
     });
   },
   close: async (event) => {
     await requireUser(event);
     return attempt(async () => {
       await event.locals.femme.closeInvitation(event.params.id);
-      return { of: "invite" };
+      return {};
     });
   },
   join: async (event) => {

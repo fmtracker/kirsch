@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { toast } from "#lib/toast.ts";
   import type { Snippet } from "svelte";
   import Button from "./Button.svelte";
 
@@ -16,11 +17,9 @@
   let dialog: HTMLDialogElement;
   let typed = $state("");
   let busy = $state(false);
-  let error = $state("");
 
   export function open() {
     typed = "";
-    error = "";
     dialog.showModal();
   }
 
@@ -28,12 +27,11 @@
     event.preventDefault();
     if (word && typed.trim() !== word) return;
     busy = true;
-    error = "";
     try {
       await onconfirm();
       dialog.close();
     } catch (cause) {
-      error = cause instanceof Error ? cause.message : "Something broke on our side";
+      toast(cause instanceof Error ? cause.message : "Something broke on our side", "error");
     } finally {
       busy = false;
     }
@@ -59,9 +57,6 @@
           spellcheck="false"
         />
       </label>
-    {/if}
-    {#if error}
-      <p class="text-small text-fault" role="alert">{error}</p>
     {/if}
     <div class="flex justify-end gap-2">
       <Button variant="ghost" onclick={() => dialog.close()}>Cancel</Button>

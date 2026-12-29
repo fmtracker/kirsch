@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { toast } from "#lib/toast.ts";
   import PlaylistAdd from "phosphor-svelte/lib/ListPlusIcon";
   import Pencil from "phosphor-svelte/lib/PencilSimpleIcon";
   import Replace from "phosphor-svelte/lib/SwapIcon";
@@ -35,7 +36,6 @@
   let title = $state("");
   let album = $state("");
   let albumArtist = $state("");
-  let error = $state("");
   let busy = $state(false);
 
   const correction = $derived(
@@ -61,7 +61,6 @@
     title = play.track.title;
     album = play.album?.title ?? "";
     albumArtist = "";
-    error = "";
     editor?.showModal();
   }
 
@@ -74,13 +73,12 @@
     if (albumArtist) changes.album_artist = albumArtist;
     if (Object.keys(changes).length === 0) return editor?.close();
     busy = true;
-    error = "";
     try {
       await request("PATCH", changes);
       editor?.close();
       await refreshAll();
     } catch (cause) {
-      error = cause instanceof Error ? cause.message : "Something broke on our side";
+      toast(cause instanceof Error ? cause.message : "Something broke on our side", "error");
     } finally {
       busy = false;
     }
@@ -176,9 +174,6 @@
           bind:value={albumArtist}
           hint="Only when it differs from the artist"
         />
-        {#if error}
-          <p class="text-small text-fault" role="alert">{error}</p>
-        {/if}
         <div class="flex justify-end gap-2">
           <Button variant="ghost" onclick={() => editor?.close()}>Cancel</Button>
           <Button type="submit" variant="secondary" {busy}>Save</Button>

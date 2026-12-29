@@ -5,7 +5,7 @@
   import Copy from "#lib/components/Copy.svelte";
   import Field from "#lib/components/Field.svelte";
   import Head from "#lib/components/Head.svelte";
-  import Notice from "#lib/components/Notice.svelte";
+  import Toast from "#lib/components/Toast.svelte";
   import { date } from "#lib/format.ts";
 
   let { data, form } = $props();
@@ -15,7 +15,7 @@
 
 <h1>Players</h1>
 {#if data.welcome}
-  <Notice>Your account is ready. Connect a player to start counting.</Notice>
+  <Toast tone="info" text="Your account is ready. Connect a player to start counting." />
 {/if}
 
 {#if data.site.features.connections}
@@ -36,9 +36,7 @@
     <Field label="Player name" name="name" placeholder="Phone" maxlength={100} required />
     <Button type="submit" variant="primary">Create token</Button>
   </form>
-  {#if form && "message" in form}
-    <Notice tone="error">{form.message}</Notice>
-  {:else if form && "token" in form && form.token}
+  {#if form && "token" in form && form.token}
     <div class="flex flex-col gap-2" role="status">
       <p class="text-white">The token for {form.name}. Copy it now, it is not shown again.</p>
       <Copy value={form.token} label="the token" />

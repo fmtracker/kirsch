@@ -9,7 +9,7 @@
 
 <div class="mx-auto flex max-w-md flex-col gap-5 py-6">
   <h1>Allow {data.app.name}?</h1>
-  <Consent username={data.username} scope={data.scope} message={form?.message}>
+  <Consent username={data.username} scope={data.scope}>
     <p>
       <span class="text-white">{data.app.name}</span>, an app by
       <span class="text-white">{data.app.owner}</span>, asks to use your account. After your answer

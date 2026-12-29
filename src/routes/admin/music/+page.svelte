@@ -6,7 +6,6 @@
   import Head from "#lib/components/Head.svelte";
   import { withQuery } from "#lib/page.ts";
   import Ask from "../Ask.svelte";
-  import Result from "../Result.svelte";
   import SearchBox from "../SearchBox.svelte";
 
   let { data } = $props();
@@ -49,7 +48,6 @@
       Each cover and artist picture is asked for again when it is next shown. Those that an admin
       set stay.
     </Ask>
-    <Result of="refetch" />
   </section>
 {/if}
 

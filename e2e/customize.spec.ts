@@ -58,7 +58,7 @@ test("pictures and names show on the profile and in the menu", async ({ page, re
   await page.getByLabel("Display name").fill("Ada Lovelace ♥");
   await page.getByLabel("Username", { exact: true }).fill("ada");
   await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByRole("alert")).toHaveText("That username is taken");
+  await expect(page.getByRole("alert").last()).toHaveText("That username is taken");
   await page.getByLabel("Username", { exact: true }).fill(name);
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByRole("status").filter({ hasText: /^Saved$/ })).toBeVisible();

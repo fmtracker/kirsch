@@ -8,7 +8,6 @@
   import Avatar from "./Avatar.svelte";
   import Button from "./Button.svelte";
   import Confirm from "./Confirm.svelte";
-  import Notice from "./Notice.svelte";
   import Time from "./Time.svelte";
 
   type Props = {
@@ -17,11 +16,10 @@
     profile: { username: string; display_name: string | null };
     /** Who is looking. */
     viewer: string | null;
-    message: string | null;
     now: number;
     timeZone: string;
   };
-  let { items, profile, viewer, message, now, timeZone }: Props = $props();
+  let { items, profile, viewer, now, timeZone }: Props = $props();
 
   const id = $props.id();
   let removal = $state<Confirm>();
@@ -88,7 +86,6 @@
       <p id="{id}-hint" class="text-caption text-smoke">
         Markdown works: **bold**, *italic*, [a link](https://…), lists and quotes.
       </p>
-      {#if message}<Notice tone="error">{message}</Notice>{/if}
       <Button type="submit" {busy}><Send size={18} aria-hidden="true" />Shout</Button>
     </form>
   {:else}

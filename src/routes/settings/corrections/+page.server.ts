@@ -46,7 +46,7 @@ export const actions: Actions = {
         from: { artist: values.from_artist, ...(titled && { title: values.from_title }) },
         to: { artist: values.to_artist, ...(titled && { title: values.to_title }) },
       });
-      return { added: true };
+      return { done: "Correction added" };
     }, values);
   },
   delete: async (event) => {

@@ -7,7 +7,6 @@
   import Empty from "#lib/components/Empty.svelte";
   import Field from "#lib/components/Field.svelte";
   import Head from "#lib/components/Head.svelte";
-  import Notice from "#lib/components/Notice.svelte";
   import PlayRow from "#lib/components/PlayRow.svelte";
   import { withQuery } from "#lib/page.ts";
   import { calendarDate } from "#lib/period.ts";
@@ -57,11 +56,6 @@
           hint="Empty for now"
         />
         <div class="flex flex-col items-start gap-3 md:col-span-2">
-          {#if failed}
-            <Notice tone="error">{failed.message}</Notice>
-          {:else if form && "added" in form}
-            <Notice>Added</Notice>
-          {/if}
           <Button type="submit">Add play</Button>
         </div>
       </form>

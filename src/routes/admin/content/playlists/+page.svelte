@@ -11,14 +11,12 @@
   import { nameOf } from "#lib/people.ts";
   import Ask from "../../Ask.svelte";
   import Older from "../../Older.svelte";
-  import Result from "../../Result.svelte";
 
   let { data } = $props();
 </script>
 
 <Head title="Playlists" description="Playlists that everyone can see." />
 
-<Result of="remove" />
 {#if data.playlists.items.length === 0}
   <Empty>No public playlists found.</Empty>
 {:else}
@@ -86,7 +84,6 @@
             <Button type="submit" small>Save</Button>
           </form>
         </details>
-        <Result of={String(playlist.id)} />
       </li>
     {/each}
   </ul>

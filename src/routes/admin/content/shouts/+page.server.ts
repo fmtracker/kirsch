@@ -14,12 +14,9 @@ export const actions: Actions = {
   remove: async (event) => {
     await requireAdmin(event, "moderator");
     const id = Number(field(await event.request.formData(), "id"));
-    return attempt(
-      async () => {
-        await event.locals.femme.adminDeleteShout(id);
-        return { of: "remove", done: "The shout is removed" };
-      },
-      { of: "remove" },
-    );
+    return attempt(async () => {
+      await event.locals.femme.adminDeleteShout(id);
+      return { done: "The shout is removed" };
+    });
   },
 };

@@ -74,11 +74,6 @@
     class="w-[min(28rem,calc(100vw-2rem))] rounded-xl bg-obsidian p-6 shadow-raised"
   >
     <h2 class="mb-4">New playlist</h2>
-    <PlaylistForm
-      action="?/create"
-      save="Create"
-      message={form?.message ?? null}
-      oncancel={() => dialog?.close()}
-    />
+    <PlaylistForm action="?/create" save="Create" oncancel={() => dialog?.close()} />
   </dialog>
 {/if}

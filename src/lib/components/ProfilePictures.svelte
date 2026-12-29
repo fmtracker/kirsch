@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { toast } from "#lib/toast.ts";
   import Camera from "phosphor-svelte/lib/CameraIcon";
   import PhotoPlus from "phosphor-svelte/lib/ImageSquareIcon";
   import Trash from "phosphor-svelte/lib/TrashIcon";
@@ -13,8 +14,6 @@
   /** The banner and the avatar as they stand on the profile. Each is changed where it is. */
   let { user }: { user: Person & { banner: string | null } } = $props();
 
-  let message = $state("");
-  let failed = $state(false);
   let busy = $state<PictureKind | null>(null);
   let chosen = $state.raw<{ kind: PictureKind; image: ImageBitmap } | null>(null);
 
@@ -24,17 +23,20 @@
 
   async function choose(kind: PictureKind, file: File) {
     const image = await createImageBitmap(file).catch(() => null);
-    failed = !image;
-    message = image ? "" : "This is not an image your browser can read";
-    if (!image) return;
+    if (!image) {
+      toast("This is not an image your browser can read", "error");
+      return;
+    }
     if (!isAnimated(new Uint8Array(await file.arrayBuffer()))) {
       chosen = { kind, image };
       return;
     }
     image.close();
     if (file.size > most) {
-      failed = true;
-      message = `An animated picture is at most ${fileSize(most)}, and this one is ${fileSize(file.size)}`;
+      toast(
+        `An animated picture is at most ${fileSize(most)}, and this one is ${fileSize(file.size)}`,
+        "error",
+      );
       return;
     }
     await send(kind, file);
@@ -42,8 +44,6 @@
 
   async function send(kind: PictureKind, body: Blob | null) {
     busy = kind;
-    message = "";
-    failed = true;
     try {
       // Without its colour a banner still works, and the profile keeps the site's own.
       const color = body && kind === "banner" ? await colorOf(body).catch(() => null) : null;
@@ -54,14 +54,13 @@
       });
       if (!response.ok) {
         const answer: { message?: string } | null = await response.json().catch(() => null);
-        message = answer?.message ?? "Something broke on our side";
+        toast(answer?.message ?? "Something broke on our side", "error");
         return;
       }
-      failed = false;
-      message = `Your ${kind} is ${body ? "saved" : "removed"}`;
+      toast(`Your ${kind} is ${body ? "saved" : "removed"}`);
       await refreshAll();
     } catch {
-      message = "Could not reach the site";
+      toast("Could not reach the site", "error");
     } finally {
       busy = null;
     }
@@ -155,11 +154,10 @@
       middle shows.
     </p>
   {/if}
-  <p role="status" class={["text-caption", failed && message ? "text-fault" : "text-smoke"]}>
-    {message ||
-      (open
-        ? "Click a picture to change it. You can crop the new one before it is saved."
-        : "New pictures are turned off for now. You can still remove yours.")}
+  <p class="text-caption text-smoke">
+    {open
+      ? "Click a picture to change it. You can crop the new one before it is saved."
+      : "New pictures are turned off for now. You can still remove yours."}
   </p>
 </section>
 

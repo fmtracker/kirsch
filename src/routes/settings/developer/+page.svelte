@@ -5,7 +5,6 @@
   import Copy from "#lib/components/Copy.svelte";
   import Field from "#lib/components/Field.svelte";
   import Head from "#lib/components/Head.svelte";
-  import Notice from "#lib/components/Notice.svelte";
 
   let { data, form } = $props();
 
@@ -41,16 +40,10 @@
         device flow.
       </span>
     </label>
-    {#if failed}
-      <Notice tone="error">{failed.message}</Notice>
-    {/if}
     <Button type="submit">Register</Button>
   </form>
 {:else}
   <p class="text-cloud">New apps are turned off for now. You can still delete yours.</p>
-  {#if failed}
-    <Notice tone="error">{failed.message}</Notice>
-  {/if}
 {/if}
 
 {#each data.apps as app (app.id)}

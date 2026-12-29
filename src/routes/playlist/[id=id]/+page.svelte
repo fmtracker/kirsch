@@ -51,8 +51,6 @@
   const invitation = $derived(
     playlist.invite && `${page.url.origin}/playlist/${playlist.id}?invite=${playlist.invite}`,
   );
-  const message = $derived((form && "message" in form && form.message) || null);
-  const editing = $derived(form && "of" in form && form.of === "update");
 
   async function leave() {
     await call("DELETE", `/api/playlists/${playlist.id}/members/${leaving}`);
@@ -126,7 +124,6 @@
           </Button>
         </div>
       {/if}
-      {#if message && !editing}<Notice tone="error">{message}</Notice>{/if}
     </div>
   </header>
 
@@ -210,7 +207,6 @@
       action="?/update"
       save="Save"
       {playlist}
-      message={editing ? message : null}
       oncancel={() => editor?.close()}
       ondone={() => editor?.close()}
     />

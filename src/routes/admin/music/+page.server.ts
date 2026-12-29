@@ -16,16 +16,12 @@ export const load: PageServerLoad = async (event) => {
 export const actions: Actions = {
   refetch: async (event) => {
     await requireAdmin(event, "owner");
-    return attempt(
-      async () => {
-        await event.locals.femme.refetchArt();
-        art.forgetAll();
-        return {
-          of: "refetch",
-          done: "All covers are re-fetched as they are shown. Browsers may show old ones for an hour.",
-        };
-      },
-      { of: "refetch" },
-    );
+    return attempt(async () => {
+      await event.locals.femme.refetchArt();
+      art.forgetAll();
+      return {
+        done: "All covers are re-fetched as they are shown. Browsers may show old ones for an hour.",
+      };
+    });
   },
 };

@@ -3,7 +3,7 @@
   import Empty from "#lib/components/Empty.svelte";
   import Field from "#lib/components/Field.svelte";
   import Head from "#lib/components/Head.svelte";
-  import Notice from "#lib/components/Notice.svelte";
+  import Toast from "#lib/components/Toast.svelte";
   import PeriodPicker from "#lib/components/PeriodPicker.svelte";
   import RankList from "#lib/components/RankList.svelte";
   import SharedArtists from "#lib/components/SharedArtists.svelte";
@@ -44,7 +44,7 @@
       {/key}
       <Button type="submit">Compare</Button>
     </form>
-    {#if data.problem}<Notice tone="error">{data.problem}</Notice>{/if}
+    {#if data.problem}<Toast text={data.problem} />{/if}
     {#if data.other}<PeriodPicker current={data.period} />{/if}
   </div>
 

@@ -3,7 +3,7 @@
   import AccentField from "#lib/components/AccentField.svelte";
   import Field from "#lib/components/Field.svelte";
   import Head from "#lib/components/Head.svelte";
-  import Notice from "#lib/components/Notice.svelte";
+  import { toast } from "#lib/toast.ts";
   import ProfilePictures from "#lib/components/ProfilePictures.svelte";
   import SaveBar from "#lib/components/SaveBar.svelte";
   import Select from "#lib/components/Select.svelte";
@@ -21,7 +21,6 @@
   }));
   const about = $derived(draft.now.about);
   let preview = $state("");
-  let problem = $state("");
 
   // The server makes the preview, so it is exactly what others will see.
   $effect(() => {
@@ -37,9 +36,9 @@
         });
         const answer = (await response.json()) as { html?: string; message?: string };
         preview = answer.html ?? "";
-        problem = answer.message ?? "";
+        if (answer.message) toast(answer.message, "error");
       } catch {
-        if (!stop.signal.aborted) problem = "The preview could not be loaded";
+        if (!stop.signal.aborted) toast("The preview could not be loaded", "error");
       }
     }, 300);
     return () => {
@@ -125,9 +124,7 @@
         elsewhere becomes a link, because its server could record who visits your profile.
       </p>
     </details>
-    {#if problem}
-      <Notice tone="error">{problem}</Notice>
-    {:else if preview}
+    {#if preview}
       <h3 class="mt-3 text-small font-medium">Preview</h3>
       <div class="about w-full rounded-lg bg-void p-4" dir="auto">
         <!-- eslint-disable-next-line svelte/no-at-html-tags -- the server made it safe -->

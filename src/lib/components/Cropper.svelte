@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { toast } from "#lib/toast.ts";
   import { page } from "$app/state";
   import { untrack } from "svelte";
   import { canReadPixels, cropAround, fit, type PictureKind, pictures } from "#lib/picture.ts";
@@ -17,7 +18,6 @@
   let dialog: HTMLDialogElement;
   let zoom = $state(1);
   let middle = $state.raw(untrack(() => ({ x: image.width / 2, y: image.height / 2 })));
-  let problem = $state("");
 
   const crop = $derived(cropAround(image, kind, zoom, middle));
 
@@ -53,14 +53,16 @@
 
   async function save() {
     if (!canReadPixels()) {
-      problem =
-        "Your browser keeps this site from reading pictures, to protect you from trackers. Allow it with the picture icon in the address bar, then save again.";
+      toast(
+        "Your browser keeps this site from reading pictures, to protect you from trackers. Allow it with the picture icon in the address bar, then save again.",
+        "error",
+      );
       return;
     }
     const { picture_bytes } = page.data.site.limits;
     const picture = await fit(image, kind, crop, picture_bytes).catch(() => null);
     if (!picture) {
-      problem = "Your browser could not crop this picture";
+      toast("Your browser could not crop this picture", "error");
       return;
     }
     onsave(picture);
@@ -122,9 +124,6 @@
       />
     </label>
     <p class="text-caption text-smoke">Drag the picture to move it.</p>
-    {#if problem}
-      <p class="text-small text-fault" role="alert">{problem}</p>
-    {/if}
     <div class="flex justify-end gap-2">
       <Button variant="ghost" onclick={() => dialog.close()}>Cancel</Button>
       <Button variant="primary" onclick={save}>Save {kind}</Button>

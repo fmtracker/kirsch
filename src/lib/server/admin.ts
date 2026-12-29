@@ -47,19 +47,14 @@ export async function changeRole(event: RequestEvent) {
   const username = field(form, "username");
   const role = field(form, "role");
   if (!username || (role !== "owner" && role !== "moderator" && role !== "none"))
-    return fail(400, { of: "role", message: "Choose a user and a role" });
-  const result = await attempt(
-    async () => {
-      if (role === "none") await event.locals.femme.removeAdmin(username);
-      else await event.locals.femme.setAdmin(username, role);
-      return {
-        of: "role",
-        done:
-          role === "none" ? `${username} has no role now` : `${username} is ${article[role]} now`,
-      };
-    },
-    { of: "role" },
-  );
+    return fail(400, { message: "Choose a user and a role" });
+  const result = await attempt(async () => {
+    if (role === "none") await event.locals.femme.removeAdmin(username);
+    else await event.locals.femme.setAdmin(username, role);
+    return {
+      done: role === "none" ? `${username} has no role now` : `${username} is ${article[role]} now`,
+    };
+  });
   // Whoever changed their own role may not see this page any more.
   if (
     "done" in result &&

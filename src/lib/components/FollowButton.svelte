@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { toast } from "#lib/toast.ts";
   import UserCheck from "phosphor-svelte/lib/UserCheckIcon";
   import UserMinus from "phosphor-svelte/lib/UserMinusIcon";
   import UserPlus from "phosphor-svelte/lib/UserPlusIcon";
@@ -20,7 +21,6 @@
   let { username, name, follows, followedBy, onchange }: Props = $props();
 
   let busy = $state(false);
-  let error = $state("");
   /** The button is pointed at, so it says what it would do. Not right after it was used. */
   let pointed = $state(false);
 
@@ -38,12 +38,11 @@
   async function toggle() {
     const focused = document.activeElement;
     busy = true;
-    error = "";
     try {
       await call(follows ? "DELETE" : "PUT", `/api/following/${username}`);
       await Promise.all([onchange?.(), refreshAll()]);
     } catch (cause) {
-      error = messageOf(cause);
+      toast(messageOf(cause), "error");
     } finally {
       busy = false;
       await tick();
@@ -93,5 +92,4 @@
       {/if}
     </span>
   </Button>
-  {#if error}<span class="text-caption text-fault" role="alert">{error}</span>{/if}
 </span>

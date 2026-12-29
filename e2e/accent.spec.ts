@@ -10,7 +10,7 @@ test("a profile shows the default, the banner's or a chosen colour", async ({ pa
   const form = page.locator("form").filter({ has: page.getByText("Accent color") });
   const save = async () => {
     await form.getByRole("button", { name: "Save changes" }).click();
-    await expect(form.getByRole("status")).toHaveText("Saved");
+    await expect(page.getByRole("status").filter({ hasText: /^Saved$/ })).toBeVisible();
   };
   /** The colour of the current tab of the profile, and of the site's own menu above it. */
   const shown = async () => {
@@ -31,7 +31,7 @@ test("a profile shows the default, the banner's or a chosen colour", async ({ pa
   for (const bad of ["#000000", "#FFFFFF", "red"]) {
     await code.fill(bad);
     await form.getByRole("button", { name: "Save changes" }).click();
-    await expect(form.getByRole("alert")).toContainText("Pure black and white do not work");
+    await expect(page.getByRole("alert")).toContainText("Pure black and white do not work");
   }
   await code.fill("#ff8040");
   await expect(form.getByLabel("Hue")).toHaveValue("20");
