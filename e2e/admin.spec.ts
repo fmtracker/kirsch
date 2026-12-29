@@ -204,6 +204,15 @@ test("a track leads to the covers that sources have for its album", async ({ pag
   await expect(page.getByRole("list", { name: "Found pictures" })).toBeVisible();
 });
 
+test("all covers are re-fetched, and the log says so", async ({ page, request }) => {
+  await asOwner(page, request);
+  await page.goto("/admin/music");
+  await sure(page, "Re-fetch all covers", "Re-fetch");
+  await expect(page.getByText("All covers are re-fetched as they are shown")).toBeVisible();
+  await page.goto("/admin/log");
+  await expect(page.getByText("re-fetched all covers").first()).toBeVisible();
+});
+
 test("no page of the dashboard is wider than the window", async ({ page, request }) => {
   await asOwner(page, request);
   for (const path of [

@@ -5,6 +5,8 @@
   import Filter from "#lib/components/Filter.svelte";
   import Head from "#lib/components/Head.svelte";
   import { withQuery } from "#lib/page.ts";
+  import Ask from "../Ask.svelte";
+  import Result from "../Result.svelte";
   import SearchBox from "../SearchBox.svelte";
 
   let { data } = $props();
@@ -30,6 +32,26 @@
     current: kind === data.kind,
   }))}
 />
+
+{#if !data.items}
+  <section class="card flex flex-col items-start gap-3" aria-labelledby="refetch-title">
+    <h2 id="refetch-title">Covers</h2>
+    <p class="text-small text-cloud">
+      For one wrong cover, search for it and re-fetch or replace it there.
+    </p>
+    <Ask
+      action="refetch"
+      button="Re-fetch all covers"
+      title="Re-fetch all covers?"
+      confirm="Re-fetch"
+      danger={false}
+    >
+      Each cover and artist picture is asked for again when it is next shown. Those that an admin
+      set stay.
+    </Ask>
+    <Result of="refetch" />
+  </section>
+{/if}
 
 {#if data.items?.length === 0}
   <Empty>Nothing found for "{data.q}".</Empty>
