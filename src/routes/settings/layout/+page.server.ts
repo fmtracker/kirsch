@@ -7,7 +7,13 @@ import type { Actions, PageServerLoad } from "./$types";
 const sent = v.pipe(
   v.string(),
   v.parseJson(),
-  v.array(v.object({ type: v.string(), width: v.string() })),
+  v.array(
+    v.object({
+      type: v.string(),
+      width: v.string(),
+      visibility: v.picklist(["everyone", "me"]),
+    }),
+  ),
 );
 
 export const load: PageServerLoad = async (event) => {

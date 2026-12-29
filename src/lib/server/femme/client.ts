@@ -145,7 +145,7 @@ export function createFemme(options: {
       country?: string;
       widget?: Record<string, string | boolean>;
       /** Empty for the standard one. */
-      layout?: { type: string; width: string }[];
+      layout?: { type: string; width: string; visibility: "everyone" | "me" }[];
     }) => read(s.user, "PATCH", "/v1/me", { json }),
     setPicture: (kind: "avatar" | "banner", body: Uint8Array<ArrayBuffer>) =>
       done("PUT", `/v1/me/${kind}`, { body }),

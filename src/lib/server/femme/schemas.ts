@@ -295,7 +295,15 @@ export const nowPlaying = v.object({
 export const profile = v.object({
   ...person,
   /** Null for the standard one. */
-  layout: v.nullable(v.array(v.object({ type: text, width: text }))),
+  layout: v.nullable(
+    v.array(
+      v.object({
+        type: text,
+        width: text,
+        visibility: v.optional(v.picklist(["everyone", "me"]), "everyone"),
+      }),
+    ),
+  ),
   banner: v.nullable(text),
   /** As it was typed. Only `renderAbout` makes it fit to show. */
   about: v.nullable(text),
