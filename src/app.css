@@ -297,6 +297,16 @@
     font-size: var(--text-caption);
     pointer-events: none;
   }
+  /* A flag. Its size is known before it has loaded, as the tip is placed by its own. */
+  .tip > img {
+    display: inline-block;
+    width: 21px;
+    height: 14px;
+    margin-right: 6px;
+    border-radius: 3.5px;
+    object-fit: cover;
+    vertical-align: -2px;
+  }
   .tip::after {
     content: "";
     position: absolute;
