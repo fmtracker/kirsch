@@ -12,6 +12,13 @@
 
   const words = { artists: "artist", albums: "album", tracks: "track" };
   const word = $derived(words[data.kind]);
+  const sources: Record<string, string> = {
+    applemusic: "Apple Music",
+    spotify: "Spotify",
+    deezer: "Deezer",
+    coverartarchive: "Cover Art Archive",
+  };
+  const nameOf = (source: string) => sources[source] ?? source;
   const item = $derived(data.item);
 </script>
 
@@ -54,6 +61,50 @@
   </section>
 {/if}
 
+{#if "albums" in item}
+  <section class="card flex flex-col gap-3" aria-labelledby="covers-title">
+    <div>
+      <h2 id="covers-title">Cover</h2>
+      <p class="text-small text-cloud">
+        A track shows the cover of the album it was played from, or else its artist.
+      </p>
+    </div>
+    <ul class="flex flex-col gap-2" aria-label="Covers">
+      {#each item.albums as album (album.id)}
+        <li class="flex items-center gap-3">
+          <Art kind="albums" id={album.id} size={40} />
+          <a class="quiet-link min-w-0 flex-1 text-white" href="/admin/music/albums/{album.id}">
+            {album.title}
+          </a>
+          <Button
+            href="/admin/music/albums/{album.id}?refetch#picture-title"
+            small
+            variant="secondary"
+            aria-label="Re-fetch the cover of {album.title}"
+            data-sveltekit-preload-data="off"
+          >
+            Re-fetch cover
+          </Button>
+        </li>
+      {:else}
+        <li class="flex items-center gap-3">
+          <Art kind="artists" id={item.artist.id} size={40} />
+          <span class="min-w-0 flex-1 text-white">{item.artist.name}</span>
+          <Button
+            href="/admin/music/artists/{item.artist.id}?refetch#picture-title"
+            small
+            variant="secondary"
+            aria-label="Re-fetch the picture of {item.artist.name}"
+            data-sveltekit-preload-data="off"
+          >
+            Re-fetch picture
+          </Button>
+        </li>
+      {/each}
+    </ul>
+  </section>
+{/if}
+
 {#if data.kind !== "tracks" && "has_picture" in item}
   <section class="card flex flex-col items-start gap-4" aria-labelledby="picture-title">
     <h2 id="picture-title">Picture</h2>
@@ -65,6 +116,49 @@
       height="160"
       class={["size-40 object-cover", data.kind === "artists" ? "rounded-full" : "rounded-xl"]}
     />
+    <!-- Not on hover: each time asks all sources, and Spotify allows few searches a day. -->
+    {#if !data.found}
+      <Button
+        href="?refetch"
+        small
+        variant="secondary"
+        data-sveltekit-noscroll
+        data-sveltekit-preload-data="off"
+      >
+        Re-fetch {data.kind === "albums" ? "cover" : "picture"}
+      </Button>
+    {:else}
+      <ul class="flex flex-wrap gap-4" aria-label="Found pictures">
+        {#each data.found as found (found.source)}
+          <li>
+            <form
+              method="POST"
+              action="?/takePicture"
+              class="flex flex-col items-start gap-2"
+              {@attach enhance()}
+            >
+              <input type="hidden" name="source" value={found.source} />
+              <img
+                src="data:{found.type};base64,{found.image}"
+                alt="{data.name} at {nameOf(found.source)}"
+                width="160"
+                height="160"
+                class={[
+                  "size-40 object-cover",
+                  data.kind === "artists" ? "rounded-full" : "rounded-xl",
+                ]}
+              />
+              <span class="text-caption text-smoke">{nameOf(found.source)}</span>
+              <Button type="submit" small aria-label="Use the one of {nameOf(found.source)}">
+                Use this
+              </Button>
+            </form>
+          </li>
+        {:else}
+          <li class="text-small text-cloud">No source has one right now.</li>
+        {/each}
+      </ul>
+    {/if}
     <form
       method="POST"
       action="?/picture"

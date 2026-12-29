@@ -198,9 +198,16 @@ export const adminItem = {
     fixed: v.boolean(),
     state: text,
     plays: int,
+    /** What it was played from, most played first. */
+    albums: v.array(v.object({ id: int, title: text })),
     other_names: otherNames,
   }),
 };
+
+/** What each art source has for an item. The images are Base64. */
+export const pictures = v.object({
+  items: v.array(v.object({ source: text, type: text, image: text })),
+});
 
 export const setting = v.variant("type", [
   v.object({ key: text, type: v.literal("switch"), value: v.boolean(), default: v.boolean() }),

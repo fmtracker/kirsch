@@ -379,6 +379,10 @@ export function createFemme(options: {
       done("PUT", `/v1/admin/${kind}/${id}/picture`, { body }),
     removeItemPicture: (kind: Pictured, id: number) =>
       done("DELETE", `/v1/admin/${kind}/${id}/picture`),
+    findItemPictures: (kind: Pictured, id: number) =>
+      read(s.pictures, "GET", `/v1/admin/${kind}/${id}/picture/sources`),
+    takeItemPicture: (kind: Pictured, id: number, source: string) =>
+      done("POST", `/v1/admin/${kind}/${id}/picture/sources`, { json: { source } }),
 
     adminSettings: () => read(s.settings, "GET", "/v1/admin/settings"),
     /** `null` goes back to the default. */
