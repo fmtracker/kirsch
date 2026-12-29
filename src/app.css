@@ -387,6 +387,55 @@
     background: color-mix(in oklab, var(--lit) 22%, black);
     transition: --ambient 1s;
   }
+  /*
+   * Two copies of the cover and a glow, for dark covers, turn at their own pace under one blur. The colours are made strong
+   * first and dark after, so that white text can be read over any cover.
+   */
+  .ambient-cover {
+    --cover: conic-gradient(
+      var(--lit),
+      oklch(from var(--lit) calc(l * 0.45) c calc(h + 30)),
+      oklch(from var(--lit) l c calc(h - 35)),
+      oklch(from var(--lit) calc(l * 0.6) c h),
+      var(--lit)
+    );
+    position: absolute;
+    z-index: -1;
+    inset: -48px;
+    filter: blur(28px) saturate(1.8) brightness(0.4);
+  }
+  .ambient-cover > i {
+    position: absolute;
+    top: 50%;
+    left: var(--x);
+    width: var(--width);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--cover) center / cover;
+    translate: -50% -50%;
+    rotate: var(--from);
+  }
+  .ambient-cover > :nth-child(1) {
+    --x: 50%;
+    --width: 125%;
+    --from: 0deg;
+    --seconds: 48s;
+  }
+  .ambient-cover > :nth-child(2) {
+    --x: 18%;
+    --width: 60%;
+    --from: 140deg;
+    --seconds: 31s;
+    transform-origin: 65% 60%;
+  }
+  .ambient-cover > :nth-child(3) {
+    --x: 84%;
+    --width: 75%;
+    --from: 250deg;
+    --seconds: 23s;
+    background: radial-gradient(closest-side, var(--lit), transparent);
+    transform-origin: 35% 62%;
+  }
   .ambient-light {
     position: absolute;
     z-index: -1;
@@ -700,8 +749,11 @@
   .ambient-light {
     animation: ambient 14s ease-in-out infinite alternate;
   }
-  .ambient-light.still {
-    animation: none;
+  .ambient-cover:not(.still) > i {
+    animation: turn var(--seconds) linear infinite;
+  }
+  .ambient-cover > :nth-child(2) {
+    animation-direction: reverse;
   }
   .visualizer > span {
     animation: visualizer var(--seconds) ease-in-out var(--start) infinite;
@@ -725,7 +777,7 @@
   .visualizer > * {
     transition: scale 700ms cubic-bezier(0.3, 0, 0.2, 1) calc(var(--i, 0) * 15ms);
   }
-  .off .ambient-light,
+  .off .ambient-cover > i,
   .off .visualizer > * {
     animation-play-state: paused !important;
   }
@@ -810,6 +862,11 @@ dialog[data-leaving] {
   syntax: "<color>";
   inherits: true;
   initial-value: #58bfff;
+}
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
 }
 @keyframes ambient {
   from {
