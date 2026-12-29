@@ -1,6 +1,6 @@
 <script lang="ts">
   import { prefersReducedMotion } from "svelte/motion";
-  import { fly } from "svelte/transition";
+  import { fade, fly } from "svelte/transition";
   import { colorOf } from "#lib/picture.ts";
   import type { NowPlaying, Widget } from "#lib/server/femme/schemas.ts";
   import Art from "./Art.svelte";
@@ -26,22 +26,23 @@
   );
 
   // Of the cover. The last one stays until the next is known, and without one the accent shows.
-  let coverColor = $state<string | null>(null);
+  let cover = $state.raw<{ color: string; picture: string } | null>(null);
   const fromCover = $derived(widget.color === "cover");
   $effect(() => {
     if (!fromCover) return;
     let stale = false;
-    const show = (next: string | null) => {
-      if (!stale) coverColor = next;
+    const source = picture;
+    const show = (color: string | null) => {
+      if (!stale) cover = color === null ? null : { color, picture: source };
     };
     // The placeholder for a missing cover is a drawing, which has no colour to give.
-    colorOf(picture).then(show, () => show(null));
+    colorOf(source).then(show, () => show(null));
     return () => {
       stale = true;
     };
   });
   const color = $derived(
-    fromCover ? coverColor : widget.color === "accent" ? accent : widget.color,
+    fromCover ? (cover?.color ?? null) : widget.color === "accent" ? accent : widget.color,
   );
 </script>
 
@@ -52,7 +53,18 @@
   transition:fly={{ y: 24, duration: prefersReducedMotion.current ? 0 : 400 }}
 >
   {#if widget.background !== "none"}
-    <div class={["ambient-light", widget.background]} aria-hidden="true"></div>
+    {const light = $derived(fromCover ? cover?.picture : undefined)}
+    <!-- The light of the next cover comes up over that of the last one. -->
+    {#key light}
+      <div
+        class={["ambient-cover", widget.background]}
+        style:--cover={light && `url("${light}")`}
+        aria-hidden="true"
+        transition:fade={{ duration: 1200 }}
+      >
+        <i></i><i></i><i></i>
+      </div>
+    {/key}
   {/if}
   {#if widget.visualizer !== "none"}<Visualizer kind={widget.visualizer} />{/if}
   {#if widget.cover}

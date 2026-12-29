@@ -178,7 +178,10 @@ test("someone changes how what they play shows, and hides it from others", async
   await expect(panel.locator("img")).toHaveCount(0);
   await expect.poll(lit).toBe("rgb(255, 128, 64)");
   expect(
-    await panel.locator(".ambient-light").evaluate((node) => getComputedStyle(node).animationName),
+    await panel
+      .locator(".ambient-cover > i")
+      .first()
+      .evaluate((node) => getComputedStyle(node).animationName),
   ).toBe("none");
   await visitor.goto(profile);
   await expect(visitor.getByTestId("now-playing")).toContainText("Near Dark");
@@ -195,6 +198,6 @@ test("someone changes how what they play shows, and hides it from others", async
   await expect(visitor.getByTestId("now-playing")).toHaveCount(0);
   await page.goto(profile);
   await expect(panel).toContainText("Near Dark");
-  await expect(panel.locator(".visualizer, .ambient-light")).toHaveCount(0);
+  await expect(panel.locator(".visualizer, .ambient-cover")).toHaveCount(0);
   await visitor.context().close();
 });
