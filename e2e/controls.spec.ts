@@ -1,4 +1,4 @@
-import { choose, expect, newAccount, play, signedIn, test } from "./fixtures.ts";
+import { choose, expect, newAccount, play, send, signedIn, test } from "./fixtures.ts";
 
 test.use({ timezoneId: "UTC" });
 
@@ -28,6 +28,34 @@ test("days are picked in the calendar, by keyboard and by pointer", async ({ pag
   await expect(page).toHaveURL(/from=2026-02-10/);
   await expect(page.getByRole("listitem").getByRole("link", { name: "Archangel" })).toBeVisible();
 });
+
+for (const { path, label, text } of [
+  { path: "library?from=2026-03-31", label: "From", text: "2026-03-01" },
+  { path: "compare", label: "Username", text: "grace" },
+])
+  test(`what was filled in at ${label} stays when the page loads its data again`, async ({
+    page,
+    request,
+  }) => {
+    const account = await newAccount(request);
+    const listen = (title: string) =>
+      send(request, "PUT", "/v1/now-playing", account.token, { artist: "Burial", title });
+    await listen("Near Dark");
+    await signedIn(page, account);
+    await page.goto(`/user/${account.username}/${path}`);
+    const playing = page.getByTestId("now-playing");
+    await expect(playing).toContainText("Near Dark");
+    await page.waitForLoadState("networkidle").catch(() => {});
+    const field = page.getByLabel(label, { exact: true });
+    await field.fill(text);
+    // Another track makes the profile load its data again.
+    const loaded = page.waitForResponse(/__data\.json/);
+    await listen("Ghost Hardware");
+    await (await loaded).finished();
+    await expect(playing).toContainText("Ghost Hardware");
+    await page.waitForTimeout(300);
+    await expect(field).toHaveValue(text);
+  });
 
 test("a play is added at a picked day and typed time", async ({ page, request }) => {
   const account = await newAccount(request);
