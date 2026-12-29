@@ -1,13 +1,18 @@
 <script lang="ts">
   import Send from "phosphor-svelte/lib/PaperPlaneTiltIcon";
+  import Note from "phosphor-svelte/lib/MusicNotesIcon";
+  import Vinyl from "phosphor-svelte/lib/VinylRecordIcon";
+  import X from "phosphor-svelte/lib/XIcon";
   import { enhance } from "$app/forms";
   import { refreshAll } from "$app/navigation";
   import { page } from "$app/state";
   import { nameOf } from "#lib/people.ts";
-  import type { Shout } from "#lib/server/femme/schemas.ts";
+  import type { Shout, ShoutItem } from "#lib/server/femme/schemas.ts";
   import Avatar from "./Avatar.svelte";
   import Button from "./Button.svelte";
   import Confirm from "./Confirm.svelte";
+  import MusicSearch from "./MusicSearch.svelte";
+  import ShoutMusic from "./ShoutMusic.svelte";
   import Time from "./Time.svelte";
 
   type Props = {
@@ -26,6 +31,13 @@
   let chosen = $state<Shout | null>(null);
   let empty = $state(false);
   let busy = $state(false);
+  /** What goes with the shout, and what is being looked for to go with it. */
+  let item = $state<ShoutItem | null>(null);
+  let finding = $state<ShoutItem["kind"] | null>(null);
+  const kinds = [
+    { kind: "tracks", name: "Add a track", icon: Note },
+    { kind: "albums", name: "Add an album", icon: Vinyl },
+  ] as const;
 
   const site = $derived(page.data.site);
   const login = $derived(`/login?${new URLSearchParams({ next: page.url.pathname })}`);
@@ -52,8 +64,9 @@
       class="flex flex-col items-start gap-3"
       {@attach enhance(() => {
         busy = true;
-        return async ({ update }) => {
+        return async ({ result, update }) => {
           await update();
+          if (result.type === "success") item = finding = null;
           busy = false;
         };
       })}
@@ -65,7 +78,7 @@
         class="input"
         rows="3"
         maxlength={site.limits.shout_length}
-        required
+        required={!item}
         placeholder={
           viewer === profile.username
             ? "Write something on your profile"
@@ -86,6 +99,50 @@
       <p id="{id}-hint" class="text-caption text-smoke">
         Markdown works: **bold**, *italic*, [a link](https://…), lists and quotes.
       </p>
+      {#if item}
+        <input type="hidden" name="item_kind" value={item.kind} />
+        <input type="hidden" name="item_id" value={item.id} />
+        <div class="flex max-w-full items-center gap-3 rounded-lg bg-graphite p-2">
+          <ShoutMusic {item} />
+          <button
+            type="button"
+            class="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-smoke hover:text-white"
+            aria-label="Remove {item.title}"
+            onclick={() => (item = null)}
+          >
+            <X weight="bold" size={18} aria-hidden="true" />
+          </button>
+        </div>
+      {:else}
+        <div class="flex flex-wrap gap-2">
+          {#each kinds as { kind, name, icon: Mark } (kind)}
+            <Button
+              small
+              variant="ghost"
+              aria-expanded={finding === kind}
+              onclick={() => (finding = finding === kind ? null : kind)}
+            >
+              <Mark size={16} aria-hidden="true" />{name}
+            </Button>
+          {/each}
+        </div>
+        {#if finding}
+          {const kind = $derived(finding)}
+          {#key kind}
+            <div class="w-full">
+              <MusicSearch
+                {kind}
+                has={new Set()}
+                onadd={({ id, name, artist }) => {
+                  if (artist) item = { kind, id, title: name, artist };
+                  finding = null;
+                  empty = false;
+                }}
+              />
+            </div>
+          {/key}
+        {/if}
+      {/if}
       <Button type="submit" {busy}><Send size={18} aria-hidden="true" />Shout</Button>
     </form>
   {:else}
@@ -124,10 +181,17 @@
                 </button>
               {/if}
             </p>
-            <div class="about about-small" dir="auto">
-              <!-- eslint-disable-next-line svelte/no-at-html-tags -- `renderShout` made it safe -->
-              {@html shout.html}
-            </div>
+            {#if shout.body}
+              <div class="about about-small" dir="auto">
+                <!-- eslint-disable-next-line svelte/no-at-html-tags -- `renderShout` made it safe -->
+                {@html shout.html}
+              </div>
+            {/if}
+            {#if shout.item}
+              <div class="mt-2 inline-block max-w-full rounded-lg bg-graphite p-2 pr-4">
+                <ShoutMusic item={shout.item} />
+              </div>
+            {/if}
           </div>
         </li>
       {/each}

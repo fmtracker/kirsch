@@ -62,8 +62,7 @@ test("a name shows a card about the person, until the pointer leaves", async ({
 
   // The keyboard gets there too, and the click still opens the profile.
   await page.mouse.move(2, 400);
-  await page.getByLabel(`Shout at ${owner.username}`).focus();
-  await page.keyboard.press("Tab");
+  await page.getByRole("button", { name: "Shout", exact: true }).focus();
   await page.keyboard.press("Tab");
   await expect(name).toBeFocused();
   await expect(card).toBeVisible();
