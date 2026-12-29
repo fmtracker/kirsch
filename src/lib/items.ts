@@ -9,4 +9,6 @@ export type Ranked = {
   /** What the count is made of. */
   countHref?: string | undefined;
   art?: { kind: "albums" | "artists" | "tracks"; id: number } | undefined;
+  /** The code of a country, for its flag. */
+  country?: string | undefined;
 };

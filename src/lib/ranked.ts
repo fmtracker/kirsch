@@ -19,6 +19,7 @@ export function ranked(kind: Kind, items: TopItem[], tracks?: string): Ranked[] 
       key: item.id ?? item.name,
       name: kind === "countries" ? countryName(item.name) : item.name,
       href: path && item.id !== undefined ? `/${path}/${item.id}` : undefined,
+      country: kind === "countries" ? item.name : undefined,
       sub: item.artist,
       count: item.plays,
       countHref: tracks && kind === "artists" ? `${tracks}&artist=${item.id}` : undefined,

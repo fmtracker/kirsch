@@ -1,8 +1,11 @@
 <script lang="ts">
+  import Globe from "phosphor-svelte/lib/GlobeHemisphereWestIcon";
+  import { isOnMap } from "#lib/countries.ts";
   import { count, plural } from "#lib/format.ts";
   import type { Ranked } from "#lib/items.ts";
   import { playWhenSeen } from "#lib/play-when-seen.ts";
   import Art from "./Art.svelte";
+  import Flag from "./Flag.svelte";
 
   type Props = { items: Ranked[]; start?: number; unit?: string };
   let { items, start = 1, unit = "play" }: Props = $props();
@@ -18,6 +21,15 @@
       </span>
       {#if item.art}
         <Art kind={item.art.kind} id={item.art.id} size={40} />
+      {:else if item.country}
+        <!-- The name stands beside it. Codes such as that of the Soviet Union have no flag here. -->
+        <span class="flex w-6 shrink-0 justify-center text-smoke" aria-hidden="true">
+          {#if isOnMap(item.country)}
+            <Flag country={item.country} />
+          {:else}
+            <Globe size={18} />
+          {/if}
+        </span>
       {/if}
       <span class="min-w-0 flex-1">
         <span class="flex items-baseline justify-between gap-3">
