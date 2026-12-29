@@ -1,6 +1,6 @@
 <script lang="ts" generics="Value extends string">
-  import Check from "@tabler/icons-svelte-runes/icons/check";
-  import ChevronDown from "@tabler/icons-svelte-runes/icons/chevron-down";
+  import Check from "phosphor-svelte/lib/CheckIcon";
+  import ChevronDown from "phosphor-svelte/lib/CaretDownIcon";
 
   type Props = {
     label: string;
@@ -123,7 +123,9 @@
         onclick={() => choose(index)}
       >
         {option.name}
-        {#if index === chosen}<Check size={16} class="text-accent" aria-hidden="true" />{/if}
+        {#if index === chosen}
+          <Check weight="bold" size={16} class="text-accent" aria-hidden="true" />
+        {/if}
       </li>
     {/each}
   </ul>

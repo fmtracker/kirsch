@@ -6,6 +6,7 @@
   import Header from "#lib/components/Header.svelte";
   import Notice from "#lib/components/Notice.svelte";
   import PersonCard from "#lib/components/PersonCard.svelte";
+  import IconContext from "phosphor-svelte/lib/IconContext";
   import { animatePopups } from "#lib/popups.ts";
 
   let { data, children } = $props();
@@ -34,26 +35,28 @@
   });
 </script>
 
-{#if data.site.banner}
-  {const { text, link, tone } = $derived(data.site.banner)}
-  <section aria-label={tone === "warning" ? "Warning" : "Announcement"}>
-    <Notice tone={tone === "warning" ? "warning" : "bar"}>
-      {#if link}
-        <a class="wrap-anywhere underline" href={link} rel="noreferrer">{text}</a>
-      {:else}
-        <span class="wrap-anywhere">{text}</span>
-      {/if}
+<IconContext values={{ weight: "duotone" }}>
+  {#if data.site.banner}
+    {const { text, link, tone } = $derived(data.site.banner)}
+    <section aria-label={tone === "warning" ? "Warning" : "Announcement"}>
+      <Notice tone={tone === "warning" ? "warning" : "bar"}>
+        {#if link}
+          <a class="wrap-anywhere underline" href={link} rel="noreferrer">{text}</a>
+        {:else}
+          <span class="wrap-anywhere">{text}</span>
+        {/if}
+      </Notice>
+    </section>
+  {/if}
+  {#if data.hasNoPlays}
+    <Notice tone="bar">
+      <a class="underline" href="/settings/players">Connect a player to start counting</a>
     </Notice>
-  </section>
-{/if}
-{#if data.hasNoPlays}
-  <Notice tone="bar">
-    <a class="underline" href="/settings/players">Connect a player to start counting</a>
-  </Notice>
-{/if}
-<Header user={data.me} />
-<main class="page min-h-[60vh] py-6">
-  {@render children()}
-</main>
-<Footer username={data.username} />
-<PersonCard timeZone={data.timeZone} />
+  {/if}
+  <Header user={data.me} />
+  <main class="page min-h-[60vh] py-6">
+    {@render children()}
+  </main>
+  <Footer username={data.username} />
+  <PersonCard timeZone={data.timeZone} />
+</IconContext>

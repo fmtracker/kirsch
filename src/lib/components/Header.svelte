@@ -1,23 +1,19 @@
 <script lang="ts">
-  import Home from "@tabler/icons-svelte-runes/icons/home";
-  import HomeFilled from "@tabler/icons-svelte-runes/icons/home-filled";
-  import Compass from "@tabler/icons-svelte-runes/icons/compass";
-  import CompassFilled from "@tabler/icons-svelte-runes/icons/compass-filled";
-  import Trophy from "@tabler/icons-svelte-runes/icons/trophy";
-  import TrophyFilled from "@tabler/icons-svelte-runes/icons/trophy-filled";
-  import Tags from "@tabler/icons-svelte-runes/icons/tags";
-  import TagsFilled from "@tabler/icons-svelte-runes/icons/tags-filled";
-  import Playlists from "@tabler/icons-svelte-runes/icons/playlist";
-  import Settings from "@tabler/icons-svelte-runes/icons/settings";
-  import Shield from "@tabler/icons-svelte-runes/icons/shield";
-  import LogOut from "@tabler/icons-svelte-runes/icons/logout";
-  import LogIn from "@tabler/icons-svelte-runes/icons/login";
-  import UserPlus from "@tabler/icons-svelte-runes/icons/user-plus";
+  import Home from "phosphor-svelte/lib/HouseIcon";
+  import Compass from "phosphor-svelte/lib/CompassIcon";
+  import Trophy from "phosphor-svelte/lib/TrophyIcon";
+  import Tags from "phosphor-svelte/lib/TagIcon";
+  import Playlists from "phosphor-svelte/lib/PlaylistIcon";
+  import Settings from "phosphor-svelte/lib/GearSixIcon";
+  import Shield from "phosphor-svelte/lib/ShieldIcon";
+  import LogOut from "phosphor-svelte/lib/SignOutIcon";
+  import LogIn from "phosphor-svelte/lib/SignInIcon";
+  import UserPlus from "phosphor-svelte/lib/UserPlusIcon";
   import { afterNavigate } from "$app/navigation";
   import { page } from "$app/state";
-  import Menu from "@tabler/icons-svelte-runes/icons/menu-2";
-  import Search from "@tabler/icons-svelte-runes/icons/search";
-  import X from "@tabler/icons-svelte-runes/icons/x";
+  import Menu from "phosphor-svelte/lib/ListIcon";
+  import Search from "phosphor-svelte/lib/MagnifyingGlassIcon";
+  import X from "phosphor-svelte/lib/XIcon";
   import { nameOf, type Person } from "#lib/people.ts";
   import Avatar from "./Avatar.svelte";
   import Button from "./Button.svelte";
@@ -34,18 +30,18 @@
   const links = $derived(
     user
       ? [
-          { href: "/home", name: "Home", icon: { outline: Home, filled: HomeFilled } },
+          { href: "/home", name: "Home", icon: Home },
           {
             href: "/discover",
             name: "Discover",
-            icon: { outline: Compass, filled: CompassFilled },
+            icon: Compass,
           },
-          { href: "/charts", name: "Charts", icon: { outline: Trophy, filled: TrophyFilled } },
-          { href: "/genres", name: "Genres", icon: { outline: Tags, filled: TagsFilled } },
+          { href: "/charts", name: "Charts", icon: Trophy },
+          { href: "/genres", name: "Genres", icon: Tags },
         ]
       : [
-          { href: "/charts", name: "Charts", icon: { outline: Trophy, filled: TrophyFilled } },
-          { href: "/genres", name: "Genres", icon: { outline: Tags, filled: TagsFilled } },
+          { href: "/charts", name: "Charts", icon: Trophy },
+          { href: "/genres", name: "Genres", icon: Tags },
         ],
   );
   const current = (href: string) =>
@@ -73,9 +69,11 @@
     </a>
     <nav aria-label="Site" class="hidden items-center gap-1 md:flex">
       {#each links as link (link.href)}
-        {const Shown = $derived(current(link.href) ? link.icon.filled : link.icon.outline)}
+        {const Shown = $derived(link.icon)}
         <a href={link.href} aria-current={current(link.href)} class={linkClass(link.href)}>
-          <Shown size={18} aria-hidden="true" />{link.name}
+          <Shown weight={current(link.href) ? "fill" : undefined} size={18} aria-hidden="true" />{
+            link.name
+          }
         </a>
       {/each}
     </nav>
@@ -111,7 +109,7 @@
         menu.showModal();
       }}
     >
-      <Menu size={20} aria-hidden="true" />
+      <Menu weight="bold" size={20} aria-hidden="true" />
     </a>
   </div>
 </header>
@@ -128,12 +126,12 @@
       class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-white hover:bg-graphite"
       onclick={() => menu.close()}
     >
-      <X size={20} aria-hidden="true" />
+      <X weight="bold" size={20} aria-hidden="true" />
     </button>
   </div>
   <nav aria-label="Menu" class="flex flex-col gap-1 text-sub">
     {#each links as link (link.href)}
-      {const Shown = $derived(current(link.href) ? link.icon.filled : link.icon.outline)}
+      {const Shown = $derived(link.icon)}
       <a
         href={link.href}
         aria-current={current(link.href)}

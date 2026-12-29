@@ -1,6 +1,6 @@
 <script lang="ts">
   import Title from "#lib/components/Title.svelte";
-  import Users from "@tabler/icons-svelte-runes/icons/users";
+  import Users from "phosphor-svelte/lib/UsersIcon";
   import { page } from "$app/state";
   import Avatar from "#lib/components/Avatar.svelte";
   import Button from "#lib/components/Button.svelte";

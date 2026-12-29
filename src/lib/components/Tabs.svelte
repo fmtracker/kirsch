@@ -1,12 +1,12 @@
 <script lang="ts">
-  import type { Mark } from "#lib/icon.ts";
+  import type { Icon } from "#lib/icon.ts";
   import { showCurrent } from "#lib/scroll.ts";
   import { slider } from "#lib/slide.ts";
 
   /** Goes between pages. For changing what one page shows there is Filter. */
   type Props = {
     label: string;
-    tabs: { href: string; name: string; icon: Mark; current: boolean }[];
+    tabs: { href: string; name: string; icon: Icon; current: boolean }[];
     class?: string;
   };
   let { label, tabs, class: extra }: Props = $props();
@@ -21,7 +21,7 @@
   {@attach (nav) => showCurrent(nav, tabs)}
 >
   {#each tabs as tab (tab.href)}
-    {const Shown = $derived(tab.current ? tab.icon.filled : tab.icon.outline)}
+    {const Shown = $derived(tab.icon)}
     <a
       href={tab.href}
       aria-current={tab.current ? "page" : undefined}
@@ -36,7 +36,7 @@
           {@attach slide}
         ></span>
       {/if}
-      <Shown size={18} aria-hidden="true" />{tab.name}
+      <Shown weight={tab.current ? "fill" : undefined} size={18} aria-hidden="true" />{tab.name}
     </a>
   {/each}
 </nav>

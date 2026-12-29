@@ -1,12 +1,12 @@
 <script lang="ts">
-  import ToTop from "@tabler/icons-svelte-runes/icons/arrow-bar-to-up";
-  import Up from "@tabler/icons-svelte-runes/icons/arrow-up";
-  import Down from "@tabler/icons-svelte-runes/icons/arrow-down";
-  import ToEnd from "@tabler/icons-svelte-runes/icons/arrow-bar-to-down";
-  import Trash from "@tabler/icons-svelte-runes/icons/trash";
+  import ToTop from "phosphor-svelte/lib/ArrowLineUpIcon";
+  import Up from "phosphor-svelte/lib/ArrowUpIcon";
+  import Down from "phosphor-svelte/lib/ArrowDownIcon";
+  import ToEnd from "phosphor-svelte/lib/ArrowLineDownIcon";
+  import Trash from "phosphor-svelte/lib/TrashIcon";
   import { refreshAll } from "$app/navigation";
-  import Ellipsis from "@tabler/icons-svelte-runes/icons/dots";
-  import GripVertical from "@tabler/icons-svelte-runes/icons/grip-vertical";
+  import Ellipsis from "phosphor-svelte/lib/DotsThreeIcon";
+  import GripVertical from "phosphor-svelte/lib/DotsSixVerticalIcon";
   import { call, messageOf } from "#lib/api.ts";
   import { duration } from "#lib/format.ts";
   import { nameOf } from "#lib/people.ts";
@@ -79,6 +79,7 @@
       <span class="flex w-7 shrink-0 items-center justify-end text-small text-smoke tabular-nums">
         {#if editable}
           <GripVertical
+            weight="bold"
             size={16}
             aria-hidden="true"
             class="hidden cursor-grab [@media(hover:hover)]:group-hover:block"
@@ -117,7 +118,7 @@
           aria-label="Change {track.title}"
           class="inline-flex min-h-9 min-w-9 shrink-0 items-center justify-center rounded-full text-smoke hover:bg-ash hover:text-white"
         >
-          <Ellipsis size={18} aria-hidden="true" />
+          <Ellipsis weight="bold" size={18} aria-hidden="true" />
         </button>
         <div
           id="{id}-{track.id}"

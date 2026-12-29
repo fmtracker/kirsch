@@ -1,15 +1,15 @@
 <script lang="ts">
-  import CalendarEvent from "@tabler/icons-svelte-runes/icons/calendar-event";
-  import MapPin from "@tabler/icons-svelte-runes/icons/map-pin";
-  import Tags from "@tabler/icons-svelte-runes/icons/tags";
-  import CalendarStats from "@tabler/icons-svelte-runes/icons/calendar-stats";
-  import CalendarWeek from "@tabler/icons-svelte-runes/icons/calendar-week";
-  import Clock from "@tabler/icons-svelte-runes/icons/clock";
-  import TrendingUp from "@tabler/icons-svelte-runes/icons/trending-up";
-  import ChartLine from "@tabler/icons-svelte-runes/icons/chart-line";
-  import World from "@tabler/icons-svelte-runes/icons/world";
+  import CalendarEvent from "phosphor-svelte/lib/CalendarStarIcon";
+  import MapPin from "phosphor-svelte/lib/MapPinIcon";
+  import Tags from "phosphor-svelte/lib/TagIcon";
+  import CalendarStats from "phosphor-svelte/lib/CalendarCheckIcon";
+  import CalendarWeek from "phosphor-svelte/lib/CalendarDotsIcon";
+  import Clock from "phosphor-svelte/lib/ClockIcon";
+  import TrendingUp from "phosphor-svelte/lib/TrendUpIcon";
+  import ChartLine from "phosphor-svelte/lib/ChartLineIcon";
+  import World from "phosphor-svelte/lib/GlobeHemisphereWestIcon";
   import Title from "#lib/components/Title.svelte";
-  import ChartBar from "@tabler/icons-svelte-runes/icons/chart-bar";
+  import ChartBar from "phosphor-svelte/lib/ChartBarIcon";
   import { page } from "$app/state";
   import Bars from "#lib/components/Bars.svelte";
   import Block from "#lib/components/Block.svelte";

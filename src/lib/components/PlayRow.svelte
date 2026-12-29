@@ -1,10 +1,10 @@
 <script lang="ts">
-  import PlaylistAdd from "@tabler/icons-svelte-runes/icons/playlist-add";
-  import Pencil from "@tabler/icons-svelte-runes/icons/pencil";
-  import Replace from "@tabler/icons-svelte-runes/icons/replace";
-  import Trash from "@tabler/icons-svelte-runes/icons/trash";
+  import PlaylistAdd from "phosphor-svelte/lib/ListPlusIcon";
+  import Pencil from "phosphor-svelte/lib/PencilSimpleIcon";
+  import Replace from "phosphor-svelte/lib/SwapIcon";
+  import Trash from "phosphor-svelte/lib/TrashIcon";
   import { refreshAll } from "$app/navigation";
-  import Ellipsis from "@tabler/icons-svelte-runes/icons/dots";
+  import Ellipsis from "phosphor-svelte/lib/DotsThreeIcon";
   import type { Scrobble } from "#lib/server/femme/schemas.ts";
   import AddToPlaylist from "./AddToPlaylist.svelte";
   import Art from "./Art.svelte";
@@ -126,7 +126,7 @@
       aria-label="Change this play of {play.track.title}"
       class="inline-flex min-h-9 min-w-9 shrink-0 items-center justify-center rounded-full text-smoke hover:bg-ash hover:text-white"
     >
-      <Ellipsis size={18} aria-hidden="true" />
+      <Ellipsis weight="bold" size={18} aria-hidden="true" />
     </button>
     <div
       bind:this={menu}

@@ -1,9 +1,9 @@
 <script lang="ts">
   import Title from "#lib/components/Title.svelte";
-  import Microphone from "@tabler/icons-svelte-runes/icons/microphone-2";
-  import Disc from "@tabler/icons-svelte-runes/icons/disc";
-  import Music from "@tabler/icons-svelte-runes/icons/music";
-  import Users from "@tabler/icons-svelte-runes/icons/users";
+  import Microphone from "phosphor-svelte/lib/MicrophoneStageIcon";
+  import Disc from "phosphor-svelte/lib/VinylRecordIcon";
+  import Music from "phosphor-svelte/lib/MusicNotesIcon";
+  import Users from "phosphor-svelte/lib/UsersIcon";
   import { page } from "$app/state";
   import { nameOf } from "#lib/people.ts";
   import Avatar from "#lib/components/Avatar.svelte";

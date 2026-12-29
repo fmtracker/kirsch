@@ -1,8 +1,8 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import FileImport from "@tabler/icons-svelte-runes/icons/file-import";
+  import FileImport from "phosphor-svelte/lib/FileArrowDownIcon";
   import Title from "#lib/components/Title.svelte";
-  import Headphones from "@tabler/icons-svelte-runes/icons/headphones";
+  import Headphones from "phosphor-svelte/lib/HeadphonesIcon";
   import Button from "./Button.svelte";
 </script>
 

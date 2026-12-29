@@ -1,15 +1,15 @@
 <script lang="ts">
-  import ArrowRight from "@tabler/icons-svelte-runes/icons/arrow-right";
-  import ChartBar from "@tabler/icons-svelte-runes/icons/chart-bar";
-  import Compass from "@tabler/icons-svelte-runes/icons/compass";
-  import DeviceMobile from "@tabler/icons-svelte-runes/icons/device-mobile";
-  import Headphones from "@tabler/icons-svelte-runes/icons/headphones";
-  import History from "@tabler/icons-svelte-runes/icons/history";
-  import PlugConnected from "@tabler/icons-svelte-runes/icons/plug-connected";
-  import ShieldLock from "@tabler/icons-svelte-runes/icons/shield-lock";
-  import UserHeart from "@tabler/icons-svelte-runes/icons/user-heart";
-  import UserPlus from "@tabler/icons-svelte-runes/icons/user-plus";
-  import World from "@tabler/icons-svelte-runes/icons/world";
+  import ArrowRight from "phosphor-svelte/lib/ArrowRightIcon";
+  import ChartBar from "phosphor-svelte/lib/ChartBarIcon";
+  import Compass from "phosphor-svelte/lib/CompassIcon";
+  import DeviceMobile from "phosphor-svelte/lib/DeviceMobileIcon";
+  import Headphones from "phosphor-svelte/lib/HeadphonesIcon";
+  import History from "phosphor-svelte/lib/ClockCounterClockwiseIcon";
+  import PlugConnected from "phosphor-svelte/lib/PlugsConnectedIcon";
+  import ShieldLock from "phosphor-svelte/lib/ShieldCheckIcon";
+  import UserHeart from "phosphor-svelte/lib/UsersThreeIcon";
+  import UserPlus from "phosphor-svelte/lib/UserPlusIcon";
+  import World from "phosphor-svelte/lib/GlobeHemisphereWestIcon";
   import Art from "#lib/components/Art.svelte";
   import ArtGrid from "#lib/components/ArtGrid.svelte";
   import Bars from "#lib/components/Bars.svelte";

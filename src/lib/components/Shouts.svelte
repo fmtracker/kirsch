@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Send from "@tabler/icons-svelte-runes/icons/send";
+  import Send from "phosphor-svelte/lib/PaperPlaneTiltIcon";
   import { enhance } from "$app/forms";
   import { refreshAll } from "$app/navigation";
   import { page } from "$app/state";

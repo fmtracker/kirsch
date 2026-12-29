@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Camera from "@tabler/icons-svelte-runes/icons/camera";
-  import PhotoPlus from "@tabler/icons-svelte-runes/icons/photo-plus";
-  import Trash from "@tabler/icons-svelte-runes/icons/trash";
+  import Camera from "phosphor-svelte/lib/CameraIcon";
+  import PhotoPlus from "phosphor-svelte/lib/ImageSquareIcon";
+  import Trash from "phosphor-svelte/lib/TrashIcon";
   import { refreshAll } from "$app/navigation";
   import { page } from "$app/state";
   import { fileSize } from "#lib/format.ts";

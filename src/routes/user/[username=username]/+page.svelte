@@ -1,15 +1,15 @@
 <script lang="ts">
-  import Play from "@tabler/icons-svelte-runes/icons/player-play";
-  import Trophy from "@tabler/icons-svelte-runes/icons/trophy";
-  import Flame from "@tabler/icons-svelte-runes/icons/flame";
-  import Message from "@tabler/icons-svelte-runes/icons/message";
-  import History from "@tabler/icons-svelte-runes/icons/history";
-  import Clock from "@tabler/icons-svelte-runes/icons/clock";
-  import Music from "@tabler/icons-svelte-runes/icons/music";
-  import Disc from "@tabler/icons-svelte-runes/icons/disc";
-  import Microphone from "@tabler/icons-svelte-runes/icons/microphone-2";
+  import Play from "phosphor-svelte/lib/PlayIcon";
+  import Trophy from "phosphor-svelte/lib/TrophyIcon";
+  import Flame from "phosphor-svelte/lib/FlameIcon";
+  import Message from "phosphor-svelte/lib/ChatCircleIcon";
+  import History from "phosphor-svelte/lib/ClockCounterClockwiseIcon";
+  import Clock from "phosphor-svelte/lib/ClockIcon";
+  import Music from "phosphor-svelte/lib/MusicNotesIcon";
+  import Disc from "phosphor-svelte/lib/VinylRecordIcon";
+  import Microphone from "phosphor-svelte/lib/MicrophoneStageIcon";
   import Title from "#lib/components/Title.svelte";
-  import UserCircle from "@tabler/icons-svelte-runes/icons/user-circle";
+  import UserCircle from "phosphor-svelte/lib/UserCircleIcon";
   import ArtGrid from "#lib/components/ArtGrid.svelte";
   import Block from "#lib/components/Block.svelte";
   import Empty from "#lib/components/Empty.svelte";

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Pause from "@tabler/icons-svelte-runes/icons/player-pause";
-  import Play from "@tabler/icons-svelte-runes/icons/player-play";
+  import Pause from "phosphor-svelte/lib/PauseIcon";
+  import Play from "phosphor-svelte/lib/PlayIcon";
   import { untrack } from "svelte";
   import { prefersReducedMotion } from "svelte/motion";
   import { bubbles, Pack } from "#lib/bubbles.ts";
@@ -107,9 +107,9 @@
         onclick={() => (paused = !paused)}
       >
         {#if paused}
-          <Play size={18} aria-hidden="true" />
+          <Play weight="fill" size={18} aria-hidden="true" />
         {:else}
-          <Pause size={18} aria-hidden="true" />
+          <Pause weight="fill" size={18} aria-hidden="true" />
         {/if}
       </button>
     {/if}

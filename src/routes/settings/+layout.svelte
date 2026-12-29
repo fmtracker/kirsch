@@ -1,40 +1,31 @@
 <script lang="ts">
-  import User from "@tabler/icons-svelte-runes/icons/user";
-  import UserFilled from "@tabler/icons-svelte-runes/icons/user-filled";
-  import Lock from "@tabler/icons-svelte-runes/icons/lock";
-  import LockFilled from "@tabler/icons-svelte-runes/icons/lock-filled";
-  import Headphones from "@tabler/icons-svelte-runes/icons/headphones";
-  import HeadphonesFilled from "@tabler/icons-svelte-runes/icons/headphones-filled";
-  import Disc from "@tabler/icons-svelte-runes/icons/disc";
-  import DiscFilled from "@tabler/icons-svelte-runes/icons/disc-filled";
-  import Link from "@tabler/icons-svelte-runes/icons/link";
-  import LinkFilled from "@tabler/icons-svelte-runes/icons/link-filled";
-  import Apps from "@tabler/icons-svelte-runes/icons/apps";
-  import AppsFilled from "@tabler/icons-svelte-runes/icons/apps-filled";
-  import File from "@tabler/icons-svelte-runes/icons/file";
-  import FileFilled from "@tabler/icons-svelte-runes/icons/file-filled";
-  import Replace from "@tabler/icons-svelte-runes/icons/replace";
-  import ReplaceFilled from "@tabler/icons-svelte-runes/icons/replace-filled";
-  import CodeCircle from "@tabler/icons-svelte-runes/icons/code-circle";
-  import CodeCircleFilled from "@tabler/icons-svelte-runes/icons/code-circle-filled";
+  import User from "phosphor-svelte/lib/UserIcon";
+  import Lock from "phosphor-svelte/lib/LockIcon";
+  import Headphones from "phosphor-svelte/lib/HeadphonesIcon";
+  import Disc from "phosphor-svelte/lib/VinylRecordIcon";
+  import Link from "phosphor-svelte/lib/LinkIcon";
+  import Apps from "phosphor-svelte/lib/AppWindowIcon";
+  import File from "phosphor-svelte/lib/FileIcon";
+  import Replace from "phosphor-svelte/lib/SwapIcon";
+  import CodeCircle from "phosphor-svelte/lib/CodeBlockIcon";
   import { page } from "$app/state";
   import Tabs from "#lib/components/Tabs.svelte";
 
   let { children } = $props();
 
   const pages = [
-    { path: "profile", name: "Profile", icon: { outline: User, filled: UserFilled } },
-    { path: "now-playing", name: "Now playing", icon: { outline: Disc, filled: DiscFilled } },
-    { path: "account", name: "Account", icon: { outline: Lock, filled: LockFilled } },
-    { path: "players", name: "Players", icon: { outline: Headphones, filled: HeadphonesFilled } },
-    { path: "connections", name: "Connections", icon: { outline: Link, filled: LinkFilled } },
-    { path: "apps", name: "Apps with access", icon: { outline: Apps, filled: AppsFilled } },
-    { path: "import", name: "Import and export", icon: { outline: File, filled: FileFilled } },
-    { path: "corrections", name: "Corrections", icon: { outline: Replace, filled: ReplaceFilled } },
+    { path: "profile", name: "Profile", icon: User },
+    { path: "now-playing", name: "Now playing", icon: Disc },
+    { path: "account", name: "Account", icon: Lock },
+    { path: "players", name: "Players", icon: Headphones },
+    { path: "connections", name: "Connections", icon: Link },
+    { path: "apps", name: "Apps with access", icon: Apps },
+    { path: "import", name: "Import and export", icon: File },
+    { path: "corrections", name: "Corrections", icon: Replace },
     {
       path: "developer",
       name: "Developer",
-      icon: { outline: CodeCircle, filled: CodeCircleFilled },
+      icon: CodeCircle,
     },
   ];
 </script>

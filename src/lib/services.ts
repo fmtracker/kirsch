@@ -1,5 +1,5 @@
-import Link from "@tabler/icons-svelte-runes/icons/link";
-import Spotify from "@tabler/icons-svelte-runes/icons/brand-spotify";
+import Link from "phosphor-svelte/lib/LinkIcon";
+import Spotify from "phosphor-svelte/lib/SpotifyLogoIcon";
 import type { Component } from "svelte";
 import SpotifyApp from "./components/SpotifyApp.svelte";
 import type { Icon } from "./icon.ts";

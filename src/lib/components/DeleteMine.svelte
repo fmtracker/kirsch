@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Trash from "@tabler/icons-svelte-runes/icons/trash";
+  import Trash from "phosphor-svelte/lib/TrashIcon";
   import { refreshAll } from "$app/navigation";
   import { plural } from "#lib/format.ts";
   import Button from "./Button.svelte";

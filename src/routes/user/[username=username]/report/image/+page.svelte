@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Photo from "@tabler/icons-svelte-runes/icons/photo";
+  import Photo from "phosphor-svelte/lib/ImageIcon";
   import { page } from "$app/state";
   import Drawing from "#lib/components/Drawing.svelte";
   import Empty from "#lib/components/Empty.svelte";

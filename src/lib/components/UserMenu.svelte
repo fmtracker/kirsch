@@ -1,12 +1,12 @@
 <script lang="ts">
-  import User from "@tabler/icons-svelte-runes/icons/user";
-  import Playlists from "@tabler/icons-svelte-runes/icons/playlist";
-  import Pencil from "@tabler/icons-svelte-runes/icons/pencil";
-  import Settings from "@tabler/icons-svelte-runes/icons/settings";
-  import Shield from "@tabler/icons-svelte-runes/icons/shield";
-  import LogOut from "@tabler/icons-svelte-runes/icons/logout";
+  import User from "phosphor-svelte/lib/UserIcon";
+  import Playlists from "phosphor-svelte/lib/PlaylistIcon";
+  import Pencil from "phosphor-svelte/lib/PencilSimpleIcon";
+  import Settings from "phosphor-svelte/lib/GearSixIcon";
+  import Shield from "phosphor-svelte/lib/ShieldIcon";
+  import LogOut from "phosphor-svelte/lib/SignOutIcon";
   import { beforeNavigate } from "$app/navigation";
-  import ChevronDown from "@tabler/icons-svelte-runes/icons/chevron-down";
+  import ChevronDown from "phosphor-svelte/lib/CaretDownIcon";
   import { nameOf, type Person } from "#lib/people.ts";
   import Avatar from "./Avatar.svelte";
 

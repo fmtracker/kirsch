@@ -1,5 +1,5 @@
 <script lang="ts">
-  import CalendarDays from "@tabler/icons-svelte-runes/icons/calendar";
+  import CalendarDays from "phosphor-svelte/lib/CalendarBlankIcon";
   import { dateIn } from "#lib/calendar.ts";
   import Calendar from "./Calendar.svelte";
   import Field from "./Field.svelte";

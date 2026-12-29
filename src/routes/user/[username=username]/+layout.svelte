@@ -1,20 +1,13 @@
 <script lang="ts">
-  import Dashboard from "@tabler/icons-svelte-runes/icons/layout-dashboard";
-  import DashboardFilled from "@tabler/icons-svelte-runes/icons/layout-dashboard-filled";
-  import Book from "@tabler/icons-svelte-runes/icons/book";
-  import BookFilled from "@tabler/icons-svelte-runes/icons/book-filled";
-  import Trophy from "@tabler/icons-svelte-runes/icons/trophy";
-  import TrophyFilled from "@tabler/icons-svelte-runes/icons/trophy-filled";
-  import Report from "@tabler/icons-svelte-runes/icons/report-analytics";
-  import ReportFilled from "@tabler/icons-svelte-runes/icons/report-analytics-filled";
-  import Heart from "@tabler/icons-svelte-runes/icons/heart";
-  import HeartFilled from "@tabler/icons-svelte-runes/icons/heart-filled";
-  import Playlists from "@tabler/icons-svelte-runes/icons/playlist";
-  import PlaylistsFilled from "@tabler/icons-svelte-runes/icons/playlist-filled";
-  import Gift from "@tabler/icons-svelte-runes/icons/gift";
-  import GiftFilled from "@tabler/icons-svelte-runes/icons/gift-filled";
-  import Play from "@tabler/icons-svelte-runes/icons/player-play";
-  import Clock from "@tabler/icons-svelte-runes/icons/clock";
+  import Dashboard from "phosphor-svelte/lib/SquaresFourIcon";
+  import Book from "phosphor-svelte/lib/BookOpenIcon";
+  import Trophy from "phosphor-svelte/lib/TrophyIcon";
+  import Report from "phosphor-svelte/lib/ChartPieSliceIcon";
+  import Heart from "phosphor-svelte/lib/HeartIcon";
+  import Playlists from "phosphor-svelte/lib/PlaylistIcon";
+  import Gift from "phosphor-svelte/lib/GiftIcon";
+  import Play from "phosphor-svelte/lib/PlayIcon";
+  import Clock from "phosphor-svelte/lib/ClockIcon";
   import { page } from "$app/state";
   import Avatar from "#lib/components/Avatar.svelte";
   import Flag from "#lib/components/Flag.svelte";
@@ -38,17 +31,17 @@
   const base = $derived(`/user/${profile.username}`);
   const tabs = $derived(
     [
-      { path: "", name: "Overview", icon: { outline: Dashboard, filled: DashboardFilled } },
-      { path: "/library", name: "Library", icon: { outline: Book, filled: BookFilled } },
-      { path: "/top/artists", name: "Top", icon: { outline: Trophy, filled: TrophyFilled } },
-      { path: "/report", name: "Report", icon: { outline: Report, filled: ReportFilled } },
-      { path: "/loved", name: "Loved", icon: { outline: Heart, filled: HeartFilled } },
+      { path: "", name: "Overview", icon: Dashboard },
+      { path: "/library", name: "Library", icon: Book },
+      { path: "/top/artists", name: "Top", icon: Trophy },
+      { path: "/report", name: "Report", icon: Report },
+      { path: "/loved", name: "Loved", icon: Heart },
       {
         path: "/playlists",
         name: "Playlists",
-        icon: { outline: Playlists, filled: PlaylistsFilled },
+        icon: Playlists,
       },
-      { path: "/wrapped", name: "Wrapped", icon: { outline: Gift, filled: GiftFilled } },
+      { path: "/wrapped", name: "Wrapped", icon: Gift },
     ].map(({ path, name, icon }) => ({
       href: base + path,
       name,
@@ -117,7 +110,7 @@
               {#each profile.connections as { service, name, url } (service)}
                 {const { name: at, icon: Mark } = $derived(serviceOf(service))}
                 <li class="flex min-w-0 items-center gap-1.5">
-                  <Mark size={16} aria-hidden="true" class="shrink-0" />
+                  <Mark size={16} weight="fill" aria-hidden="true" class="shrink-0" />
                   <span class="sr-only">{at}:</span>
                   {#if url}
                     <a class="quiet-link truncate" href={url} rel="noreferrer">{name}</a>

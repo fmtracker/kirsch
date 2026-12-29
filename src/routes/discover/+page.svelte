@@ -1,8 +1,8 @@
 <script lang="ts">
-  import Music from "@tabler/icons-svelte-runes/icons/music";
-  import Microphone from "@tabler/icons-svelte-runes/icons/microphone-2";
+  import Music from "phosphor-svelte/lib/MusicNotesIcon";
+  import Microphone from "phosphor-svelte/lib/MicrophoneStageIcon";
   import Title from "#lib/components/Title.svelte";
-  import UserHeart from "@tabler/icons-svelte-runes/icons/user-heart";
+  import UserHeart from "phosphor-svelte/lib/UsersThreeIcon";
   import Empty from "#lib/components/Empty.svelte";
   import Head from "#lib/components/Head.svelte";
   import People from "#lib/components/People.svelte";

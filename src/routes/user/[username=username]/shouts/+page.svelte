@@ -1,6 +1,6 @@
 <script lang="ts">
   import Title from "#lib/components/Title.svelte";
-  import Message from "@tabler/icons-svelte-runes/icons/message";
+  import Message from "phosphor-svelte/lib/ChatCircleIcon";
   import { page } from "$app/state";
   import Button from "#lib/components/Button.svelte";
   import Head from "#lib/components/Head.svelte";
