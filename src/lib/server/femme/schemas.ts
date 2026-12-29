@@ -129,6 +129,19 @@ export const adminUser = v.object({
 export const passwordReset = v.object({ token: text, expires_at: int });
 export const admins = v.object({ items: v.array(v.object({ ...person, role })) });
 
+const namedItem = v.object({ id: int, name: text });
+const shoutItem = v.object({
+  kind: v.picklist(["albums", "tracks"]),
+  id: int,
+  title: text,
+  artist: namedItem,
+});
+export const shared = v.object({
+  artists: v.array(namedItem),
+  total: int,
+  suggestion: v.nullable(v.object({ id: int, title: text, artist: namedItem, plays: int })),
+});
+
 export const adminShouts = v.object({
   items: v.array(
     v.object({
@@ -136,6 +149,7 @@ export const adminShouts = v.object({
       author: v.object(person),
       profile: v.object(person),
       body: text,
+      item: v.nullable(shoutItem),
       created_at: int,
     }),
   ),
@@ -497,7 +511,13 @@ export const loves = v.object({
   next: v.nullable(text),
 });
 
-export const shout = v.object({ id: int, author: v.object(person), body: text, created_at: int });
+export const shout = v.object({
+  id: int,
+  author: v.object(person),
+  body: text,
+  item: v.nullable(shoutItem),
+  created_at: int,
+});
 export const shouts = v.object({ items: v.array(shout), next: v.nullable(int) });
 
 const correctionName = v.object({ artist: text, title: v.optional(v.nullable(text)) });
@@ -544,6 +564,8 @@ export type Widget = v.InferOutput<typeof widget>;
 export type Playlist = v.InferOutput<typeof playlist>;
 export type PlaylistSummary = v.InferOutput<typeof playlistSummaries>["items"][number];
 export type FollowedActivity = v.InferOutput<typeof followingActivity>["items"][number];
+export type ShoutItem = v.InferOutput<typeof shoutItem>;
+export type Shared = v.InferOutput<typeof shared>;
 export type Shout = v.InferOutput<typeof shout>;
 export type NowPlaying = v.InferOutput<typeof nowPlaying>;
 export type Profile = v.InferOutput<typeof profile>;

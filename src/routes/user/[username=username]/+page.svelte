@@ -17,6 +17,7 @@
   import PlaylistGrid from "#lib/components/PlaylistGrid.svelte";
   import PlayRow from "#lib/components/PlayRow.svelte";
   import RankList from "#lib/components/RankList.svelte";
+  import Shared from "#lib/components/Shared.svelte";
   import Shelf from "#lib/components/Shelf.svelte";
   import Shouts from "#lib/components/Shouts.svelte";
   import Song from "#lib/components/Song.svelte";
@@ -250,6 +251,7 @@
     you. They show here.
   </p>
 {/if}
+{#if data.shared}<Shared shared={data.shared} {name} compare="{base}/compare" />{/if}
 <div class="blocks">
   {#each shown as { type, width } (type)}
     <div class="flex flex-col gap-5" style:--share={widths[width].share}>

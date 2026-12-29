@@ -14,9 +14,14 @@ export async function shoutsOn(femme: Femme, ...query: Parameters<Femme["listSho
 export const shoutActions = {
   shout: async (event: RequestEvent<{ username: string }>) => {
     await requireUser(event);
-    const body = field(await event.request.formData(), "body");
+    const form = await event.request.formData();
+    const kind = field(form, "item_kind");
+    const item =
+      kind === "albums" || kind === "tracks"
+        ? { kind: kind as "albums" | "tracks", id: Number(field(form, "item_id")) }
+        : null;
     return attempt(async () => {
-      await event.locals.femme.shout(event.params.username, body);
+      await event.locals.femme.shout(event.params.username, { body: field(form, "body"), item });
       return { sent: true };
     });
   },

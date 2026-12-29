@@ -1,6 +1,7 @@
 <script lang="ts">
   import Empty from "#lib/components/Empty.svelte";
   import Head from "#lib/components/Head.svelte";
+  import ShoutMusic from "#lib/components/ShoutMusic.svelte";
   import Time from "#lib/components/Time.svelte";
   import { nameOf } from "#lib/people.ts";
   import Ask from "../../Ask.svelte";
@@ -29,7 +30,10 @@
             <Time at={shout.created_at} now={data.now} timeZone={data.timeZone} />
           </p>
           <!-- As it was typed, so that a link shows where it leads. -->
-          <p class="whitespace-pre-line" dir="auto">{shout.body}</p>
+          {#if shout.body}<p class="whitespace-pre-line" dir="auto">{shout.body}</p>{/if}
+          {#if shout.item}
+            <div class="mt-2"><ShoutMusic item={shout.item} /></div>
+          {/if}
         </div>
         <Ask
           action="remove"

@@ -206,10 +206,13 @@ export function createFemme(options: {
       range: Range & { limit?: number; offset?: number; artist?: number | undefined } = {},
     ) => read(s.top, "GET", `${user(username)}/top/${kind}`, { query: range }),
     similarity: (username: string) => read(s.similarity, "GET", `${user(username)}/similarity`),
+    shared: (username: string) => read(s.shared, "GET", `${user(username)}/shared`),
     listShouts: (username: string, query: { limit: number; before?: number | undefined }) =>
       read(s.shouts, "GET", `${user(username)}/shouts`, { query }),
-    shout: (username: string, body: string) =>
-      read(s.shout, "POST", `${user(username)}/shouts`, { json: { body } }),
+    shout: (
+      username: string,
+      json: { body: string; item: { kind: "albums" | "tracks"; id: number } | null },
+    ) => read(s.shout, "POST", `${user(username)}/shouts`, { json }),
     pins: (username: string) => read(s.pins, "GET", `${user(username)}/pins`),
     setPins: (json: { albums: Pin[]; track: Pin | null }) => done("PUT", "/v1/me/pins", { json }),
     deleteShout: (id: number) => done("DELETE", `/v1/shouts/${id}`),

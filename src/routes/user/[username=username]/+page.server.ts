@@ -23,16 +23,22 @@ export const load: PageServerLoad = async ({ params, url, locals, depends }) => 
   const top = (kind: "artists" | "albums" | "tracks" | "genres" | "countries", limit: number) =>
     has(kind) ? settled(femme.top(name, kind, { ...range, limit })) : null;
 
-  const [summary, recent, pins, loved, playlists] = await Promise.all([
+  const user = await locals.getUser();
+  const visits = user && user.username.toLowerCase() !== profile.username.toLowerCase();
+
+  const [summary, recent, pins, loved, playlists, shared] = await Promise.all([
     layout.some(({ type }) => isTimed(type)) ? femme.summary(name, range) : null,
     has("plays") ? femme.history(name, { limit: 10 }) : null,
     has("song") || has("shelf") ? femme.pins(name) : null,
     has("loved") ? femme.listLoves(name, "tracks", { limit: 10 }) : null,
     has("playlists") ? femme.listPlaylists(name) : null,
+    // An extra, and there is none when either of the two is private.
+    visits ? femme.shared(name).catch(() => null) : null,
   ]);
   const from = now - 370 * day;
   return {
     layout,
+    shared: shared && (shared.total > 0 || shared.suggestion) ? shared : null,
     period,
     summary,
     recent: recent?.scrobbles ?? [],
