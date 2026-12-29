@@ -1,6 +1,7 @@
 <script lang="ts">
   import User from "phosphor-svelte/lib/UserIcon";
   import Books from "phosphor-svelte/lib/BooksIcon";
+  import Layout from "phosphor-svelte/lib/LayoutIcon";
   import Lock from "phosphor-svelte/lib/LockIcon";
   import Headphones from "phosphor-svelte/lib/HeadphonesIcon";
   import Disc from "phosphor-svelte/lib/VinylRecordIcon";
@@ -16,6 +17,7 @@
 
   const pages = [
     { path: "profile", name: "Profile", icon: User },
+    { path: "layout", name: "Layout", icon: Layout },
     { path: "now-playing", name: "Now playing", icon: Disc },
     { path: "shelf", name: "Shelf", icon: Books },
     { path: "account", name: "Account", icon: Lock },
