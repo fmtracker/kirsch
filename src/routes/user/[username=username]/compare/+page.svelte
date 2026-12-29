@@ -13,6 +13,8 @@
   let { data } = $props();
 
   const name = $derived(data.profile.username);
+  // Of its own, as a field forgets what was filled in when the data its value reads is loaded again.
+  const asked = $derived(data.asked);
   const people = $derived([name, data.other ?? ""] as const);
 </script>
 
@@ -30,11 +32,11 @@
     <h2>{data.other ? `${name} and ${data.other}` : `Compare ${name} with someone`}</h2>
     <form class="flex flex-wrap items-end gap-3">
       <input type="hidden" name="period" value={data.period} />
-      {#key data.asked}
+      {#key asked}
         <Field
           label="Username"
           name="with"
-          value={data.asked}
+          value={asked}
           maxlength={32}
           autocomplete="off"
           autocapitalize="none"

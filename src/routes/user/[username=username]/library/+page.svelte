@@ -14,7 +14,10 @@
   let { data, form } = $props();
 
   const today = $derived(calendarDate(data.now, data.timeZone).toISOString().slice(0, 10));
-  const filtered = $derived(data.from !== "" || data.to !== "");
+  // Of their own, as a field forgets what was filled in when the data its value reads is loaded again.
+  const from = $derived(data.from);
+  const to = $derived(data.to);
+  const filtered = $derived(from !== "" || to !== "");
   const failed = $derived(form && "message" in form ? form : null);
 </script>
 
@@ -25,8 +28,8 @@
 
 <div class="flex flex-col gap-5">
   <form class="flex flex-wrap items-end gap-3">
-    <DateField label="From" name="from" value={data.from} max={today} />
-    <DateField label="To" name="to" value={data.to} max={today} />
+    <DateField label="From" name="from" value={from} max={today} />
+    <DateField label="To" name="to" value={to} max={today} />
     <Button type="submit">Show these days</Button>
     {#if filtered}
       <Button href={page.url.pathname} variant="ghost">Show all</Button>
