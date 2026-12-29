@@ -36,7 +36,7 @@
   });
   const draft = new Draft(() => stored);
   const accent = $derived(draft.now.accent);
-  const ownColor = $derived(accent !== "default" && accent !== "banner");
+  const ownColor = $derived(!["default", "banner", "cover", "week"].includes(accent));
   // A new username is another page, which this one becomes.
   afterNavigate(draft.reset);
 
@@ -232,6 +232,8 @@
       options={[
         { value: "default", name: "Default" },
         { value: "banner", name: "From the banner" },
+        { value: "cover", name: "From what they play" },
+        { value: "week", name: "From their week" },
         { value: "custom", name: "Own color" },
       ]}
       bind:value={

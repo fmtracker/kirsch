@@ -26,7 +26,7 @@ const widgetFields = {
 const widget = v.object(widgetFields);
 const country = v.nullable(v.pipe(text, v.regex(/^[A-Z]{2}$/)));
 const role = v.picklist(["owner", "moderator"]);
-const accent = v.nullable(v.union([v.literal("banner"), color]));
+const accent = v.nullable(v.union([v.picklist(["banner", "cover", "week"]), color]));
 
 export const user = v.object({
   ...person,
@@ -308,6 +308,7 @@ export const profile = v.object({
   /** As it was typed. Only `renderAbout` makes it fit to show. */
   about: v.nullable(text),
   accent_color: v.nullable(color),
+  accent_from: v.nullable(v.picklist(["cover", "week"])),
   country,
   widget,
   connections: v.array(v.object({ service: text, name: text, url: v.nullable(text) })),

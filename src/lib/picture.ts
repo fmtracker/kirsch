@@ -1,4 +1,5 @@
 import { standingOut } from "./accent.ts";
+import type { NowPlaying } from "./server/femme/schemas.ts";
 
 export const pictures = {
   avatar: { width: 512, height: 512 },
@@ -18,6 +19,20 @@ export function canReadPixels(): boolean {
   draw.fillRect(0, 0, 4, 4);
   // Some only add a little noise, which nobody sees in a picture.
   return draw.getImageData(0, 0, 4, 4).data.every((v, i) => Math.abs(v - color[i % 4]!) < 8);
+}
+
+/** The address of what shows for a play: its own cover, that of the album, or the artist. */
+export const coverOf = (play: NowPlaying) =>
+  play.cover?.replace(/^\/v1/, "") ??
+  `/art/${play.album ? "albums" : "artists"}/${play.album?.id ?? play.artist.id}?size=small`;
+
+/** The colour of the first image that has one to give. A placeholder is a drawing, which has none. */
+export async function firstColorOf(sources: string[]): Promise<string | null> {
+  for (const source of sources) {
+    const color = await colorOf(source).catch(() => null);
+    if (color) return color;
+  }
+  return null;
 }
 
 /** The colour that stands out in an image. */

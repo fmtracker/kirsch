@@ -48,6 +48,12 @@ export function accentStyle(color: string | null): string | undefined {
   return `--color-accent: ${accent}; --color-slate: ${mix(accent, "#000000", 0.22)}`;
 }
 
+/** The same for a colour that changes while the page is open. The class `living` fades it. */
+export function livingStyle(color: string): string {
+  const accent = readable(color);
+  return `--living: ${accent}; --living-slate: ${mix(accent, "#000000", 0.22)}`;
+}
+
 /** Hue from 0 to 360, the others from 0 to 100. */
 export type Hsv = { h: number; s: number; v: number };
 

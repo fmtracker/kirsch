@@ -401,6 +401,26 @@
     box-shadow: var(--shadow-raised);
     color: var(--color-silver);
   }
+  /* A profile in the colour of its music, which also falls on the page from below. */
+  .living {
+    --color-accent: var(--living);
+    --color-slate: var(--living-slate);
+    transition:
+      --living 1.2s,
+      --living-slate 1.2s;
+  }
+  .living::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -10;
+    pointer-events: none;
+    background: radial-gradient(
+      120% 70% at 50% 100%,
+      color-mix(in oklab, var(--color-accent) 14%, transparent),
+      transparent
+    );
+  }
   /* A panel lit by `--ambient`, dark enough for white text whatever the colour. */
   .ambient {
     --ambient: var(--color-accent);
@@ -883,6 +903,16 @@ dialog[data-leaving] {
   }
 }
 /* Known as a colour, so that it can fade from one cover's to the next. */
+@property --living {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #58bfff;
+}
+@property --living-slate {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #132a38;
+}
 @property --ambient {
   syntax: "<color>";
   inherits: true;

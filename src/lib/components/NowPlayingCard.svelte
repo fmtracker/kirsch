@@ -1,7 +1,7 @@
 <script lang="ts">
   import { prefersReducedMotion } from "svelte/motion";
   import { fade, fly } from "svelte/transition";
-  import { colorOf } from "#lib/picture.ts";
+  import { coverOf, firstColorOf } from "#lib/picture.ts";
   import type { NowPlaying, Widget } from "#lib/server/femme/schemas.ts";
   import Art from "./Art.svelte";
   import Visualizer from "./Visualizer.svelte";
@@ -21,9 +21,7 @@
     kind: play.album ? ("albums" as const) : ("artists" as const),
     id: play.album?.id ?? play.artist.id,
   });
-  const picture = $derived(
-    play.cover?.replace(/^\/v1/, "") ?? `/art/${art.kind}/${art.id}?size=small`,
-  );
+  const picture = $derived(coverOf(play));
 
   // Of the cover. The last one stays until the next is known, and without one the accent shows.
   let cover = $state.raw<{ color: string; picture: string } | null>(null);
@@ -35,8 +33,7 @@
     const show = (color: string | null) => {
       if (!stale) cover = color === null ? null : { color, picture: source };
     };
-    // The placeholder for a missing cover is a drawing, which has no colour to give.
-    colorOf(source).then(show, () => show(null));
+    void firstColorOf([source]).then(show);
     return () => {
       stale = true;
     };

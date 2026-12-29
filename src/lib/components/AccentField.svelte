@@ -8,14 +8,19 @@
 
   type Props = {
     user: { banner: string | null; banner_color: string | null };
-    /** `default`, `banner` or a colour, which may be unfinished while someone types it. */
+    /** `default`, `banner`, `cover`, `week` or a colour, which may be unfinished while someone types it. */
     value: string;
   };
   let { user, value = $bindable() }: Props = $props();
 
   const site = $derived(page.data.site);
 
-  const choice = $derived(value === "default" || value === "banner" ? value : "custom");
+  /** For colours nobody can know yet. */
+  const rainbow = "conic-gradient(#ff8f85, #ffd166, #7ddc8a, #58bfff, #b48cff, #ff8f85)";
+
+  const choice = $derived(
+    ["default", "banner", "cover", "week"].includes(value) ? value : "custom",
+  );
   /** Where the own colour starts, or was before another choice. */
   let last = $state("#ffb454");
   const custom = $derived(choice === "custom" ? value : last);
@@ -55,6 +60,20 @@
       color: bannerColor ?? site.accent,
     },
     {
+      value: "cover",
+      name: "From what you play",
+      text: "The page takes the light of the cover and changes with every song",
+      color: null,
+      swatch: rainbow,
+    },
+    {
+      value: "week",
+      name: "From your week",
+      text: "The page takes the light of your top albums of the last 7 days",
+      color: null,
+      swatch: rainbow,
+    },
+    {
       value: "custom",
       name: "Your own color",
       text: "Any color but pure black and white",
@@ -88,7 +107,7 @@
             "size-8 shrink-0 rounded-full shadow-hairline",
             choice === option.value && "ring-2 ring-white ring-offset-2 ring-offset-graphite",
           ]}
-          style:background={option.color ? readable(option.color) : "none"}
+          style:background={option.swatch ?? (option.color ? readable(option.color) : "none")}
           aria-hidden="true"
         ></span>
         <span class="min-w-0">
