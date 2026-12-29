@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Download from "@tabler/icons-svelte-runes/icons/download";
-  import Share2 from "@tabler/icons-svelte-runes/icons/share-2";
+  import Download from "phosphor-svelte/lib/DownloadSimpleIcon";
+  import Share2 from "phosphor-svelte/lib/ShareNetworkIcon";
   import { download } from "#lib/canvas.ts";
   import Button from "./Button.svelte";
   import Notice from "./Notice.svelte";

@@ -1,8 +1,8 @@
 <script lang="ts">
-  import UserCheck from "@tabler/icons-svelte-runes/icons/user-check";
-  import UserMinus from "@tabler/icons-svelte-runes/icons/user-minus";
-  import UserPlus from "@tabler/icons-svelte-runes/icons/user-plus";
-  import Users from "@tabler/icons-svelte-runes/icons/users";
+  import UserCheck from "phosphor-svelte/lib/UserCheckIcon";
+  import UserMinus from "phosphor-svelte/lib/UserMinusIcon";
+  import UserPlus from "phosphor-svelte/lib/UserPlusIcon";
+  import Users from "phosphor-svelte/lib/UsersIcon";
   import { tick } from "svelte";
   import { refreshAll } from "$app/navigation";
   import { call, messageOf } from "#lib/api.ts";

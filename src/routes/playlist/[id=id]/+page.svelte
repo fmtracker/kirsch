@@ -1,15 +1,15 @@
 <script lang="ts">
-  import Pencil from "@tabler/icons-svelte-runes/icons/pencil";
-  import Trash from "@tabler/icons-svelte-runes/icons/trash";
-  import LinkIcon from "@tabler/icons-svelte-runes/icons/link";
-  import LinkOff from "@tabler/icons-svelte-runes/icons/link-off";
-  import UserPlus from "@tabler/icons-svelte-runes/icons/user-plus";
+  import Pencil from "phosphor-svelte/lib/PencilSimpleIcon";
+  import Trash from "phosphor-svelte/lib/TrashIcon";
+  import LinkIcon from "phosphor-svelte/lib/LinkIcon";
+  import LinkOff from "phosphor-svelte/lib/LinkBreakIcon";
+  import UserPlus from "phosphor-svelte/lib/UserPlusIcon";
   import Title from "#lib/components/Title.svelte";
-  import Music from "@tabler/icons-svelte-runes/icons/music";
+  import Music from "phosphor-svelte/lib/MusicNotesIcon";
   import { enhance } from "$app/forms";
   import { refreshAll } from "$app/navigation";
   import { page } from "$app/state";
-  import Lock from "@tabler/icons-svelte-runes/icons/lock";
+  import Lock from "phosphor-svelte/lib/LockIcon";
   import { call } from "#lib/api.ts";
   import Avatar from "#lib/components/Avatar.svelte";
   import Backdrop from "#lib/components/Backdrop.svelte";

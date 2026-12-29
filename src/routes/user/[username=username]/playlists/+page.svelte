@@ -1,8 +1,8 @@
 <script lang="ts">
-  import Plus from "@tabler/icons-svelte-runes/icons/plus";
+  import Plus from "phosphor-svelte/lib/PlusIcon";
   import Title from "#lib/components/Title.svelte";
-  import Playlists from "@tabler/icons-svelte-runes/icons/playlist";
-  import Lock from "@tabler/icons-svelte-runes/icons/lock";
+  import Playlists from "phosphor-svelte/lib/PlaylistIcon";
+  import Lock from "phosphor-svelte/lib/LockIcon";
   import Button from "#lib/components/Button.svelte";
   import Empty from "#lib/components/Empty.svelte";
   import Head from "#lib/components/Head.svelte";
@@ -25,7 +25,7 @@
     <Title icon={Playlists}>Playlists</Title>
     {#if canCreate}
       <Button variant="primary" small onclick={() => dialog?.showModal()}>
-        <Plus size={16} aria-hidden="true" />New playlist
+        <Plus weight="bold" size={16} aria-hidden="true" />New playlist
       </Button>
     {/if}
   </div>

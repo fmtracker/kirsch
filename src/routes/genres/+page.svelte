@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Tags from "@tabler/icons-svelte-runes/icons/tags";
+  import Tags from "phosphor-svelte/lib/TagIcon";
   import Title from "#lib/components/Title.svelte";
-  import World from "@tabler/icons-svelte-runes/icons/world";
+  import World from "phosphor-svelte/lib/GlobeHemisphereWestIcon";
   import Button from "#lib/components/Button.svelte";
   import Empty from "#lib/components/Empty.svelte";
   import GenreBubbles from "#lib/components/GenreBubbles.svelte";

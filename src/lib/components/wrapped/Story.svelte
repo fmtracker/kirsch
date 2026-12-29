@@ -1,10 +1,10 @@
 <script lang="ts">
-  import ChevronLeft from "@tabler/icons-svelte-runes/icons/chevron-left";
-  import ChevronRight from "@tabler/icons-svelte-runes/icons/chevron-right";
-  import Download from "@tabler/icons-svelte-runes/icons/download";
-  import Pause from "@tabler/icons-svelte-runes/icons/player-pause";
-  import Play from "@tabler/icons-svelte-runes/icons/player-play";
-  import X from "@tabler/icons-svelte-runes/icons/x";
+  import ChevronLeft from "phosphor-svelte/lib/CaretLeftIcon";
+  import ChevronRight from "phosphor-svelte/lib/CaretRightIcon";
+  import Download from "phosphor-svelte/lib/DownloadSimpleIcon";
+  import Pause from "phosphor-svelte/lib/PauseIcon";
+  import Play from "phosphor-svelte/lib/PlayIcon";
+  import X from "phosphor-svelte/lib/XIcon";
   import { goto } from "$app/navigation";
   import { download } from "#lib/canvas.ts";
   import { drawCard } from "#lib/wrapped-card.ts";
@@ -108,15 +108,15 @@
         {#if slide && !last}
           <button type="button" class="story-button" onclick={() => (paused = !paused)}>
             {#if paused}
-              <Play size={20} aria-hidden="true" />
+              <Play weight="fill" size={20} aria-hidden="true" />
             {:else}
-              <Pause size={20} aria-hidden="true" />
+              <Pause weight="fill" size={20} aria-hidden="true" />
             {/if}
             <span class="sr-only">{paused ? "Play" : "Pause"}</span>
           </button>
         {/if}
         <a class="story-button" href={back}>
-          <X size={20} aria-hidden="true" /><span class="sr-only">Close</span>
+          <X weight="bold" size={20} aria-hidden="true" /><span class="sr-only">Close</span>
         </a>
       </div>
     </div>

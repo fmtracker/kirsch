@@ -1,5 +1,5 @@
 <script lang="ts">
-  import ListPlus from "@tabler/icons-svelte-runes/icons/playlist-add";
+  import ListPlus from "phosphor-svelte/lib/ListPlusIcon";
   import { page } from "$app/state";
   import { call, messageOf } from "#lib/api.ts";
   import Button from "./Button.svelte";

@@ -1,8 +1,8 @@
 <script lang="ts">
-  import Play from "@tabler/icons-svelte-runes/icons/player-play";
+  import Play from "phosphor-svelte/lib/PlayIcon";
   import Title from "#lib/components/Title.svelte";
-  import Clock from "@tabler/icons-svelte-runes/icons/clock";
-  import Users from "@tabler/icons-svelte-runes/icons/users";
+  import Clock from "phosphor-svelte/lib/ClockIcon";
+  import Users from "phosphor-svelte/lib/UsersIcon";
   import Art from "#lib/components/Art.svelte";
   import AddToPlaylist from "#lib/components/AddToPlaylist.svelte";
   import Backdrop from "#lib/components/Backdrop.svelte";

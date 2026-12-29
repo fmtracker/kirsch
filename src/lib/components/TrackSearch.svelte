@@ -1,6 +1,6 @@
 <script lang="ts">
   import { refreshAll } from "$app/navigation";
-  import Plus from "@tabler/icons-svelte-runes/icons/plus";
+  import Plus from "phosphor-svelte/lib/PlusIcon";
   import { call, messageOf } from "#lib/api.ts";
   import Art from "./Art.svelte";
   import Button from "./Button.svelte";
@@ -72,7 +72,7 @@
             <span class="px-3 text-small text-smoke">Added</span>
           {:else}
             <Button small onclick={() => add(track.id)} aria-label="Add {track.name}">
-              <Plus size={16} aria-hidden="true" />Add
+              <Plus weight="bold" size={16} aria-hidden="true" />Add
             </Button>
           {/if}
         </li>

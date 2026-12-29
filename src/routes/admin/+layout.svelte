@@ -1,40 +1,34 @@
 <script lang="ts">
-  import Dashboard from "@tabler/icons-svelte-runes/icons/layout-dashboard";
-  import DashboardFilled from "@tabler/icons-svelte-runes/icons/layout-dashboard-filled";
-  import Users from "@tabler/icons-svelte-runes/icons/users";
-  import Messages from "@tabler/icons-svelte-runes/icons/messages";
-  import MessagesFilled from "@tabler/icons-svelte-runes/icons/messages-filled";
-  import Disc from "@tabler/icons-svelte-runes/icons/disc";
-  import DiscFilled from "@tabler/icons-svelte-runes/icons/disc-filled";
-  import Settings from "@tabler/icons-svelte-runes/icons/settings";
-  import SettingsFilled from "@tabler/icons-svelte-runes/icons/settings-filled";
-  import Shield from "@tabler/icons-svelte-runes/icons/shield";
-  import ShieldFilled from "@tabler/icons-svelte-runes/icons/shield-filled";
-  import Log from "@tabler/icons-svelte-runes/icons/clipboard-list";
-  import LogFilled from "@tabler/icons-svelte-runes/icons/clipboard-list-filled";
+  import Dashboard from "phosphor-svelte/lib/SquaresFourIcon";
+  import Users from "phosphor-svelte/lib/UsersIcon";
+  import Messages from "phosphor-svelte/lib/ChatsIcon";
+  import Disc from "phosphor-svelte/lib/VinylRecordIcon";
+  import Settings from "phosphor-svelte/lib/GearSixIcon";
+  import Shield from "phosphor-svelte/lib/ShieldIcon";
+  import Log from "phosphor-svelte/lib/ClipboardTextIcon";
   import { page } from "$app/state";
   import Tabs from "#lib/components/Tabs.svelte";
 
   let { data, children } = $props();
 
   const pages = [
-    { path: "", name: "Overview", icon: { outline: Dashboard, filled: DashboardFilled } },
-    { path: "/users", name: "Users", icon: { outline: Users, filled: Users } },
-    { path: "/content", name: "Content", icon: { outline: Messages, filled: MessagesFilled } },
-    { path: "/music", name: "Music", icon: { outline: Disc, filled: DiscFilled }, owner: true },
+    { path: "", name: "Overview", icon: Dashboard },
+    { path: "/users", name: "Users", icon: Users },
+    { path: "/content", name: "Content", icon: Messages },
+    { path: "/music", name: "Music", icon: Disc, owner: true },
     {
       path: "/settings",
       name: "Settings",
-      icon: { outline: Settings, filled: SettingsFilled },
+      icon: Settings,
       owner: true,
     },
     {
       path: "/admins",
       name: "Admins",
-      icon: { outline: Shield, filled: ShieldFilled },
+      icon: Shield,
       owner: true,
     },
-    { path: "/log", name: "Log", icon: { outline: Log, filled: LogFilled }, owner: true },
+    { path: "/log", name: "Log", icon: Log, owner: true },
   ];
   const at = $derived(page.url.pathname.slice("/admin".length));
 </script>

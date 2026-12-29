@@ -1,13 +1,13 @@
 <script lang="ts">
-  import Music from "@tabler/icons-svelte-runes/icons/music";
-  import Play from "@tabler/icons-svelte-runes/icons/player-play";
-  import UserHeart from "@tabler/icons-svelte-runes/icons/user-heart";
-  import Sparkles from "@tabler/icons-svelte-runes/icons/sparkles";
-  import Microphone from "@tabler/icons-svelte-runes/icons/microphone-2";
-  import CalendarEvent from "@tabler/icons-svelte-runes/icons/calendar-event";
-  import Users from "@tabler/icons-svelte-runes/icons/users";
+  import Music from "phosphor-svelte/lib/MusicNotesIcon";
+  import Play from "phosphor-svelte/lib/PlayIcon";
+  import UserHeart from "phosphor-svelte/lib/UsersThreeIcon";
+  import Sparkles from "phosphor-svelte/lib/SparkleIcon";
+  import Microphone from "phosphor-svelte/lib/MicrophoneStageIcon";
+  import CalendarEvent from "phosphor-svelte/lib/CalendarStarIcon";
+  import Users from "phosphor-svelte/lib/UsersIcon";
   import Title from "#lib/components/Title.svelte";
-  import History from "@tabler/icons-svelte-runes/icons/history";
+  import History from "phosphor-svelte/lib/ClockCounterClockwiseIcon";
   import ArtGrid from "#lib/components/ArtGrid.svelte";
   import Block from "#lib/components/Block.svelte";
   import Compared from "#lib/components/Compared.svelte";

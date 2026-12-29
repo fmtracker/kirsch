@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Check from "@tabler/icons-svelte-runes/icons/check";
-  import CopyIcon from "@tabler/icons-svelte-runes/icons/copy";
+  import Check from "phosphor-svelte/lib/CheckIcon";
+  import CopyIcon from "phosphor-svelte/lib/CopyIcon";
   import Button from "./Button.svelte";
 
   let { value, label }: { value: string; label: string } = $props();
@@ -22,7 +22,7 @@
   </code>
   <Button small onclick={copy} aria-label="Copy {label}">
     {#if copied}
-      <Check size={16} aria-hidden="true" />Copied
+      <Check weight="bold" size={16} aria-hidden="true" />Copied
     {:else}
       <CopyIcon size={16} aria-hidden="true" />Copy
     {/if}

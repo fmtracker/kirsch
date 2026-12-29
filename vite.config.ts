@@ -4,8 +4,20 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite-plus";
 import { imageHosts } from "./src/lib/image-hosts.ts";
 
+/** Each icon comes in six weights, and the site has three: leaving out the others keeps its scripts smaller. */
+const iconWeights = {
+  name: "icon-weights",
+  enforce: "pre" as const,
+  transform: {
+    filter: { id: /phosphor-svelte\/lib\/\w+Icon\.svelte$/ },
+    handler: (code: string) =>
+      code.replace(/\{:else if weight === "(?:light|regular|thin)"\}[^{]*/g, ""),
+  },
+};
+
 export default defineConfig({
   plugins: [
+    iconWeights,
     tailwindcss(),
     sveltekit({
       adapter: adapter(),

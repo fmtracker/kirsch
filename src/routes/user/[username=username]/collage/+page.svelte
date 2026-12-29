@@ -1,6 +1,6 @@
 <script lang="ts">
   import Title from "#lib/components/Title.svelte";
-  import Photo from "@tabler/icons-svelte-runes/icons/photo";
+  import Photo from "phosphor-svelte/lib/ImageIcon";
   import { drawCollage, sideOf } from "#lib/collage.ts";
   import Drawing from "#lib/components/Drawing.svelte";
   import Empty from "#lib/components/Empty.svelte";

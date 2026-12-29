@@ -1,5 +1,5 @@
 <script lang="ts">
-  import ListMusic from "@tabler/icons-svelte-runes/icons/playlist";
+  import ListMusic from "phosphor-svelte/lib/PlaylistIcon";
 
   /** Decoration: the title always stands next to it. */
   type Props = { artists: number[]; class?: string };

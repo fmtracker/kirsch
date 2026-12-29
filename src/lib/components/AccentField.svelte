@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Play from "@tabler/icons-svelte-runes/icons/player-play";
+  import Play from "phosphor-svelte/lib/PlayIcon";
   import { page } from "$app/state";
   import { accentStyle, isColor, readable } from "#lib/accent.ts";
   import { ownImage } from "#lib/people.ts";
@@ -118,7 +118,7 @@
         <span
           class="inline-flex min-h-8 items-center gap-2 rounded-full bg-accent px-3 text-small font-medium text-void"
         >
-          <Play size={16} aria-hidden="true" />A button
+          <Play weight="fill" size={16} aria-hidden="true" />A button
         </span>
         <span class="h-1 min-w-24 flex-1 rounded-full bg-graphite" aria-hidden="true">
           <span class="block h-full w-2/3 rounded-full bg-accent"></span>

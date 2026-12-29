@@ -73,7 +73,7 @@
   {const { name, icon: Mark, steps: Steps } = $derived(serviceOf(service))}
   <section class="card flex flex-col items-start gap-4" aria-labelledby="{service}-title">
     <div class="flex w-full flex-wrap items-center gap-3">
-      <Mark size={28} aria-hidden="true" class="shrink-0 text-white" />
+      <Mark size={28} weight="fill" aria-hidden="true" class="shrink-0 text-white" />
       <div class="min-w-0 flex-1">
         <h2 id="{service}-title">{name}</h2>
         {#if connection}

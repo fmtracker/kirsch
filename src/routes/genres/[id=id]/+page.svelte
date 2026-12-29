@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Tags from "@tabler/icons-svelte-runes/icons/tags";
+  import Tags from "phosphor-svelte/lib/TagIcon";
   import Title from "#lib/components/Title.svelte";
-  import Microphone from "@tabler/icons-svelte-runes/icons/microphone-2";
+  import Microphone from "phosphor-svelte/lib/MicrophoneStageIcon";
   import Backdrop from "#lib/components/Backdrop.svelte";
   import Empty from "#lib/components/Empty.svelte";
   import Genres from "#lib/components/Genres.svelte";

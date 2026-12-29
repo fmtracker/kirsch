@@ -1,11 +1,11 @@
 <script lang="ts">
-  import Play from "@tabler/icons-svelte-runes/icons/player-play";
-  import Disc from "@tabler/icons-svelte-runes/icons/disc";
+  import Play from "phosphor-svelte/lib/PlayIcon";
+  import Disc from "phosphor-svelte/lib/VinylRecordIcon";
   import Title from "#lib/components/Title.svelte";
-  import MapPin from "@tabler/icons-svelte-runes/icons/map-pin";
-  import Music from "@tabler/icons-svelte-runes/icons/music";
-  import Users from "@tabler/icons-svelte-runes/icons/users";
-  import Headphones from "@tabler/icons-svelte-runes/icons/headphones";
+  import MapPin from "phosphor-svelte/lib/MapPinIcon";
+  import Music from "phosphor-svelte/lib/MusicNotesIcon";
+  import Users from "phosphor-svelte/lib/UsersIcon";
+  import Headphones from "phosphor-svelte/lib/HeadphonesIcon";
   import Art from "#lib/components/Art.svelte";
   import Backdrop from "#lib/components/Backdrop.svelte";
   import ArtGrid from "#lib/components/ArtGrid.svelte";
