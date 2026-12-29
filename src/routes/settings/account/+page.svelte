@@ -3,16 +3,12 @@
   import Button from "#lib/components/Button.svelte";
   import Field from "#lib/components/Field.svelte";
   import Head from "#lib/components/Head.svelte";
-  import Notice from "#lib/components/Notice.svelte";
   import SaveBar from "#lib/components/SaveBar.svelte";
   import { Draft } from "#lib/draft.svelte.ts";
 
   let { data, form } = $props();
 
   const draft = new Draft(() => ({ private: data.user.is_private }));
-
-  const failed = (of: string) =>
-    form && "message" in form && "of" in form && form.of === of ? form.message : null;
 </script>
 
 <Head title="Account" description="Your {data.site.name} account." />
@@ -74,11 +70,6 @@
     maxlength={128}
     required
   />
-  {#if failed("password")}
-    <Notice tone="error">{failed("password")}</Notice>
-  {:else if form && "saved" in form && form.saved === "password"}
-    <Notice>Password changed</Notice>
-  {/if}
   <Button type="submit">Change password</Button>
 </form>
 
@@ -108,8 +99,5 @@
     autocomplete="current-password"
     required
   />
-  {#if failed("delete")}
-    <Notice tone="error">{failed("delete")}</Notice>
-  {/if}
   <Button type="submit" variant="danger">Delete my account</Button>
 </form>

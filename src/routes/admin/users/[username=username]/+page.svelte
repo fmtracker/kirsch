@@ -18,7 +18,6 @@
   import { date } from "#lib/format.ts";
   import { nameOf, ownImage } from "#lib/people.ts";
   import Ask from "../../Ask.svelte";
-  import Result from "../../Result.svelte";
   import RoleForm from "../../RoleForm.svelte";
 
   let { data, form } = $props();
@@ -149,7 +148,6 @@
         <Button type="submit" variant="danger">Suspend {person.username}</Button>
       </form>
     {/if}
-    <Result of="moderate" />
   </section>
 {/if}
 
@@ -175,7 +173,6 @@
         Browsers, players and apps lose their access, and have to be connected again.
       </Ask>
     </div>
-    <Result of="access" />
     {#if form && "link" in form && form.link}
       <div class="flex max-w-full flex-col gap-2" role="status">
         <p class="text-white">Copy the link now, it is not shown again.</p>
@@ -271,7 +268,6 @@
       </p>
     </div>
     <RoleForm username={person.username} role={person.role} button="Set role" />
-    <Result of="role" />
   </section>
 
   <section class="card flex flex-col items-start gap-3" aria-labelledby="delete-title">
@@ -301,7 +297,6 @@
           spellcheck="false"
           required
         />
-        <Result of="delete" />
         <Button type="submit" variant="danger">Delete {person.username}</Button>
       </form>
     {/if}

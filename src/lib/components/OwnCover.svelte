@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { toast } from "#lib/toast.ts";
   import { refreshAll } from "$app/navigation";
   import { page } from "$app/state";
   import Button from "./Button.svelte";
@@ -9,22 +10,17 @@
   const open = $derived(page.data.site.features.pictures);
   let file = $state<File | null>(null);
   let preview = $state<string | null>(null);
-  let message = $state("");
-  let failed = $state(false);
   let busy = $state(false);
 
   function choose(event: Event & { currentTarget: HTMLInputElement }) {
     if (preview) URL.revokeObjectURL(preview);
     file = event.currentTarget.files?.[0] ?? null;
     preview = file ? URL.createObjectURL(file) : null;
-    message = "";
   }
 
   async function send(method: "PUT" | "DELETE") {
-    failed = false;
     if (method === "PUT" && file && file.size > 1024 * 1024) {
-      failed = true;
-      message = "A cover is at most 1 MB";
+      toast("A cover is at most 1 MB", "error");
       return;
     }
     busy = true;
@@ -35,11 +31,10 @@
     busy = false;
     if (!response?.ok) {
       const answer: { message?: string } | null = await response?.json().catch(() => null);
-      failed = true;
-      message = answer?.message ?? "Could not reach the site";
+      toast(answer?.message ?? "Could not reach the site", "error");
       return;
     }
-    message = method === "PUT" ? "Your cover is set" : "Your cover is removed";
+    toast(method === "PUT" ? "Your cover is set" : "Your cover is removed");
     if (preview) URL.revokeObjectURL(preview);
     preview = null;
     file = null;
@@ -82,5 +77,4 @@
       <Button variant="ghost" {busy} onclick={() => send("DELETE")}>Remove your cover</Button>
     {/if}
   </div>
-  <p role="status" class={["text-small", failed ? "text-fault" : "text-silver"]}>{message}</p>
 </section>

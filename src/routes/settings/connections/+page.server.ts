@@ -40,18 +40,15 @@ export const actions: Actions = {
     const form = await event.request.formData();
     // Each field names the services it is for.
     const has = (name: string, service: string) => form.getAll(name).includes(service);
-    return attempt(
-      async () => {
-        for (const service of form.getAll("service").map(String)) {
-          await event.locals.femme.changeConnection(service, {
-            shown: has("shown", service),
-            ...(has("can_scrobble", service) ? { scrobbles: has("scrobbles", service) } : {}),
-          });
-        }
-        return { saved: true };
-      },
-      { of: "save" },
-    );
+    return attempt(async () => {
+      for (const service of form.getAll("service").map(String)) {
+        await event.locals.femme.changeConnection(service, {
+          shown: has("shown", service),
+          ...(has("can_scrobble", service) ? { scrobbles: has("scrobbles", service) } : {}),
+        });
+      }
+      return { saved: true };
+    });
   },
   disconnect: async (event) => {
     await requireUser(event);

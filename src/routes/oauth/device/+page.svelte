@@ -3,7 +3,7 @@
   import Consent from "#lib/components/Consent.svelte";
   import Field from "#lib/components/Field.svelte";
   import Head from "#lib/components/Head.svelte";
-  import Notice from "#lib/components/Notice.svelte";
+  import Toast from "#lib/components/Toast.svelte";
 
   let { data, form } = $props();
 
@@ -22,7 +22,7 @@
     </p>
   {:else if data.request}
     <h1>Connect {data.request.name}?</h1>
-    <Consent username={data.username} scope={data.request.scope} message={form?.message}>
+    <Consent username={data.username} scope={data.request.scope}>
       <p>
         <span class="text-white">{data.request.name}</span>, an app by
         <span class="text-white">{data.request.owner}</span>, showed the code
@@ -44,7 +44,7 @@
         required
       />
       {#if data.problem}
-        <Notice tone="error">{data.problem}</Notice>
+        <Toast text={data.problem} />
       {/if}
       <Button type="submit" variant="primary">Continue</Button>
     </form>

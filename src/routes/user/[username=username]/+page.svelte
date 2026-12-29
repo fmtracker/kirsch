@@ -54,7 +54,6 @@
           items={found.items}
           profile={data.profile}
           viewer={data.username}
-          message={(form && "message" in form && form.message) || null}
           now={data.now}
           timeZone={data.timeZone}
         />

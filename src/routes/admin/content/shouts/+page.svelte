@@ -5,14 +5,12 @@
   import { nameOf } from "#lib/people.ts";
   import Ask from "../../Ask.svelte";
   import Older from "../../Older.svelte";
-  import Result from "../../Result.svelte";
 
   let { data } = $props();
 </script>
 
 <Head title="Shouts" description="What people wrote on profiles." />
 
-<Result of="remove" />
 {#if data.shouts.items.length === 0}
   <Empty>No shouts found.</Empty>
 {:else}

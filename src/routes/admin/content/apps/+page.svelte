@@ -6,14 +6,12 @@
   import { nameOf } from "#lib/people.ts";
   import Ask from "../../Ask.svelte";
   import Older from "../../Older.svelte";
-  import Result from "../../Result.svelte";
 
   let { data } = $props();
 </script>
 
 <Head title="Apps" description="Apps that people registered." />
 
-<Result of="remove" />
 {#if data.apps.items.length === 0}
   <Empty>No apps found.</Empty>
 {:else}

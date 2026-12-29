@@ -3,7 +3,6 @@
   import Button from "#lib/components/Button.svelte";
   import Empty from "#lib/components/Empty.svelte";
   import Head from "#lib/components/Head.svelte";
-  import Notice from "#lib/components/Notice.svelte";
   import { date } from "#lib/format.ts";
   import { permissions } from "#lib/scopes.ts";
 
@@ -13,9 +12,6 @@
 <Head title="Apps with access" description="Apps you allowed to use your account." />
 
 <h1>Apps with access</h1>
-{#if form && "message" in form}
-  <Notice tone="error">{form.message}</Notice>
-{/if}
 {#if data.authorizations.length === 0}
   <Empty>No app has access to your account.</Empty>
 {:else}

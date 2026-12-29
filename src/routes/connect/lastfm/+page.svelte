@@ -19,11 +19,7 @@
     </p>
   {:else}
     <h1>Allow this app?</h1>
-    <Consent
-      username={data.username}
-      scope="scrobble read:private"
-      message={form && "message" in form ? form.message : undefined}
-    >
+    <Consent username={data.username} scope="scrobble read:private">
       {#if data.web}
         <p class="text-small text-smoke">You will be sent to</p>
         <p class="text-title text-white">{data.web.host}</p>

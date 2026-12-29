@@ -6,7 +6,7 @@
   import Empty from "#lib/components/Empty.svelte";
   import GenreBubbles from "#lib/components/GenreBubbles.svelte";
   import Head from "#lib/components/Head.svelte";
-  import Notice from "#lib/components/Notice.svelte";
+  import Toast from "#lib/components/Toast.svelte";
   import Pager from "#lib/components/Pager.svelte";
   import PeriodPicker from "#lib/components/PeriodPicker.svelte";
   import RankList from "#lib/components/RankList.svelte";
@@ -50,7 +50,7 @@
   <div class="flex flex-col gap-5">
     <h1>{yours ? "Your genres" : "Genres"}</h1>
     {#if failed}
-      <Notice tone="error">Your own genres could not be loaded. {failed}</Notice>
+      <Toast text="Your own genres could not be loaded. {failed}" />
     {/if}
     {#if yours}
       <PeriodPicker current={data.period} />

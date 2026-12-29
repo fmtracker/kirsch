@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { toast } from "#lib/toast.ts";
   import ToTop from "phosphor-svelte/lib/ArrowLineUpIcon";
   import Up from "phosphor-svelte/lib/ArrowUpIcon";
   import Down from "phosphor-svelte/lib/ArrowDownIcon";
@@ -22,18 +23,16 @@
     "flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-small text-silver hover:bg-ash";
   const tracks = $derived(playlist.tracks);
 
-  let error = $state("");
   let dragged = $state<number | null>(null);
   let over = $state<number | null>(null);
 
   async function change(method: string, track: number, body?: unknown) {
-    error = "";
     document.getElementById(`${id}-${track}`)?.hidePopover();
     try {
       await call(method, `/api/playlists/${playlist.id}/tracks/${track}`, body);
       await refreshAll();
     } catch (cause) {
-      error = messageOf(cause);
+      toast(messageOf(cause), "error");
     }
   }
   const move = (track: number, position: number) => change("PATCH", track, { position });
@@ -46,7 +45,6 @@
   }
 </script>
 
-{#if error}<p class="mb-3 text-small text-fault" role="alert">{error}</p>{/if}
 <ol class="flex flex-col">
   {#each tracks as track, index (track.id)}
     {const places = $derived([

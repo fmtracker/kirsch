@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { toast } from "#lib/toast.ts";
   import { refreshAll } from "$app/navigation";
   import Plus from "phosphor-svelte/lib/PlusIcon";
   import { call, messageOf } from "#lib/api.ts";
@@ -12,7 +13,6 @@
 
   let q = $state("");
   let found = $state<Found[] | null>(null);
-  let error = $state("");
 
   $effect(() => {
     const text = q.trim();
@@ -27,9 +27,9 @@
           "GET",
           `/api/tracks?${new URLSearchParams({ q: text })}`,
         )) as Found[];
-        if (current) [found, error] = [answer, ""];
+        if (current) found = answer;
       } catch (cause) {
-        if (current) error = messageOf(cause);
+        if (current) toast(messageOf(cause), "error");
       }
     }, 200);
     return () => {
@@ -39,12 +39,11 @@
   });
 
   async function add(track: number) {
-    error = "";
     try {
       await call("PUT", `/api/playlists/${playlist}/tracks/${track}`);
       await refreshAll();
     } catch (cause) {
-      error = messageOf(cause);
+      toast(messageOf(cause), "error");
     }
   }
 </script>
@@ -58,7 +57,6 @@
     placeholder="Find tracks to add"
     autocomplete="off"
   />
-  {#if error}<p class="text-small text-fault" role="alert">{error}</p>{/if}
   {#if found}
     <ul class="card" aria-label="Found tracks">
       {#each found as track (track.id)}

@@ -4,6 +4,7 @@
   import Empty from "#lib/components/Empty.svelte";
   import Field from "#lib/components/Field.svelte";
   import Head from "#lib/components/Head.svelte";
+  import Toast from "#lib/components/Toast.svelte";
   import Notice from "#lib/components/Notice.svelte";
   import SaveBar from "#lib/components/SaveBar.svelte";
   import Time from "#lib/components/Time.svelte";
@@ -55,11 +56,7 @@
 {/snippet}
 
 <h1>Connections</h1>
-{#if form && "message" in form && !("of" in form)}
-  <Notice tone="error">{form.message}</Notice>
-{:else if problem}
-  <Notice tone="error">{problem}</Notice>
-{/if}
+{#if problem}<Toast text={problem} />{/if}
 
 {#if !data.site.features.connections}
   <p class="text-cloud">

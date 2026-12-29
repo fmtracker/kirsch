@@ -3,7 +3,7 @@ import { friendly } from "./errors.ts";
 import { FemmeError } from "./femme/client.ts";
 
 /** A form action's work, where femme saying no becomes the form's message. */
-export async function attempt<Done, Kept extends Record<string, string>>(
+export async function attempt<Done, Kept extends Record<string, string> = Record<never, string>>(
   work: () => Promise<Done>,
   kept?: Kept,
 ) {

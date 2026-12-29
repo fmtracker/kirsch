@@ -2,17 +2,15 @@
   import { enhance } from "$app/forms";
   import Button from "./Button.svelte";
   import Field from "./Field.svelte";
-  import Notice from "./Notice.svelte";
 
   type Props = {
     action: string;
     save: string;
     playlist?: { title: string; description: string | null; is_private: boolean };
-    message: string | null;
     oncancel: () => void;
     ondone?: () => void;
   };
-  let { action, save, playlist, message, oncancel, ondone }: Props = $props();
+  let { action, save, playlist, oncancel, ondone }: Props = $props();
 
   const id = $props.id();
   let busy = $state(false);
@@ -57,7 +55,6 @@
       Only you and the people you invite can see it
     </span>
   </label>
-  {#if message}<Notice tone="error">{message}</Notice>{/if}
   <div class="flex justify-end gap-2">
     <Button variant="ghost" onclick={oncancel}>Cancel</Button>
     <Button type="submit" variant="secondary" {busy}>{save}</Button>

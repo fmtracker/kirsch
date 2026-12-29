@@ -2,7 +2,6 @@
   import { enhance } from "$app/forms";
   import Button from "#lib/components/Button.svelte";
   import Field from "#lib/components/Field.svelte";
-  import Notice from "#lib/components/Notice.svelte";
 
   let { data, form } = $props();
 
@@ -28,9 +27,6 @@
       };
     })}
   >
-    {#if form}
-      <Notice tone="error">{form.message}</Notice>
-    {/if}
     <Field
       label="New password"
       name="new"

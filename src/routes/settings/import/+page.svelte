@@ -6,7 +6,7 @@
   import Confirm from "#lib/components/Confirm.svelte";
   import Copy from "#lib/components/Copy.svelte";
   import Head from "#lib/components/Head.svelte";
-  import Notice from "#lib/components/Notice.svelte";
+  import { toast } from "#lib/toast.ts";
   import { count, date, plural } from "#lib/format.ts";
 
   let { data, form } = $props();
@@ -15,12 +15,9 @@
   const running = $derived(data.imports.some((entry) => entry.finished_at === null));
 
   let progress = $state<number | null>(null);
-  let message = $state("");
-  let failed = $state(false);
   let large = $state(false);
   let over = $state(false);
   let confirm = $state<Confirm>();
-  let undone = $state("");
 
   // The worker does the import; the list is asked again until it is done.
   $effect(() => {
@@ -36,9 +33,10 @@
   /** `fetch` cannot report how far an upload is. */
   function upload(file: File) {
     large = file.size > limit;
-    failed = large;
-    message = large ? `${file.name} is larger than 32 MB. Split it and send the pieces.` : "";
-    if (large) return;
+    if (large) {
+      toast(`${file.name} is larger than 32 MB. Split it and send the pieces.`, "error");
+      return;
+    }
     progress = 0;
     const request = new XMLHttpRequest();
     request.open("POST", "/api/imports");
@@ -48,15 +46,14 @@
     request.onloadend = async () => {
       progress = null;
       if (request.status === 202) {
-        message = `${file.name} is uploaded. The import runs now.`;
+        toast(`${file.name} is uploaded. The import runs now.`);
         await invalidate("app:imports");
         return;
       }
-      failed = true;
       try {
-        message = (JSON.parse(request.responseText) as { message: string }).message;
+        toast((JSON.parse(request.responseText) as { message: string }).message, "error");
       } catch {
-        message = "The upload did not finish";
+        toast("The upload did not finish", "error");
       }
     };
     request.send(file);
@@ -83,7 +80,7 @@
       ?.json()
       .catch(() => null);
     if (!response?.ok) throw new Error(answer?.message ?? "Could not reach the site");
-    undone = `${plural(answer?.deleted ?? 0, "play")} removed`;
+    toast(`${plural(answer?.deleted ?? 0, "play")} removed`);
     await refreshAll();
   }
 </script>
@@ -155,9 +152,6 @@
         <span class="tabular-nums">{progress}%</span>
       </label>
     {/if}
-    {#if message}
-      <Notice tone={failed ? "error" : "info"}>{message}</Notice>
-    {/if}
     {#if large}
       <p class="text-small text-cloud">
         A file with one object or row per line can be split like this:
@@ -219,9 +213,6 @@
 
 <section class="card flex flex-col gap-3">
   <h2>Imports</h2>
-  {#if form && "message" in form}
-    <Notice tone="error">{form.message}</Notice>
-  {/if}
   {#if data.imports.length === 0}
     <p class="text-cloud">Nothing imported yet.</p>
   {:else}
@@ -249,9 +240,6 @@
     </ul>
     <div class="flex flex-wrap items-center gap-3">
       <Button variant="danger" onclick={() => confirm?.open()}>Undo all imports</Button>
-      {#if undone}
-        <span class="text-small" role="status">{undone}</span>
-      {/if}
     </div>
     <Confirm
       bind:this={confirm}

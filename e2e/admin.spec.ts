@@ -37,7 +37,7 @@ test("admins see the numbers, and give and take roles", async ({ page, request }
   await expect(page.getByRole("alert")).toContainText("No such user");
   await sure(page, `Remove ${name}`, "Take the role");
   // femme keeps the last owner.
-  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.getByRole("alert").last()).not.toContainText("No such user");
   await expect(page).toHaveURL(/\/admin\/admins$/);
   await page.getByLabel("Username").fill(other.username);
   await page.getByRole("button", { name: "Add admin" }).click();

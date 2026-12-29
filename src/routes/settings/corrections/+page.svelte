@@ -3,7 +3,6 @@
   import Button from "#lib/components/Button.svelte";
   import Field from "#lib/components/Field.svelte";
   import Head from "#lib/components/Head.svelte";
-  import Notice from "#lib/components/Notice.svelte";
   import Select from "#lib/components/Select.svelte";
 
   let { data, form } = $props();
@@ -66,11 +65,6 @@
       {/if}
     </fieldset>
   </div>
-  {#if failed}
-    <Notice tone="error">{failed.message}</Notice>
-  {:else if form && "added" in form}
-    <Notice>Correction added</Notice>
-  {/if}
   <div><Button type="submit">Add correction</Button></div>
 </form>
 

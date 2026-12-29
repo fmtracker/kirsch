@@ -22,10 +22,9 @@ export const load: PageServerLoad = async (event) => {
   };
 };
 
-/** An action with one request, which says what it did in the part `of` of the page. */
+/** An action with one request, which says what it did. */
 const act =
   (
-    of: string,
     done: string,
     role: Role,
     work: (femme: Femme, username: string, form: FormData) => Promise<void>,
@@ -33,13 +32,10 @@ const act =
   async (event: RequestEvent) => {
     await requireAdmin(event, role);
     const form = await event.request.formData();
-    return attempt(
-      async () => {
-        await work(event.locals.femme, event.params.username, form);
-        return { of, done };
-      },
-      { of },
-    );
+    return attempt(async () => {
+      await work(event.locals.femme, event.params.username, form);
+      return { done };
+    });
   };
 
 export const actions: Actions = {
@@ -58,31 +54,26 @@ export const actions: Actions = {
     if (username !== undefined) redirect(303, `/admin/users/${username}`);
     return { saved: true };
   },
-  avatar: act("moderate", "The avatar is removed", "moderator", (femme, username) =>
+  avatar: act("The avatar is removed", "moderator", (femme, username) =>
     femme.adminRemovePicture(username, "avatar"),
   ),
-  banner: act("moderate", "The banner is removed", "moderator", (femme, username) =>
+  banner: act("The banner is removed", "moderator", (femme, username) =>
     femme.adminRemovePicture(username, "banner"),
   ),
-  suspend: act("moderate", "The account is suspended", "moderator", (femme, username, form) =>
+  suspend: act("The account is suspended", "moderator", (femme, username, form) =>
     femme.suspendUser(username, field(form, "reason")),
   ),
-  unsuspend: act("moderate", "The suspension is lifted", "moderator", (femme, username) =>
+  unsuspend: act("The suspension is lifted", "moderator", (femme, username) =>
     femme.unsuspendUser(username),
   ),
-  signOut: act("access", "Signed out everywhere", "owner", (femme, username) =>
-    femme.signOutUser(username),
-  ),
+  signOut: act("Signed out everywhere", "owner", (femme, username) => femme.signOutUser(username)),
   reset: async (event) => {
     await requireAdmin(event, "owner");
-    return attempt(
-      async () => {
-        const { token, expires_at } = await event.locals.femme.makeReset(event.params.username);
-        // Shown this once; femme keeps only its hash.
-        return { of: "access", link: `${event.url.origin}/reset/${token}`, expires_at };
-      },
-      { of: "access" },
-    );
+    return attempt(async () => {
+      const { token, expires_at } = await event.locals.femme.makeReset(event.params.username);
+      // Shown this once; femme keeps only its hash.
+      return { link: `${event.url.origin}/reset/${token}`, expires_at };
+    });
   },
   role: changeRole,
   delete: async (event) => {
@@ -90,13 +81,10 @@ export const actions: Actions = {
     const { username } = event.params;
     const typed = field(await event.request.formData(), "username");
     if (typed.toLowerCase() !== username.toLowerCase())
-      return fail(400, { of: "delete", message: `Type ${username} to confirm` });
-    const failed = await attempt(
-      async () => {
-        await event.locals.femme.adminDeleteUser(username);
-      },
-      { of: "delete" },
-    );
+      return fail(400, { message: `Type ${username} to confirm` });
+    const failed = await attempt(async () => {
+      await event.locals.femme.adminDeleteUser(username);
+    });
     if (failed) return failed;
     redirect(303, "/admin/users");
   },

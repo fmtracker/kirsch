@@ -1,15 +1,20 @@
 <script lang="ts">
   import "../app.css";
   import { invalidate, onNavigate } from "$app/navigation";
+  import { page } from "$app/state";
   import { onMount } from "svelte";
   import Footer from "#lib/components/Footer.svelte";
   import Header from "#lib/components/Header.svelte";
   import Notice from "#lib/components/Notice.svelte";
   import PersonCard from "#lib/components/PersonCard.svelte";
   import IconContext from "phosphor-svelte/lib/IconContext";
+  import Toast from "#lib/components/Toast.svelte";
   import { animatePopups } from "#lib/popups.ts";
 
   let { data, children } = $props();
+
+  /** What the action of a form has to say: `message` when it failed, `done` when it did not. */
+  const answer = $derived(page.form as { message?: string; done?: string } | null);
 
   onMount(() => {
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -55,6 +60,13 @@
   {/if}
   <Header user={data.me} />
   <main class="page min-h-[60vh] py-6">
+    {#key page.form}
+      {#if answer?.message}
+        <Toast text={answer.message} />
+      {:else if answer?.done}
+        <Toast tone="info" text={answer.done} />
+      {/if}
+    {/key}
     {@render children()}
   </main>
   <Footer username={data.username} />

@@ -70,6 +70,6 @@ export const actions: Actions = {
       if (!(error instanceof FemmeError)) throw error;
       return fail(error.status, { ...values, message: friendly(error) });
     }
-    return { added: true };
+    return { done: "Added" };
   },
 };

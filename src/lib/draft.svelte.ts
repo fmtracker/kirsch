@@ -1,4 +1,5 @@
 import type { SubmitFunction } from "$app/forms";
+import { toast } from "./toast.ts";
 
 /**
  * What someone changed in a form of settings and did not save yet. Only the changes are kept, so
@@ -7,8 +8,6 @@ import type { SubmitFunction } from "$app/forms";
 export class Draft<Values extends Record<string, string | boolean>> {
   changes = $state<Partial<Values>>({});
   busy = $state(false);
-  saved = $state(false);
-  error = $state("");
   readonly #stored: () => Values;
 
   constructor(stored: () => Values) {
@@ -26,25 +25,21 @@ export class Draft<Values extends Record<string, string | boolean>> {
 
   reset = () => {
     this.changes = {};
-    this.error = "";
   };
 
   /** For `enhance` of the form. */
   submit: SubmitFunction = () => {
     const sent = { ...this.changes };
     this.busy = true;
-    this.error = "";
     return async ({ result, update }) => {
       await update({ reset: false });
       this.busy = false;
-      if (result.type === "failure") this.error = String(result.data?.message ?? "");
       if (result.type !== "success") return;
       // What was typed while it was saving is still a change.
       this.changes = Object.fromEntries(
         Object.entries(this.changes).filter(([key, value]) => value !== sent[key]),
       ) as Partial<Values>;
-      this.saved = true;
-      setTimeout(() => (this.saved = false), 2500);
+      toast("Saved");
     };
   };
 }

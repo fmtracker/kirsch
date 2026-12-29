@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { toast } from "#lib/toast.ts";
   import { tip } from "#lib/tip.ts";
   import Heart from "phosphor-svelte/lib/HeartIcon";
 
@@ -13,19 +14,17 @@
 
   // What the server said, until this button says otherwise.
   let shown = $derived(loved);
-  let error = $state("");
 
   async function toggle() {
     const next = !shown;
     shown = next;
-    error = "";
     const response = await fetch(`/api/loves/${kind}/${id}`, {
       method: next ? "PUT" : "DELETE",
     }).catch(() => null);
     if (response?.ok) return;
     shown = !next;
     const body: { message?: string } | null = await response?.json().catch(() => null);
-    error = body?.message ?? "Could not reach the site";
+    toast(body?.message ?? "Could not reach the site", "error");
   }
 </script>
 
@@ -45,7 +44,4 @@
     <Heart size={18} weight={shown ? "fill" : undefined} aria-hidden="true" />
     {#if label}{shown ? "Loved" : "Love"}{/if}
   </button>
-  {#if error}
-    <span class="text-caption text-fault" role="alert">{error}</span>
-  {/if}
 </span>

@@ -5,7 +5,6 @@
   import Head from "#lib/components/Head.svelte";
   import Ask from "../Ask.svelte";
   import Person from "../Person.svelte";
-  import Result from "../Result.svelte";
   import RoleForm from "../RoleForm.svelte";
 
   let { data } = $props();
@@ -15,8 +14,6 @@
 
 <h1>Admins</h1>
 <p>Moderators suspend users and remove what they wrote. Owners may do everything here.</p>
-
-<Result of="role" />
 
 <ul class="card flex flex-col gap-4" aria-label="Admins">
   {#each data.admins as admin (admin.username)}

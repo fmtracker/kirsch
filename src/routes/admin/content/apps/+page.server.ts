@@ -14,12 +14,9 @@ export const actions: Actions = {
   remove: async (event) => {
     await requireAdmin(event, "moderator");
     const id = Number(field(await event.request.formData(), "id"));
-    return attempt(
-      async () => {
-        await event.locals.femme.adminDeleteApp(id);
-        return { of: "remove", done: "The app is removed" };
-      },
-      { of: "remove" },
-    );
+    return attempt(async () => {
+      await event.locals.femme.adminDeleteApp(id);
+      return { done: "The app is removed" };
+    });
   },
 };

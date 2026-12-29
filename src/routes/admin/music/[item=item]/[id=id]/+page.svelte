@@ -5,7 +5,6 @@
   import Head from "#lib/components/Head.svelte";
   import { plural } from "#lib/format.ts";
   import Ask from "../../../Ask.svelte";
-  import Result from "../../../Result.svelte";
   import ItemForm from "./ItemForm.svelte";
 
   let { data } = $props();
@@ -58,7 +57,6 @@
     >
       What MusicBrainz knows replaces the details, also those an admin set.
     </Ask>
-    <Result of="lookup" />
   </section>
 {/if}
 
@@ -192,7 +190,6 @@
         The one that is found automatically shows again.
       </Ask>
     {/if}
-    <Result of="picture" />
   </section>
 {/if}
 
@@ -201,7 +198,6 @@
     <h2 id="names-title">Other names</h2>
     <p class="text-small text-cloud">Plays with these names count for this {word}.</p>
   </div>
-  <Result of="names" />
   {#if item.other_names.length === 0}
     <p class="text-small text-smoke">None.</p>
   {:else}
@@ -249,7 +245,6 @@
     />
     <Button type="submit">Find</Button>
   </form>
-  <Result of="merge" />
   {#if data.targets}
     <ul class="flex flex-col gap-2" aria-label="Found {data.kind}">
       {#each data.targets as target (target.id)}
