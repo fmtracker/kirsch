@@ -11,10 +11,12 @@ test("a profile nobody arranged has the last plays up in place of a missing text
 
 test("blocks and widths this site does not know are left out", () => {
   const stored = [
-    { type: "shouts", width: "narrow" },
-    { type: "hologram", width: "full" },
-    { type: "constructor", width: "full" },
-    { type: "shelf", width: "huge" },
+    { type: "shouts", width: "narrow", visibility: "everyone" as const },
+    { type: "hologram", width: "full", visibility: "everyone" as const },
+    { type: "constructor", width: "full", visibility: "everyone" as const },
+    { type: "shelf", width: "huge", visibility: "everyone" as const },
   ];
-  expect(layoutOf(stored, true)).toEqual([{ type: "shouts", width: "narrow" }]);
+  expect(layoutOf(stored, true)).toEqual([
+    { type: "shouts", width: "narrow", visibility: "everyone" as const },
+  ]);
 });

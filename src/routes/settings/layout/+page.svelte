@@ -2,6 +2,8 @@
   import Back from "phosphor-svelte/lib/ArrowLeftIcon";
   import Forward from "phosphor-svelte/lib/ArrowRightIcon";
   import Grip from "phosphor-svelte/lib/DotsSixVerticalIcon";
+  import Eye from "phosphor-svelte/lib/EyeIcon";
+  import EyeSlash from "phosphor-svelte/lib/EyeSlashIcon";
   import Plus from "phosphor-svelte/lib/PlusIcon";
   import X from "phosphor-svelte/lib/XIcon";
   import { tick } from "svelte";
@@ -30,7 +32,7 @@
 
   // A draft holds texts, so the layout is one.
   const write = (layout: Placed[]) =>
-    JSON.stringify(layout.map(({ type, width }) => ({ type, width })));
+    JSON.stringify(layout.map(({ type, width, visibility }) => ({ type, width, visibility })));
   const draft = new Draft(() => ({ layout: write(layoutOf(data.layout, data.hasAbout)) }));
   const usual = $derived(write(standard(data.hasAbout)));
   const layout = $derived(JSON.parse(draft.now.layout) as Placed[]);
@@ -41,6 +43,10 @@
 
   function set(next: Placed[]) {
     draft.changes.layout = write(next);
+  }
+
+  function change(type: BlockType, to: Partial<Placed>) {
+    set(layout.map((block) => (block.type === type ? { ...block, ...to } : block)));
   }
 
   function move(from: number, to: number) {
@@ -76,13 +82,22 @@
   or use the arrows, and choose how wide each one is. A row that is not full is stretched to fill
   it, and on a phone every block has a row of its own.
 </p>
+<p>
+  The eye keeps a block to yourself. Your pins, about text, shouts, loved tracks and list of
+  playlists are then closed to others everywhere, until you open or remove the block or go back to
+  the standard layout. A public playlist still opens by its own link. Blocks made from your plays,
+  such as Top artists, only leave your profile: others still find those numbers in your library and
+  report. To hide your plays too,
+  <a class="link" href="/settings/account">make the profile private</a>.
+</p>
 
 <form method="POST" class="flex flex-col gap-8" {@attach enhance(draft.submit)}>
   <!-- The usual one is not kept, so that it goes on fitting the profile. -->
   <input type="hidden" name="layout" value={draft.now.layout === usual ? "[]" : draft.now.layout} />
   <ol class="blocks gap-y-5!" aria-label="Blocks of your profile">
-    {#each layout as { type, width }, index (type)}
+    {#each layout as { type, width, visibility }, index (type)}
       {const { name, icon: Mark } = $derived(blocks[type])}
+      {const mine = $derived(visibility === "me")}
       <li
         id="{id}-{type}"
         style:--share={widths[width].share}
@@ -115,6 +130,20 @@
           />
           <Mark size={20} class="shrink-0 text-smoke" aria-hidden="true" />
           <span class="min-w-0 flex-1 truncate text-white">{name}</span>
+          {#if mine}<span class="shrink-0 text-small text-smoke">Only you</span>{/if}
+          <button
+            type="button"
+            class={button}
+            aria-pressed={mine}
+            aria-label="Only you see {name}"
+            onclick={() => change(type, { visibility: mine ? "everyone" : "me" })}
+          >
+            {#if mine}
+              <EyeSlash size={18} aria-hidden="true" />
+            {:else}
+              <Eye size={18} aria-hidden="true" />
+            {/if}
+          </button>
           <button
             type="button"
             class={button}
@@ -136,9 +165,7 @@
                   "min-h-9 min-w-9 rounded-full px-2 text-small tabular-nums",
                   size === width ? "bg-ash text-white" : "text-smoke hover:bg-ash hover:text-white",
                 ]}
-                onclick={() =>
-                  set(layout.map((block) => (block.type === type ? { type, width: size } : block)))
-                }
+                onclick={() => change(type, { width: size })}
               >
                 {widths[size].short}
               </button>
@@ -176,7 +203,10 @@
       <h2 id="{id}-more">Add a block</h2>
       <div class="flex flex-wrap gap-2">
         {#each missing as type (type)}
-          <Button small onclick={() => set([...layout, { type, width: "full" }])}>
+          <Button
+            small
+            onclick={() => set([...layout, { type, width: "full", visibility: "everyone" }])}
+          >
             <Plus weight="bold" size={16} aria-hidden="true" />{blocks[type].name}
           </Button>
         {/each}

@@ -63,3 +63,47 @@ test("a profile is put together from blocks, and goes back to the standard one",
   await page.goto(profile);
   await expect(headings(page)).toHaveCount(6);
 });
+
+test("a block only its user sees is marked for them and gone for everyone else", async ({
+  page,
+  request,
+  browser,
+}) => {
+  const account = await newAccount(request);
+  await play(request, account, [
+    { artist: "Portishead", title: "Roads", album: "Dummy", ago: 7200 },
+  ]);
+  await signedIn(page, account);
+  const profile = `/user/${account.username}`;
+
+  await page.goto("/settings/layout");
+  await page.waitForLoadState("networkidle").catch(() => {});
+  for (const name of ["Shouts", "In numbers"]) {
+    const eye = page.getByRole("button", { name: `Only you see ${name}` });
+    await eye.click();
+    await expect(eye).toHaveAttribute("aria-pressed", "true");
+  }
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByRole("button", { name: "Save changes" })).toHaveCount(0);
+  // It is still so after a reload.
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Only you see Shouts" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.screenshot({ path: `/tmp/eye-${test.info().project.name}.png`, fullPage: true });
+
+  await page.goto(profile);
+  await expect(headings(page).filter({ hasText: "Shouts" })).toContainText("Only you see this");
+  await expect(page.getByText("Only you see this")).toHaveCount(2);
+  await page.screenshot({ path: `/tmp/mine-${test.info().project.name}.png`, fullPage: true });
+
+  const visitor = await browser.newContext();
+  const other = await visitor.newPage();
+  await other.goto(new URL(profile, page.url()).href);
+  await expect(headings(other).filter({ hasText: "Last plays" })).toBeVisible();
+  await expect(headings(other).filter({ hasText: "Shouts" })).toHaveCount(0);
+  await expect(other.getByText("Longest streak")).toHaveCount(0);
+  await expect(other.getByText("Only you see this")).toHaveCount(0);
+  await visitor.close();
+});

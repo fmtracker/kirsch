@@ -42,6 +42,9 @@
 
   /** The one that has the choice of the period, which stands above all it counts for. */
   const firstTimed = $derived(data.layout.find(({ type }) => isTimed(type))?.type);
+  const mine = $derived(
+    new Set(data.layout.filter((block) => block.visibility === "me").map((block) => block.type)),
+  );
   const quiet = $derived(data.summary?.plays === 0);
 
   function hasContent(type: BlockType): boolean {
@@ -64,7 +67,11 @@
 
 {#snippet heading(type: BlockType, href?: string, more?: string)}
   <div class="flex items-baseline justify-between gap-3">
-    <Title icon={blocks[type].icon}>{blocks[type].name}</Title>
+    <Title icon={blocks[type].icon}>
+      {blocks[type].name}{#if mine.has(type)}
+        <span class="ml-1 text-small text-smoke">Only you see this</span>
+      {/if}
+    </Title>
     {#if href}<a class="link shrink-0 text-small" {href}>{more}</a>{/if}
   </div>
 {/snippet}
@@ -110,6 +117,8 @@
 
 {#snippet part(type: BlockType)}
   {#if type === "stats" && data.summary}
+    <!-- The only block without a heading to say it. -->
+    {#if mine.has(type)}<p class="text-small text-smoke">Only you see this</p>{/if}
     {@render stats(data.summary)}
   {:else if type === "plays" && data.profile.plays === 0}
     {@render noPlays()}
@@ -252,5 +261,7 @@
       {/if}
       {#if !isTimed(type) || !quiet}{@render part(type)}{/if}
     </div>
+  {:else}
+    <Empty>{data.own ? "Nothing shows here yet." : `${name} shows nothing here.`}</Empty>
   {/each}
 </div>

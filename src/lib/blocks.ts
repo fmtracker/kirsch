@@ -46,27 +46,31 @@ export const widths = {
 };
 export type Width = keyof typeof widths;
 
-export type Placed = { type: BlockType; width: Width };
+/** With `me`, nobody but the owner of the profile gets the block. */
+export type Placed = { type: BlockType; width: Width; visibility: "everyone" | "me" };
 
 export const isTimed = (type: BlockType) => "timed" in blocks[type];
 
 /** The profile of whoever has not arranged it. Without a text about them, the last plays stand there. */
-export const standard = (hasAbout: boolean): Placed[] => [
-  { type: "song", width: "full" },
-  { type: "shelf", width: "full" },
-  { type: hasAbout ? "about" : "plays", width: "wide" },
-  { type: "shouts", width: "narrow" },
-  { type: "stats", width: "full" },
-  { type: "artists", width: "full" },
-  { type: "albums", width: "full" },
-  { type: "tracks", width: "half" },
-  { type: "clock", width: "half" },
-  ...(hasAbout ? [{ type: "plays", width: "full" } as const] : []),
-];
+export const standard = (hasAbout: boolean): Placed[] =>
+  (
+    [
+      { type: "song", width: "full" },
+      { type: "shelf", width: "full" },
+      { type: hasAbout ? "about" : "plays", width: "wide" },
+      { type: "shouts", width: "narrow" },
+      { type: "stats", width: "full" },
+      { type: "artists", width: "full" },
+      { type: "albums", width: "full" },
+      { type: "tracks", width: "half" },
+      { type: "clock", width: "half" },
+      ...(hasAbout ? [{ type: "plays", width: "full" } as const] : []),
+    ] satisfies Omit<Placed, "visibility">[]
+  ).map((block) => ({ ...block, visibility: "everyone" }));
 
 /** The blocks of a profile as femme has them. It may know some that this site does not yet. */
 export const layoutOf = (
-  stored: { type: string; width: string }[] | null,
+  stored: { type: string; width: string; visibility: "everyone" | "me" }[] | null,
   hasAbout: boolean,
 ): Placed[] =>
   stored?.filter(
