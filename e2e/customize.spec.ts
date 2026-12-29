@@ -118,6 +118,48 @@ test("a picture is saved as it was cropped", async ({ page, request }) => {
   expect(color[1]).toBeLessThan(60);
 });
 
+/** Two frames of one pixel, red and blue. */
+const moving = Buffer.from(
+  "47494638396101000100800000ff00000000ff21ff0b4e45545343415045322e30030100000021f904000a0000002c0000000001000100000202440100" +
+    "21f904000a0000002c00000000010001000002024c01003b",
+  "hex",
+);
+
+test("a moving picture keeps moving, but not for whoever asked for less", async ({
+  page,
+  request,
+}) => {
+  const account = await newAccount(request);
+  await signedIn(page, account);
+  await page.goto("/settings/profile");
+  await page.waitForLoadState("networkidle").catch(() => {});
+  const file = { name: "moving.gif", mimeType: "image/gif", buffer: moving };
+  await page.getByLabel("Choose avatar").setInputFiles({
+    ...file,
+    buffer: Buffer.concat([moving, Buffer.alloc(2_000_000)]),
+  });
+  await expect(page.getByText("An animated picture is at most 1.9 MB")).toBeVisible();
+  // There is no dialog, as nothing is cropped.
+  await page.getByLabel("Choose avatar").setInputFiles(file);
+  await expect(page.getByLabel("Change avatar")).toBeAttached();
+  await page.getByLabel("Choose banner").setInputFiles(file);
+  await expect(page.getByLabel("Change banner")).toBeAttached();
+
+  await page.goto(`/user/${account.username}`);
+  const [backdrop, banner, avatar] = [0, 1, 2].map((i) => page.locator("main header img").nth(i));
+  const path = (await avatar!.getAttribute("src"))!;
+  const served = await page.request.get(path);
+  expect(served.headers()["content-type"]).toBe("image/gif");
+  expect(await served.body()).toEqual(moving);
+  await expect(banner!).toHaveAttribute("src", /^\/art\/profiles\//);
+  await expect(backdrop!).toHaveAttribute("src", /^data:image\/webp/);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await expect(avatar!).toHaveAttribute("src", /^data:image\/webp/);
+  await expect(banner!).toHaveAttribute("src", /^data:image\/webp/);
+});
+
 test("leaving settings asks about what is not saved", async ({ page, request }) => {
   const account = await newAccount(request);
   await signedIn(page, account);

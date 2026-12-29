@@ -1,5 +1,6 @@
 <script lang="ts">
   import { ownImage } from "#lib/people.ts";
+  import { still } from "#lib/picture.ts";
 
   type Props =
     | { kind: "albums" | "artists" | "tracks"; id: number }
@@ -21,5 +22,11 @@
   class="pointer-events-none absolute -top-28 -bottom-16 left-1/2 -z-10 w-screen -translate-x-1/2 overflow-hidden mask-b-from-30% mask-b-to-100%"
   aria-hidden="true"
 >
-  <img {src} alt="" class="h-full w-full scale-125 object-cover opacity-30 blur-3xl saturate-150" />
+  <!-- Blurring each frame of a moving banner would keep the computer busy. -->
+  <img
+    {@attach "image" in props && still(true)}
+    {src}
+    alt=""
+    class="h-full w-full scale-125 object-cover opacity-30 blur-3xl saturate-150"
+  />
 </div>

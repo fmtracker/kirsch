@@ -26,6 +26,7 @@
   import { accentStyle } from "#lib/accent.ts";
   import { count, date, listeningTime } from "#lib/format.ts";
   import { nameOf, ownImage } from "#lib/people.ts";
+  import { still } from "#lib/picture.ts";
   import { serviceOf } from "#lib/services.ts";
 
   let { data, children } = $props();
@@ -64,6 +65,7 @@
     {#if profile.banner}
       <Backdrop image={profile.banner} />
       <img
+        {@attach still()}
         src={ownImage(profile.banner)}
         alt=""
         class="h-28 w-full rounded-xl object-cover sm:aspect-5/1 sm:h-auto"

@@ -4,8 +4,9 @@
   import Trash from "@tabler/icons-svelte-runes/icons/trash";
   import { refreshAll } from "$app/navigation";
   import { page } from "$app/state";
+  import { fileSize } from "#lib/format.ts";
   import { ownImage, type Person } from "#lib/people.ts";
-  import { colorOf, type PictureKind } from "#lib/picture.ts";
+  import { colorOf, isAnimated, type PictureKind, still } from "#lib/picture.ts";
   import Avatar from "./Avatar.svelte";
   import Cropper from "./Cropper.svelte";
 
@@ -18,13 +19,25 @@
   let chosen = $state.raw<{ kind: PictureKind; image: ImageBitmap } | null>(null);
 
   const open = $derived(page.data.site.features.pictures);
+  const most = $derived(page.data.site.limits.picture_bytes);
   const badge = "absolute grid size-8 place-items-center rounded-full shadow-raised";
 
   async function choose(kind: PictureKind, file: File) {
     const image = await createImageBitmap(file).catch(() => null);
     failed = !image;
     message = image ? "" : "This is not an image your browser can read";
-    if (image) chosen = { kind, image };
+    if (!image) return;
+    if (!isAnimated(new Uint8Array(await file.arrayBuffer()))) {
+      chosen = { kind, image };
+      return;
+    }
+    image.close();
+    if (file.size > most) {
+      failed = true;
+      message = `An animated picture is at most ${fileSize(most)}, and this one is ${fileSize(file.size)}`;
+      return;
+    }
+    await send(kind, file);
   }
 
   async function send(kind: PictureKind, body: Blob | null) {
@@ -74,7 +87,12 @@
       {#if kind === "avatar"}
         <Avatar person={user} size={96} class="align-top" />
       {:else if current}
-        <img src={ownImage(current)} alt="" class="aspect-4/1 w-full rounded-xl object-cover" />
+        <img
+          {@attach still()}
+          src={ownImage(current)}
+          alt=""
+          class="aspect-4/1 w-full rounded-xl object-cover"
+        />
       {:else}
         <span
           class="flex aspect-4/1 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-fog bg-carbon text-small text-cloud group-hover:border-cloud group-hover:text-white max-sm:pl-20"
@@ -131,6 +149,12 @@
     {@render picture("banner")}
     {@render picture("avatar")}
   </div>
+  {#if open}
+    <p class="text-caption text-smoke">
+      An animated GIF, WebP or PNG of up to {fileSize(most)} keeps moving. It is not cropped, so its
+      middle shows.
+    </p>
+  {/if}
   <p role="status" class={["text-caption", failed && message ? "text-fault" : "text-smoke"]}>
     {message ||
       (open

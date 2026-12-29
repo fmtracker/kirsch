@@ -29,7 +29,7 @@ export const builtIn: Site = {
     about_length: 10_000,
     playlist_tracks: 1000,
     playlist_members: 50,
-    picture_bytes: 1024 * 1024,
+    picture_bytes: 2_000_000,
   },
 };
 

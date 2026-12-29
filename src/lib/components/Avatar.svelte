@@ -1,5 +1,6 @@
 <script lang="ts">
   import { nameOf, ownImage, type Person } from "#lib/people.ts";
+  import { still } from "#lib/picture.ts";
 
   /** Decoration: the name always stands next to it. */
   type Props = { person: Person; size: number; class?: string };
@@ -18,6 +19,7 @@
 >
   {#if person.avatar}
     <img
+      {@attach still()}
       src={ownImage(person.avatar)}
       alt=""
       width={size}
