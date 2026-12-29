@@ -16,15 +16,38 @@
   import NowPlaying from "#lib/components/NowPlaying.svelte";
   import Stat from "#lib/components/Stat.svelte";
   import Tabs from "#lib/components/Tabs.svelte";
-  import { accentStyle } from "#lib/accent.ts";
+  import { accentStyle, livingStyle } from "#lib/accent.ts";
   import { count, date, listeningTime } from "#lib/format.ts";
   import { nameOf, ownImage } from "#lib/people.ts";
-  import { still } from "#lib/picture.ts";
+  import { coverOf, firstColorOf, still } from "#lib/picture.ts";
+  import type { NowPlaying as Listen } from "#lib/server/femme/schemas.ts";
   import { serviceOf } from "#lib/services.ts";
 
   let { data, children } = $props();
 
   const profile = $derived(data.profile);
+
+  // Until the page has heard what plays, what it was loaded with counts.
+  let heard = $state.raw<Listen | null>(null);
+  const play = $derived(heard ?? profile.now_playing ?? profile.last_played);
+  const covers = $derived.by(() => {
+    if (profile.accent_from === "week")
+      return data.week.map((id) => `/art/albums/${id}?size=small`);
+    return profile.accent_from === "cover" && play ? [coverOf(play)] : [];
+  });
+  // As one text, so that the same covers loaded again do not count as new.
+  const from = $derived(covers.join("\n"));
+  let living = $state.raw<string | null>(null);
+  $effect(() => {
+    let stale = false;
+    // The last colour stays until the next one is known.
+    void firstColorOf(from ? from.split("\n") : []).then((color) => {
+      if (!stale) living = color;
+    });
+    return () => {
+      stale = true;
+    };
+  });
   const time = $derived(
     listeningTime(profile.listening_ms, profile.unknown_duration_plays, profile.plays),
   );
@@ -53,18 +76,29 @@
   );
 </script>
 
-<div class="flex flex-col gap-8" style={accentStyle(profile.accent_color)}>
+<div
+  class={["flex flex-col gap-8", profile.accent_from && "living"]}
+  style={
+    profile.accent_from
+      ? livingStyle(living ?? data.site.accent)
+      : accentStyle(profile.accent_color)
+  }
+>
   <header class="relative flex flex-col gap-5">
-    {#if profile.banner}
+    {#if covers.length > 0}
+      <Backdrop {covers} />
+    {:else if profile.banner}
       <Backdrop image={profile.banner} />
+    {:else if data.topArtist !== null}
+      <Backdrop kind="artists" id={data.topArtist} />
+    {/if}
+    {#if profile.banner}
       <img
         {@attach still()}
         src={ownImage(profile.banner)}
         alt=""
         class="h-28 w-full rounded-xl object-cover sm:aspect-5/1 sm:h-auto"
       />
-    {:else if data.topArtist !== null}
-      <Backdrop kind="artists" id={data.topArtist} />
     {/if}
     <div class="flex flex-wrap items-end justify-between gap-5">
       <div class="flex min-w-0 flex-col gap-3">
@@ -138,7 +172,7 @@
       </div>
       <div class="flex flex-wrap items-end gap-x-10 gap-y-5 max-sm:w-full">
         {#key profile.username}
-          <NowPlaying {profile} class="w-full sm:w-84" />
+          <NowPlaying {profile} onshow={(play) => (heard = play)} class="w-full sm:w-84" />
         {/key}
         <dl class="flex flex-wrap gap-x-10 gap-y-3">
           <Stat label="Plays" icon={Play} value={profile.plays} />

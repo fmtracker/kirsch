@@ -1,4 +1,4 @@
-import { choose, expect, newAccount, play, send, signedIn, test } from "./fixtures.ts";
+import { femme, choose, expect, newAccount, play, send, signedIn, test } from "./fixtures.ts";
 
 test.use({ timezoneId: "UTC" });
 
@@ -56,6 +56,31 @@ for (const { path, label, text } of [
     await page.waitForTimeout(300);
     await expect(field).toHaveValue(text);
   });
+
+test("a song that began while the page loaded makes it load its data again", async ({
+  page,
+  request,
+}) => {
+  const account = await newAccount(request);
+  await send(request, "PUT", "/v1/now-playing", account.token, {
+    artist: "Burial",
+    title: "Near Dark",
+  });
+  // The first thing the stream tells is another song, from the same second.
+  await page.route("**/api/now-playing/**", async (route) => {
+    const { now_playing: play } = await (
+      await request.get(`${femme}/v1/users/${account.username}`)
+    ).json();
+    const next = { ...play, track: { id: play.track.id + 1, title: "Ghost Hardware" } };
+    await route.fulfill({
+      contentType: "text/event-stream",
+      body: `event: now_playing\ndata: ${JSON.stringify(next)}\n\n`,
+    });
+  });
+  const loaded = page.waitForResponse(/__data\.json\?.*invalidated=1+$/);
+  await page.goto(`/user/${account.username}/library`);
+  expect((await loaded).ok()).toBe(true);
+});
 
 test("a half filled correction stays when another one is removed", async ({ page, request }) => {
   const account = await newAccount(request);

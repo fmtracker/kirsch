@@ -1,13 +1,16 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { refreshAll } from "$app/navigation";
   import type { NowPlaying, Profile } from "#lib/server/femme/schemas.ts";
   import NowPlayingCard from "./NowPlayingCard.svelte";
 
   type Props = {
     profile: Pick<Profile, "username" | "now_playing" | "last_played" | "accent_color" | "widget">;
+    /** Told what shows, now and whenever that changes. */
+    onshow?: (play: NowPlaying | null) => void;
     class?: string;
   };
-  let { profile, class: extra }: Props = $props();
+  let { profile, onshow, class: extra }: Props = $props();
 
   const username = $derived(profile.username);
   // What the page was loaded with, until the stream says otherwise.
@@ -20,11 +23,14 @@
       : profile.last_played,
   );
   const shown = $derived(current ?? last);
+  $effect(() => onshow?.(shown));
 
   $effect(() => {
     const url = `/api/now-playing/${encodeURIComponent(username)}`;
-    // The start of what was last seen. A new one means a play may have been counted.
-    let seen: number | null | undefined;
+    // Two songs can start in one second, so the start alone does not tell them apart.
+    const nameOf = (play: NowPlaying | null) => play && `${play.started_at} ${play.track.id}`;
+    // What was last seen, at first by the server. Another one means a play may have been counted.
+    let seen = untrack(() => nameOf(profile.now_playing));
     let source: EventSource | null = null;
 
     function open() {
@@ -34,9 +40,9 @@
         const next = JSON.parse((event as MessageEvent<string>).data) as NowPlaying | null;
         if (!next && current) stopped = current;
         current = next;
-        const started = next?.started_at ?? null;
-        if (seen !== undefined && seen !== started) void refreshAll();
-        seen = started;
+        const name = nameOf(next);
+        if (seen !== name) void refreshAll();
+        seen = name;
       });
     }
     function visibility() {
