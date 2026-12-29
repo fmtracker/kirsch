@@ -14,6 +14,8 @@
     /** The number with its unit, when a unit alone does not do. */
     format?: (value: number) => string;
     note?: string | null;
+    /** Beside a value that is text. */
+    mark?: Snippet;
     children?: Snippet;
   };
   let {
@@ -24,6 +26,7 @@
     unit = "",
     format,
     note,
+    mark,
     children,
   }: Props = $props();
 
@@ -38,7 +41,7 @@
     {#if typeof value === "number"}
       {before}<Count {value} format={written} />
     {:else}
-      <span class="fade-up">{value}</span>
+      <span class="fade-up">{value}{#if mark}&nbsp;{@render mark()}{/if}</span>
     {/if}
   </dd>
   {#if note}

@@ -17,13 +17,15 @@
   import RankList from "#lib/components/RankList.svelte";
   import Stat from "#lib/components/Stat.svelte";
   import YourPlays from "#lib/components/YourPlays.svelte";
-  import { countryName } from "#lib/countries.ts";
+  import Flag from "#lib/components/Flag.svelte";
+  import { countryName, isOnMap } from "#lib/countries.ts";
   import { plural } from "#lib/format.ts";
   import { ranked } from "#lib/ranked.ts";
 
   let { data } = $props();
 
   const artist = $derived(data.artist);
+  const country = $derived(artist.country);
 </script>
 
 <Head
@@ -44,8 +46,14 @@
       <dl class="flex flex-wrap gap-x-10 gap-y-3">
         <Stat label="Plays" icon={Play} value={artist.plays} />
         <Stat label="Listeners" icon={Users} value={artist.listeners} />
-        {#if artist.country}
-          <Stat label="From" icon={MapPin} value={countryName(artist.country)} />
+        {#if country}
+          <Stat label="From" icon={MapPin} value={countryName(country)}>
+            {#snippet mark()}
+              {#if isOnMap(country)}
+                <span aria-hidden="true"><Flag {country} /></span>
+              {/if}
+            {/snippet}
+          </Stat>
         {/if}
       </dl>
       <Genres genres={artist.genres} />
