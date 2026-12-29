@@ -1,4 +1,4 @@
-import { expect, newAccount, play, signedIn, test } from "./fixtures.ts";
+import { choose, expect, newAccount, play, signedIn, test } from "./fixtures.ts";
 
 test.use({ timezoneId: "UTC" });
 
@@ -60,8 +60,7 @@ test("a list is chosen from by keyboard and by pointer", async ({ page, request 
   await page.keyboard.press("Enter");
   await expect(value).toHaveValue("artists");
   await expect(page.getByLabel("Artist title")).toHaveCount(0);
-  await kind.click();
-  await page.getByRole("option", { name: "Album" }).click();
+  await choose(page, "Kind", "Album");
   await expect(value).toHaveValue("albums");
   await kind.click();
   await page.keyboard.press("Escape");
