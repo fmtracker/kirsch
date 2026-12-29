@@ -2,6 +2,8 @@
 import * as v from "valibot";
 import * as s from "./schemas.ts";
 
+type Pin = { id: number; note: string | null };
+
 export class FemmeError extends Error {
   readonly status: number;
   readonly code: string;
@@ -206,6 +208,8 @@ export function createFemme(options: {
       read(s.shouts, "GET", `${user(username)}/shouts`, { query }),
     shout: (username: string, body: string) =>
       read(s.shout, "POST", `${user(username)}/shouts`, { json: { body } }),
+    pins: (username: string) => read(s.pins, "GET", `${user(username)}/pins`),
+    setPins: (json: { albums: Pin[]; track: Pin | null }) => done("PUT", "/v1/me/pins", { json }),
     deleteShout: (id: number) => done("DELETE", `/v1/shouts/${id}`),
     follow: (username: string) => done("PUT", `/v1/me/following/${encodeURIComponent(username)}`),
     unfollow: (username: string) =>
@@ -330,6 +334,7 @@ export function createFemme(options: {
         country?: string;
       },
     ) => done("PATCH", account(username), { json }),
+    adminRemovePins: (username: string) => done("DELETE", `${account(username)}/pins`),
     adminRemovePicture: (username: string, kind: "avatar" | "banner") =>
       done("DELETE", `${account(username)}/${kind}`),
     suspendUser: (username: string, reason: string) =>

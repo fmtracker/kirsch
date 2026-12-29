@@ -22,7 +22,7 @@
   import PlaylistArt from "#lib/components/PlaylistArt.svelte";
   import PlaylistForm from "#lib/components/PlaylistForm.svelte";
   import PlaylistTracks from "#lib/components/PlaylistTracks.svelte";
-  import TrackSearch from "#lib/components/TrackSearch.svelte";
+  import MusicSearch from "#lib/components/MusicSearch.svelte";
   import { count, listeningTime, plural } from "#lib/format.ts";
   import { nameOf } from "#lib/people.ts";
 
@@ -151,7 +151,14 @@
   <section class="flex flex-col gap-5">
     <Title icon={Music}>Tracks</Title>
     {#if playlist.your_role}
-      <TrackSearch playlist={playlist.id} has={new Set(playlist.tracks.map((track) => track.id))} />
+      <MusicSearch
+        kind="tracks"
+        has={new Set(playlist.tracks.map((track) => track.id))}
+        onadd={async (track) => {
+          await call("PUT", `/api/playlists/${playlist.id}/tracks/${track.id}`);
+          await refreshAll();
+        }}
+      />
     {/if}
     {#if playlist.tracks.length === 0}
       <Empty>Nothing in it yet.</Empty>

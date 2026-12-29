@@ -10,14 +10,16 @@ export const load: PageServerLoad = async ({ params, url, locals, depends }) => 
   const period = parsePeriod(url.searchParams.get("period"), "30d");
   const now = Math.floor(Date.now() / 1000);
   const range = { ...rangeOf(period, now), tz: locals.timeZone };
-  const [summary, recent] = await Promise.all([
+  const [summary, recent, pins] = await Promise.all([
     locals.femme.summary(params.username, range),
     locals.femme.history(params.username, { limit: 10 }),
+    locals.femme.pins(params.username),
   ]);
   return {
     period,
     summary,
     recent: recent.scrobbles,
+    pins,
     trend: settled(
       trend(locals.femme, params.username, {
         period,

@@ -16,6 +16,7 @@
   import Head from "#lib/components/Head.svelte";
   import ListeningClock from "#lib/components/ListeningClock.svelte";
   import PeriodPicker from "#lib/components/PeriodPicker.svelte";
+  import Pins from "#lib/components/Pins.svelte";
   import PlayRow from "#lib/components/PlayRow.svelte";
   import RankList from "#lib/components/RankList.svelte";
   import Shouts from "#lib/components/Shouts.svelte";
@@ -91,6 +92,7 @@
 {/snippet}
 
 <div class="sections">
+  <Pins pins={data.pins} own={data.own} timeZone={data.timeZone} />
   <!-- The shouts keep their place: without a text about them, the last plays stand beside. -->
   <div class="grid items-start gap-x-5 gap-y-12 lg:grid-cols-[3fr_2fr]">
     {#if data.about}

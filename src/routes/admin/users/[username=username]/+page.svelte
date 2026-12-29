@@ -110,20 +110,22 @@
         class="aspect-4/1 w-full rounded-xl object-cover"
       />
     {/if}
-    {#if person.avatar || person.banner}
-      <div class="flex flex-wrap gap-2">
-        {#if person.avatar}
-          <Ask action="avatar" button="Remove avatar" title="Remove the avatar?" confirm="Remove">
-            The picture of {name} is removed for good. They can choose a new one.
-          </Ask>
-        {/if}
-        {#if person.banner}
-          <Ask action="banner" button="Remove banner" title="Remove the banner?" confirm="Remove">
-            The banner of {name} is removed for good. They can choose a new one.
-          </Ask>
-        {/if}
-      </div>
-    {/if}
+    <div class="flex flex-wrap gap-2">
+      {#if person.avatar}
+        <Ask action="avatar" button="Remove avatar" title="Remove the avatar?" confirm="Remove">
+          The picture of {name} is removed for good. They can choose a new one.
+        </Ask>
+      {/if}
+      {#if person.banner}
+        <Ask action="banner" button="Remove banner" title="Remove the banner?" confirm="Remove">
+          The banner of {name} is removed for good. They can choose a new one.
+        </Ask>
+      {/if}
+      <Ask action="pins" button="Empty the shelf" title="Empty the shelf?" confirm="Empty it">
+        The albums and the track that {name} pinned are removed with their notes. They can pin new
+        ones.
+      </Ask>
+    </div>
     {#if suspended}
       <form method="POST" action="?/unsuspend" {@attach enhance()}>
         <Button type="submit">Lift the suspension</Button>
