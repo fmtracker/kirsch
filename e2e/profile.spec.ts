@@ -183,3 +183,34 @@ test("the report can switch between days and months without a reload", async ({
   await expect(chart).toHaveAccessibleName("Plays by day");
   expect(errors).toEqual([]);
 });
+
+test("the tracks someone played of an artist are a list of their own", async ({
+  page,
+  request,
+}) => {
+  const account = await newAccount(request);
+  const artist = `Artist ${account.username}`;
+  await play(request, account, [
+    { artist, title: "Archangel", album: "Untrue", ago: 3600 },
+    { artist, title: "Near Dark", album: "Untrue", ago: 7200 },
+    { artist, title: "Near Dark", album: "Untrue", ago: 90_000 },
+    { artist: "Portishead", title: "Roads", ago: 10_800 },
+  ]);
+  // Anyone may ask.
+  await page.goto(`/user/${account.username}/top/artists`);
+  await page.getByRole("link", { name: `3 plays of ${artist}, by track` }).click();
+  await expect(page.getByText(`Only tracks by ${artist}.`)).toBeVisible();
+  // The same days, so that the numbers agree.
+  await expect(page).toHaveURL(/period=30d/);
+  await expect(page.locator("main ol > li")).toHaveCount(2);
+  await expect(page.locator("main ol > li").first()).toContainText("Near Dark");
+  await expect(page.locator("main ol > li img")).toHaveCount(2);
+
+  await signedIn(page, account);
+  await page.getByRole("link", { name: artist, exact: true }).first().click();
+  const yours = page.locator("section", {
+    has: page.getByRole("heading", { name: "Your tracks" }),
+  });
+  await expect(yours.getByRole("link", { name: "Near Dark" })).toBeVisible();
+  await expect(yours.getByRole("link", { name: "Roads" })).toHaveCount(0);
+});

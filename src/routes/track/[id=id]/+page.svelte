@@ -22,7 +22,7 @@
   const art = $derived(
     data.album
       ? { kind: "albums" as const, id: data.album.id }
-      : { kind: "artists" as const, id: track.artist.id },
+      : { kind: "tracks" as const, id: track.id },
   );
 </script>
 

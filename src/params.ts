@@ -11,7 +11,7 @@ export const params = defineParams({
   username: (param) => (/^[A-Za-z0-9_-]{2,32}$/.test(param) ? param : undefined),
   item: oneOf("artists", "albums", "tracks"),
   top: oneOf("artists", "albums", "tracks", "genres", "countries", "years"),
-  art: oneOf("albums", "artists"),
+  art: oneOf("albums", "artists", "tracks"),
   own: oneOf("covers", "profiles"),
   follows: oneOf("followers", "following"),
   picture: oneOf("avatar", "banner"),

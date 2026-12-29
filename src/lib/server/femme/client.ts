@@ -199,7 +199,7 @@ export function createFemme(options: {
     top: (
       username: string,
       kind: TopKind,
-      range: Range & { limit?: number; offset?: number } = {},
+      range: Range & { limit?: number; offset?: number; artist?: number | undefined } = {},
     ) => read(s.top, "GET", `${user(username)}/top/${kind}`, { query: range }),
     similarity: (username: string) => read(s.similarity, "GET", `${user(username)}/similarity`),
     listShouts: (username: string, query: { limit: number; before?: number | undefined }) =>

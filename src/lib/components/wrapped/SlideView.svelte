@@ -25,12 +25,12 @@
   });
 </script>
 
-{#snippet ranked(entries: Entry[], kind?: "artists")}
+{#snippet ranked(entries: Entry[], kind: "artists" | "tracks")}
   <ol class="flex w-full flex-col gap-3 px-5 text-left">
     {#each entries as entry, index (index)}
       <li class="rise flex items-center gap-4" style:--step={index + 1}>
         <span class="w-6 text-title font-light text-accent">{index + 1}</span>
-        {#if kind}<Art {kind} id={entry.id} size={56} eager />{/if}
+        <Art {kind} id={entry.id} size={56} eager />
         <span class="min-w-0 flex-1">
           <span class="block truncate text-sub text-white">{entry.name}</span>
           <span class="block truncate text-small text-cloud">
@@ -81,7 +81,7 @@
     {@render ranked(slide.entries, "artists")}
   {:else if slide.kind === "tracks"}
     <h1 class="rise text-title font-medium">Your top tracks</h1>
-    {@render ranked(slide.entries)}
+    {@render ranked(slide.entries, "tracks")}
   {:else if slide.kind === "album"}
     <p class="rise text-sub text-cloud">The album you kept coming back to</p>
     <div class="pop w-64">

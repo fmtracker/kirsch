@@ -14,9 +14,7 @@
 <ul class="card grid gap-x-5 md:grid-cols-2">
   {#each items as entry (entry.item.id)}
     <li class="flex min-w-0 items-center gap-3 rounded-lg px-2 py-2 hover:bg-graphite">
-      {#if kind === "artists"}
-        <Art kind="artists" id={entry.item.id} size={48} />
-      {/if}
+      <Art {kind} id={entry.item.id} size={48} />
       <span class="min-w-0 flex-1">
         <a class="quiet-link block truncate text-white" href="/{one}/{entry.item.id}">
           {entry.item.name}

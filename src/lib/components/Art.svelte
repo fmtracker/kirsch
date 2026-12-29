@@ -3,7 +3,8 @@
   const widths = { small: 56, medium: 250, large: 1000 };
 
   type Props = {
-    kind: "albums" | "artists";
+    /** A track shows the cover of its album, or else its artist. */
+    kind: "albums" | "artists" | "tracks";
     id: number | null | undefined;
     /** Pixels on screen; the picture is square. */
     size: number;

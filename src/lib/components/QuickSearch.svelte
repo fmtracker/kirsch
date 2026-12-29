@@ -16,7 +16,7 @@
     href: string;
     name: string;
     sub: string;
-    art?: { kind: "albums" | "artists"; id: number };
+    art?: { kind: "albums" | "artists" | "tracks"; id: number };
     person?: Person;
   };
 
@@ -53,6 +53,7 @@
         href: `/track/${t.id}`,
         name: t.name,
         sub: `Track by ${t.artist?.name}`,
+        art: { kind: "tracks" as const, id: t.id },
       })),
       ...found.users.map((u) => ({
         href: `/user/${u.username}`,

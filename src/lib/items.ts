@@ -6,5 +6,7 @@ export type Ranked = {
   sub?: string | undefined;
   subHref?: string | undefined;
   count: number;
-  art?: { kind: "albums" | "artists"; id: number } | undefined;
+  /** What the count is made of. */
+  countHref?: string | undefined;
+  art?: { kind: "albums" | "artists" | "tracks"; id: number } | undefined;
 };
