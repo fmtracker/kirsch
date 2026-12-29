@@ -57,6 +57,47 @@ for (const { path, label, text } of [
     await expect(field).toHaveValue(text);
   });
 
+test("a half filled correction stays when another one is removed", async ({ page, request }) => {
+  const account = await newAccount(request);
+  await signedIn(page, account);
+  await page.goto("/settings/corrections");
+  const from = page.getByRole("group", { name: "From" });
+  const to = page.getByRole("group", { name: "To" });
+  await from.getByLabel("Artist").fill("Burail");
+  await to.getByLabel("Artist").fill("Burial");
+  await page.getByRole("button", { name: "Add correction" }).click();
+  await expect(page.getByRole("button", { name: /^Delete the correction/ })).toHaveCount(1);
+  // What was added is not offered again.
+  await expect(from.getByLabel("Artist")).toHaveValue("");
+
+  await choose(page, "Kind", "Album");
+  await from.getByLabel("Artist").fill("Portished");
+  await from.getByLabel("Album title").fill("Dumy");
+  await page.getByRole("button", { name: /^Delete the correction/ }).click();
+  await expect(page.getByRole("button", { name: /^Delete the correction/ })).toHaveCount(0);
+  await page.waitForTimeout(300);
+  await expect(from.getByLabel("Artist")).toHaveValue("Portished");
+  await expect(from.getByLabel("Album title")).toHaveValue("Dumy");
+});
+
+test("a device code that is typed as the time zone is set stays", async ({ page, request }) => {
+  await signedIn(page, await newAccount(request));
+  const { promise: typed, resolve } = Promise.withResolvers<void>();
+  await page.route(/__data\.json/, async (route) => {
+    await typed;
+    await route.continue();
+  });
+  const asked = page.waitForRequest(/__data\.json/);
+  await page.goto("/oauth/device");
+  const loaded = (await asked).response();
+  const code = page.getByLabel("Code the app showed you");
+  await code.fill("ABCD-EFGH");
+  resolve();
+  await (await loaded)?.finished();
+  await page.waitForTimeout(300);
+  await expect(code).toHaveValue("ABCD-EFGH");
+});
+
 test("a play is added at a picked day and typed time", async ({ page, request }) => {
   const account = await newAccount(request);
   await signedIn(page, account);

@@ -7,7 +7,10 @@
 
   let { data, form } = $props();
 
-  let kind = $derived(data.start.kind);
+  // Of its own, so that the chosen kind stays when the data is loaded again, such as after another
+  // correction is deleted.
+  const start = $derived(data.start.kind);
+  let kind = $derived(start);
   const failed = $derived(form && "message" in form ? form : null);
   const kept = $derived(failed && "from_artist" in failed ? failed : null);
   const names = { artists: "Artist", albums: "Album", tracks: "Track" };
