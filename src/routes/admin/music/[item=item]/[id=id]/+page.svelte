@@ -18,6 +18,7 @@
     deezer: "Deezer",
     coverartarchive: "Cover Art Archive",
   };
+  const nameOf = (source: string) => sources[source] ?? source;
   const item = $derived(data.item);
 </script>
 
@@ -129,7 +130,6 @@
     {:else}
       <ul class="flex flex-wrap gap-4" aria-label="Found pictures">
         {#each data.found as found (found.source)}
-          {@const source = sources[found.source] ?? found.source}
           <li>
             <form
               method="POST"
@@ -140,7 +140,7 @@
               <input type="hidden" name="source" value={found.source} />
               <img
                 src="data:{found.type};base64,{found.image}"
-                alt="{data.name} at {source}"
+                alt="{data.name} at {nameOf(found.source)}"
                 width="160"
                 height="160"
                 class={[
@@ -148,8 +148,10 @@
                   data.kind === "artists" ? "rounded-full" : "rounded-xl",
                 ]}
               />
-              <span class="text-caption text-smoke">{source}</span>
-              <Button type="submit" small aria-label="Use the one of {source}">Use this</Button>
+              <span class="text-caption text-smoke">{nameOf(found.source)}</span>
+              <Button type="submit" small aria-label="Use the one of {nameOf(found.source)}">
+                Use this
+              </Button>
             </form>
           </li>
         {:else}
