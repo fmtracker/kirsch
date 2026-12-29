@@ -2,7 +2,7 @@ let box: HTMLElement | undefined;
 /** Takes the tip away from whatever shows it. There is one at a time. */
 let hide = () => {};
 
-function show(text: string) {
+function show(text: string, picture?: string) {
   if (!box) {
     box = document.createElement("div");
     box.className = "tip";
@@ -14,6 +14,11 @@ function show(text: string) {
     document.addEventListener("pointerdown", () => hide(), { capture: true, passive: true });
   }
   box.textContent = text;
+  if (picture) {
+    const image = new Image();
+    image.src = picture;
+    box.prepend(image);
+  }
   // Shown anew each time, so that it lies above a dialog that opened since.
   box.hidePopover();
   box.showPopover();
@@ -40,10 +45,17 @@ function place(x: number, above: number, below: number) {
  * A line of text at the pointer while it is on an element, in place of the browser's `title`.
  * Screen readers do not get it, so it only repeats or adds detail. `touch` shows it for a tap too,
  * for what does nothing else when tapped. `anchored` points at the element and not at the pointer,
- * for small ones.
+ * for small ones. `picture` is the address of one to stand before the text.
  */
 export const tip =
-  (text: string, { touch = false, anchored = false } = {}) =>
+  (
+    text: string,
+    {
+      touch = false,
+      anchored = false,
+      picture,
+    }: { touch?: boolean; anchored?: boolean; picture?: string } = {},
+  ) =>
   (element: Element) => {
     let shown = false;
     const gone = () => {
@@ -70,7 +82,7 @@ export const tip =
       if (event.pointerType === "touch") return;
       hide = gone;
       shown = true;
-      show(text);
+      show(text, picture);
       follow(event);
     });
     on("pointermove", (event) => {
@@ -84,7 +96,7 @@ export const tip =
         if (event.pointerType !== "touch") return;
         hide = gone;
         shown = true;
-        show(text);
+        show(text, picture);
         follow(event);
       });
     }

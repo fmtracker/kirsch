@@ -55,6 +55,7 @@
         role="presentation"
         {@attach tip(`${countryName(country.name)}: ${plural(country.plays, "play")}`, {
           touch: true,
+          picture: `/flags/${country.name}.svg`,
         })}
       />
     {/each}
