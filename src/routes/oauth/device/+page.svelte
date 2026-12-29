@@ -7,6 +7,8 @@
 
   let { data, form } = $props();
 
+  // Of its own, as a field forgets what was filled in when the data its value reads is loaded again.
+  const code = $derived(data.code);
   const decided = $derived(form && "decided" in form ? form.decided : null);
 </script>
 
@@ -36,7 +38,7 @@
       <Field
         label="Code the app showed you"
         name="user_code"
-        value={data.code}
+        value={code}
         class="font-mono uppercase"
         autocomplete="off"
         autocapitalize="characters"
