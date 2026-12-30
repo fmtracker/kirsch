@@ -7,7 +7,13 @@
   import { page } from "$app/state";
   import { fileSize } from "#lib/format.ts";
   import { ownImage, type Person } from "#lib/people.ts";
-  import { chosenPicture, type PictureKind, savePicture, still } from "#lib/picture.ts";
+  import {
+    bannerShape,
+    chosenPicture,
+    type PictureKind,
+    savePicture,
+    still,
+  } from "#lib/picture.ts";
   import Avatar from "./Avatar.svelte";
   import Cropper from "./Cropper.svelte";
 
@@ -65,11 +71,14 @@
           {@attach still()}
           src={ownImage(current)}
           alt=""
-          class="aspect-4/1 w-full rounded-xl object-cover"
+          class={["w-full rounded-xl object-cover", bannerShape]}
         />
       {:else}
         <span
-          class="flex aspect-4/1 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-fog bg-carbon text-small text-cloud group-hover:border-cloud group-hover:text-white max-sm:pl-20"
+          class={[
+            "flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-fog bg-carbon text-small text-cloud group-hover:border-cloud group-hover:text-white max-sm:pl-20",
+            bannerShape,
+          ]}
           aria-hidden="true"
         >
           {#if open}<PhotoPlus size={20} />Add a banner{:else}No banner{/if}

@@ -72,7 +72,7 @@ test("pictures and names show on the profile and in the menu", async ({ page, re
       images.map((image) => `${image.naturalWidth}x${image.naturalHeight}`),
     );
   // The banner twice, as its own backdrop too.
-  expect(shapes).toEqual(["1600x400", "1600x400", "512x512"]);
+  expect(shapes).toEqual(["1600x320", "1600x320", "512x512"]);
   expect((await page.goto(`/user/${account.username}`))?.status()).toBe(404);
 });
 
@@ -199,7 +199,8 @@ test("about me is formatted, and nothing in it can touch the page", async ({ pag
   });
   await page.goto("/settings/profile");
   await page.waitForLoadState("networkidle").catch(() => {});
-  await page.getByLabel("About me").fill(
+  await page.getByRole("button", { name: "Write Markdown and HTML instead" }).click();
+  await page.getByLabel("About me as Markdown").fill(
     `# Hello
 
 **bold** <span style="color: gold; position: fixed">gold</span>
@@ -222,6 +223,72 @@ test("about me is formatted, and nothing in it can touch the page", async ({ pag
   await expect(about.locator("script, style, [onerror], [href^=javascript]")).toHaveCount(0);
   await about.getByText("trap").click();
   expect(dialogs).toEqual([]);
+});
+
+test("about me is written as it looks, and what the editor cannot show stays as it is", async ({
+  page,
+  request,
+}) => {
+  const account = await newAccount(request);
+  await signedIn(page, account);
+  await page.goto("/settings/profile");
+  const text = page.getByRole("textbox", { name: "About me", exact: true });
+  const tool = (name: string) =>
+    page.getByRole("toolbar", { name: "Formatting" }).getByRole("button", { name, exact: true });
+  const save = async () => {
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(page.getByRole("button", { name: "Save changes" })).toHaveCount(0);
+  };
+  const stored = async () => {
+    const answer = await send(request, "GET", `/v1/users/${account.username}`, account.token);
+    return ((await answer.json()) as { about: string | null }).about;
+  };
+
+  await text.click();
+  await tool("Large heading").click();
+  await page.keyboard.type("Hello");
+  await page.keyboard.press("Enter");
+  await tool("Bold").click();
+  await expect(tool("Bold")).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.type("Shoegaze");
+  await tool("Bold").click();
+  await page.keyboard.type(" and <b>more</b>");
+  await page.keyboard.press("Enter");
+  await tool("List").click();
+  await page.keyboard.type("one");
+  await page.keyboard.press("Enter");
+  await tool("Link").click();
+  await page.getByLabel("Address of the link").fill("example.com");
+  await page.keyboard.press("Enter");
+  await save();
+
+  await page.goto(`/user/${account.username}`);
+  const about = page.locator(".about");
+  await expect(about.getByRole("heading", { name: "Hello" })).toBeVisible();
+  await expect(about.locator("strong")).toHaveText("Shoegaze");
+  await expect(about.getByText("Shoegaze and <b>more</b>")).toBeVisible();
+  await expect(about.getByRole("listitem")).toHaveText(["one", "example.com"]);
+  await expect(about.getByRole("link")).toHaveAttribute("href", "https://example.com");
+
+  // Opened again it is the same, with nothing to save.
+  const before = await stored();
+  await page.goto("/settings/profile");
+  await expect(text.locator("strong")).toHaveText("Shoegaze");
+  await expect(page.getByRole("button", { name: "Save changes" })).toHaveCount(0);
+  await text.click();
+  await page.keyboard.press("ControlOrMeta+End");
+  await page.keyboard.type("!");
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(text).not.toContainText("!");
+  expect(await stored()).toBe(before);
+
+  const table = '<div style="color:gold">gold</div>\n\n| a | b |\n|---|---|\n| 1 | 2 |';
+  await send(request, "PATCH", "/v1/me", account.token, { about: table });
+  await page.goto("/settings/profile");
+  await expect(page.getByLabel("About me as Markdown")).toHaveValue(table);
+  await expect(page.getByRole("status").filter({ hasText: "only the Markdown" })).toBeVisible();
+  await expect(text).toBeHidden();
+  await expect(page.getByRole("button", { name: "Save changes" })).toHaveCount(0);
 });
 
 test("a shout is left, answered and deleted", async ({ page, request }) => {

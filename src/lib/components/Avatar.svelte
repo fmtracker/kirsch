@@ -20,6 +20,7 @@
   {#if person.avatar}
     <img
       {@attach still()}
+      loading={size > 56 ? "eager" : "lazy"}
       src={ownImage(person.avatar)}
       alt=""
       width={size}

@@ -62,6 +62,11 @@ export const handle: Handle = async ({ event, resolve }) => {
   const locale = readerLocale(event.request.headers.get("accept-language"));
   const response = await withLocale(locale, () =>
     resolve(event, {
+      // The letters of every page, which the browser would only find out about from the stylesheet.
+      preload: (file) =>
+        file.type === "js" ||
+        file.type === "css" ||
+        (file.type === "font" && file.filename.endsWith("/manrope-latin-wght-normal.woff2")),
       transformPageChunk: async ({ html }) => {
         const { accent } = await getSite();
         return html

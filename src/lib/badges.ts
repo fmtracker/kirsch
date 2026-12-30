@@ -19,9 +19,6 @@ type Kind = {
   given?: true;
 };
 
-/** The most a profile shows. */
-export const mostShown = 3;
-
 export const badges: Record<Badge["kind"], Kind> = {
   developer: {
     icon: Code,

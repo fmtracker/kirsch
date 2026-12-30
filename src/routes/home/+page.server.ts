@@ -11,14 +11,24 @@ export const load: PageServerLoad = async (event) => {
   const { femme, timeZone: tz } = event.locals;
   const name = user.username;
   const now = Math.floor(Date.now() / 1000);
-  const { about: _, ...profile } = await femme.getProfile(name);
-  if (profile.plays === 0) return { name, now, week: null };
-
   const week = { ...rangeOf("7d", now), tz };
-  const [summary, recent] = await Promise.all([
+  // The page does not wait for these. They stream in after it, but are asked for right away.
+  const later = {
+    previous: settled(femme.summary(name, { ...previousRange("7d", now)!, tz })),
+    trend: settled(trend(femme, name, { period: "7d", now, timeZone: tz, firstAt: null })),
+    onThisDay: settled(onThisDay(femme, name, now, tz)),
+    following: settled(femme.followingActivity(9)),
+    artists: settled(femme.top(name, "artists", { ...week, limit: 9 })),
+    recommended: settled(femme.recommendations("artists", 6)),
+    people: settled(femme.neighbours()),
+  };
+  const [{ about: _, ...profile }, summary, recent] = await Promise.all([
+    femme.getProfile(name),
     femme.summary(name, week),
     femme.history(name, { limit: 10 }),
   ]);
+  if (profile.plays === 0) return { name, now, week: null };
+
   return {
     name,
     now,
@@ -26,15 +36,7 @@ export const load: PageServerLoad = async (event) => {
       profile,
       summary,
       recent: recent.scrobbles,
-      previous: settled(femme.summary(name, { ...previousRange("7d", now)!, tz })),
-      trend: settled(
-        trend(femme, name, { period: "7d", now, timeZone: tz, firstAt: summary.first_at }),
-      ),
-      onThisDay: settled(onThisDay(femme, name, now, tz)),
-      following: settled(femme.followingActivity(9)),
-      artists: settled(femme.top(name, "artists", { ...week, limit: 9 })),
-      recommended: settled(femme.recommendations("artists", 6)),
-      people: settled(femme.neighbours()),
+      ...later,
     },
   };
 };

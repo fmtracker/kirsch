@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from "svelte";
   import { toast } from "#lib/toast.ts";
   import PlaylistAdd from "phosphor-svelte/lib/ListPlusIcon";
   import Pencil from "phosphor-svelte/lib/PencilSimpleIcon";
@@ -32,6 +33,7 @@
   let editor = $state<HTMLDialogElement>();
   let removal = $state<Confirm>();
   let adder = $state<AddToPlaylist>();
+  let used = $state(false);
   let artist = $state("");
   let title = $state("");
   let album = $state("");
@@ -55,8 +57,15 @@
     }
   }
 
-  function edit() {
+  /** From the menu to a dialog. A page has fifty rows, so theirs are only made on their first use. */
+  async function choose(open: () => void) {
     menu?.hidePopover();
+    used = true;
+    await tick();
+    open();
+  }
+
+  function edit() {
     artist = play.artist.name;
     title = play.track.title;
     album = play.album?.title ?? "";
@@ -132,17 +141,10 @@
       popover="auto"
       class="popup w-56 [position-area:bottom_span-left]"
     >
-      <button
-        type="button"
-        class={item}
-        onclick={() => {
-          menu?.hidePopover();
-          adder?.open();
-        }}
-      >
+      <button type="button" class={item} onclick={() => choose(() => adder?.open())}>
         <PlaylistAdd size={18} class="shrink-0 text-smoke" aria-hidden="true" />Add to playlist
       </button>
-      <button type="button" class={item} onclick={edit}>
+      <button type="button" class={item} onclick={() => choose(edit)}>
         <Pencil size={18} class="shrink-0 text-smoke" aria-hidden="true" />Edit
       </button>
       <a class={item} href={correction}>
@@ -151,38 +153,37 @@
       <button
         type="button"
         class={[item, "text-fault!"]}
-        onclick={() => {
-          menu?.hidePopover();
-          removal?.open();
-        }}
+        onclick={() => choose(() => removal?.open())}
       >
         <Trash size={18} class="shrink-0" aria-hidden="true" />Delete
       </button>
     </div>
-    <dialog
-      bind:this={editor}
-      aria-labelledby="{id}-edit"
-      class="w-[min(28rem,calc(100vw-2rem))] rounded-xl bg-obsidian p-6 text-left shadow-raised"
-    >
-      <form onsubmit={save} class="flex flex-col gap-4">
-        <h2 id="{id}-edit">Edit this play</h2>
-        <Field label="Artist" bind:value={artist} required />
-        <Field label="Track" bind:value={title} required />
-        <Field label="Album" bind:value={album} hint="Empty for none" />
-        <Field
-          label="Album artist"
-          bind:value={albumArtist}
-          hint="Only when it differs from the artist"
-        />
-        <div class="flex justify-end gap-2">
-          <Button variant="ghost" onclick={() => editor?.close()}>Cancel</Button>
-          <Button type="submit" variant="secondary" {busy}>Save</Button>
-        </div>
-      </form>
-    </dialog>
-    <AddToPlaylist bind:this={adder} track={play.track} hidden />
-    <Confirm bind:this={removal} title="Delete this play?" confirm="Delete" onconfirm={remove}>
-      {play.track.title} by {play.artist.name} is removed from your history for good.
-    </Confirm>
+    {#if used}
+      <dialog
+        bind:this={editor}
+        aria-labelledby="{id}-edit"
+        class="w-[min(28rem,calc(100vw-2rem))] rounded-xl bg-obsidian p-6 text-left shadow-raised"
+      >
+        <form onsubmit={save} class="flex flex-col gap-4">
+          <h2 id="{id}-edit">Edit this play</h2>
+          <Field label="Artist" bind:value={artist} required />
+          <Field label="Track" bind:value={title} required />
+          <Field label="Album" bind:value={album} hint="Empty for none" />
+          <Field
+            label="Album artist"
+            bind:value={albumArtist}
+            hint="Only when it differs from the artist"
+          />
+          <div class="flex justify-end gap-2">
+            <Button variant="ghost" onclick={() => editor?.close()}>Cancel</Button>
+            <Button type="submit" variant="secondary" {busy}>Save</Button>
+          </div>
+        </form>
+      </dialog>
+      <AddToPlaylist bind:this={adder} track={play.track} hidden />
+      <Confirm bind:this={removal} title="Delete this play?" confirm="Delete" onconfirm={remove}>
+        {play.track.title} by {play.artist.name} is removed from your history for good.
+      </Confirm>
+    {/if}
   {/if}
 </li>

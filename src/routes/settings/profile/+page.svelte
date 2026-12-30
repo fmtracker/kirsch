@@ -1,9 +1,9 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
+  import AboutEditor from "#lib/components/AboutEditor.svelte";
   import AccentField from "#lib/components/AccentField.svelte";
   import Field from "#lib/components/Field.svelte";
   import Head from "#lib/components/Head.svelte";
-  import { toast } from "#lib/toast.ts";
   import ProfilePictures from "#lib/components/ProfilePictures.svelte";
   import SaveBar from "#lib/components/SaveBar.svelte";
   import Select from "#lib/components/Select.svelte";
@@ -19,33 +19,6 @@
     about: data.about,
     country: data.user.country ?? "",
   }));
-  const about = $derived(draft.now.about);
-  let preview = $state("");
-
-  // The server makes the preview, so it is exactly what others will see.
-  $effect(() => {
-    const source = about;
-    const stop = new AbortController();
-    const timer = setTimeout(async () => {
-      try {
-        const response = await fetch("/api/about", {
-          method: "POST",
-          headers: { "content-type": "application/octet-stream" },
-          body: source,
-          signal: stop.signal,
-        });
-        const answer = (await response.json()) as { html?: string; message?: string };
-        preview = answer.html ?? "";
-        if (answer.message) toast(answer.message, "error");
-      } catch {
-        if (!stop.signal.aborted) toast("The preview could not be loaded", "error");
-      }
-    }, 300);
-    return () => {
-      clearTimeout(timer);
-      stop.abort();
-    };
-  });
 </script>
 
 <Head title="Profile" description="How your {data.site.name} profile looks." />
@@ -102,21 +75,11 @@
   />
 
   <section class="card flex flex-col items-start gap-3">
-    <h2><label for="about">About me</label></h2>
-    <p class="text-small text-cloud">
-      Write in Markdown, with HTML and inline styles where you want more: headings, tables, columns,
-      colours, gradients, and hidden parts with <code>&lt;details&gt;</code>. Scripts, forms and
-      embedded pages are taken out.
-    </p>
-    <textarea
-      id="about"
-      name="about"
-      class="input min-h-48 font-mono text-small"
-      maxlength={data.site.limits.about_length}
-      spellcheck="false"
-      bind:value={() => about, (value) => (draft.changes.about = value)}
-      placeholder={"# Hello\n\n**Shoegaze** and *trip hop*, mostly at night."}
-    ></textarea>
+    <h2>About me</h2>
+    <AboutEditor
+      most={data.site.limits.about_length}
+      bind:value={() => draft.now.about, (value) => (draft.changes.about = value)}
+    />
     <details class="text-small text-cloud">
       <summary class="link">Where pictures may come from</summary>
       <p class="mt-2">
@@ -124,13 +87,6 @@
         elsewhere becomes a link, because its server could record who visits your profile.
       </p>
     </details>
-    {#if preview}
-      <h3 class="mt-3 text-small font-medium">Preview</h3>
-      <div class="about w-full rounded-lg bg-void p-4" dir="auto">
-        <!-- eslint-disable-next-line svelte/no-at-html-tags -- the server made it safe -->
-        {@html preview}
-      </div>
-    {/if}
   </section>
   <SaveBar {draft} />
 </form>

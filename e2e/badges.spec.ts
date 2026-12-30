@@ -51,7 +51,7 @@ test("badges are earned from plays, and their user chooses which ones show", asy
   await page.getByRole("checkbox", { name: "30-day streak" }).uncheck();
   await page.getByRole("button", { name: "Save badges" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Your badges are saved" })).toBeVisible();
-  await expect(page.getByText("1 of 3 chosen")).toBeVisible();
+  await expect(page.getByText("1 of 2 chosen")).toBeVisible();
   await expect(page.getByRole("checkbox", { name: "500 plays of" })).toBeChecked();
   await expect(page.getByRole("checkbox", { name: "30-day streak" })).not.toBeChecked();
   await other.reload();

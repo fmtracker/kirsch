@@ -17,6 +17,7 @@
   import { Draft } from "#lib/draft.svelte.ts";
   import { date } from "#lib/format.ts";
   import { nameOf, ownImage } from "#lib/people.ts";
+  import { bannerShape } from "#lib/picture.ts";
   import Ask from "../../Ask.svelte";
   import RoleForm from "../../RoleForm.svelte";
 
@@ -107,7 +108,7 @@
       <img
         src={ownImage(person.banner)}
         alt="Banner of {name}"
-        class="aspect-4/1 w-full rounded-xl object-cover"
+        class={["w-full rounded-xl object-cover", bannerShape]}
       />
     {/if}
     <div class="flex flex-wrap gap-2">
