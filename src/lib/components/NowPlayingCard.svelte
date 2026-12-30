@@ -1,9 +1,10 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { prefersReducedMotion } from "svelte/motion";
   import { fade, fly } from "svelte/transition";
   import { coverOf, firstColorOf } from "#lib/picture.ts";
   import type { NowPlaying, Widget } from "#lib/server/femme/schemas.ts";
-  import Art from "./Art.svelte";
+  import Art, { loaded } from "./Art.svelte";
   import Visualizer from "./Visualizer.svelte";
 
   type Props = {
@@ -20,8 +21,28 @@
   const art = $derived({
     kind: play.album ? ("albums" as const) : ("artists" as const),
     id: play.album?.id ?? play.artist.id,
+    cover: play.cover,
+    size: 56,
   });
   const picture = $derived(coverOf(play));
+
+  // The last cover stays until the next one is here, so that there is something to fade to.
+  let shown = $state.raw(untrack(() => ({ art, picture })));
+  $effect(() => {
+    const next = { art, picture };
+    if (untrack(() => shown.picture) === next.picture) return;
+    let stale = false;
+    const show = () => {
+      if (!stale) shown = next;
+    };
+    void loaded(next.art).then(show);
+    // Rather a cover that comes late than that of another song.
+    const timer = setTimeout(show, 4000);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  });
 
   const calm = (duration: number, delay = 0) =>
     prefersReducedMotion.current ? { duration: 0 } : { duration, delay };
@@ -69,17 +90,10 @@
   {#if widget.visualizer !== "none"}<Visualizer kind={widget.visualizer} />{/if}
   {#if widget.cover}
     <span class="grid shrink-0">
-      {#key picture}
-        <!-- The last cover lies under the next one until that is there. -->
+      {#key shown.picture}
+        <!-- The last cover lies under the next one until that has come in. -->
         <span class="col-start-1 row-start-1 flex" in:fade={calm(500)} out:fade={calm(300, 500)}>
-          <Art
-            kind={art.kind}
-            id={art.id}
-            cover={play.cover}
-            size={56}
-            eager
-            class="bg-transparent!"
-          />
+          <Art {...shown.art} eager class="bg-transparent!" />
         </span>
       {/key}
     </span>

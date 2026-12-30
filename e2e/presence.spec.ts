@@ -218,7 +218,7 @@ for (const motion of ["no-preference", "reduce"] as const)
     const panel = page.getByTestId("now-playing");
     await expect(panel).toContainText("Near Dark");
     await page.waitForLoadState("networkidle").catch(() => {});
-    // The longest that a text or cover on its way in or out takes.
+    // The longest that what is on its way in or out takes: the names, as the cover has to load first.
     const longest = panel.evaluate(
       (node) =>
         new Promise<number>((resolve) => {
@@ -240,7 +240,53 @@ for (const motion of ["no-preference", "reduce"] as const)
     );
     await listen("Rival Dealer", "Rival Dealer");
     if (motion === "reduce") expect(await longest).toBe(0);
-    else expect(await longest).toBeGreaterThan(200);
+    else expect(await longest).toBeGreaterThanOrEqual(200);
     await expect(panel.locator('a[href^="/track/"]')).toHaveText(["Rival Dealer"]);
     await expect(panel.locator("img")).toHaveCount(1);
   });
+
+test("a slow cover fades in once it is there, and the last one stays until then", async ({
+  page,
+  request,
+}) => {
+  const account = await newAccount(request);
+  const listen = (title: string, album: string) =>
+    send(request, "PUT", "/v1/now-playing", account.token, { artist: "Burial", title, album });
+  await listen("Near Dark", "Untrue");
+  await page.goto(`/user/${account.username}`);
+  const panel = page.getByTestId("now-playing");
+  await expect(panel).toContainText("Near Dark");
+  await page.waitForLoadState("networkidle").catch(() => {});
+  await page.route("**/art/albums/**", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
+  // In each frame: how much of a loaded cover can be seen, and how many steps the next one came in with.
+  const frames = panel.evaluate(
+    (node) =>
+      new Promise<{ least: number; between: number }>((resolve) => {
+        const first = node.querySelector("img")!.currentSrc;
+        const seen = { least: 1, between: 0 };
+        const start = performance.now();
+        const look = () => {
+          const covers = Array.from(node.querySelectorAll("img")).map((image) => {
+            let opacity = image.complete && image.naturalWidth > 0 ? 1 : 0;
+            for (let at: Element = image; at !== node; at = at.parentElement!)
+              opacity *= Number(getComputedStyle(at).opacity);
+            return { opacity, next: image.currentSrc !== first };
+          });
+          seen.least = Math.min(seen.least, Math.max(0, ...covers.map((cover) => cover.opacity)));
+          if (covers.some(({ opacity, next }) => next && opacity > 0.05 && opacity < 0.95))
+            seen.between += 1;
+          if (performance.now() - start < 4000) requestAnimationFrame(look);
+          else resolve(seen);
+        };
+        look();
+      }),
+  );
+  await listen("Rival Dealer", "Rival Dealer");
+  const { least, between } = await frames;
+  expect(least).toBeGreaterThan(0.9);
+  expect(between).toBeGreaterThan(5);
+  await expect(panel.locator("img")).toHaveCount(1);
+});
