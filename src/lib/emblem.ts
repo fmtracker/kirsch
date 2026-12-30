@@ -66,7 +66,7 @@ export function emblem(
   });
   // A banner shows the middle of it, across its width.
   const [box, width, height] =
-    shape === "wide" ? ["-100 -25 200 50", 1600, 400] : ["-100 -100 200 200", 512, 512];
+    shape === "wide" ? ["-100 -20 200 40", 1600, 320] : ["-100 -100 200 200", 512, 512];
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" width="${width}" height="${height}" stroke-linejoin="round">` +
     `<rect x="-100" y="-100" width="200" height="200" fill="#0b0c0d"/>${layers.join("")}</svg>`

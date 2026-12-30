@@ -159,6 +159,21 @@ export const eras = v.object({
 });
 export const added = v.object({ id: int });
 
+/** Latest first. `next` is how many plays the next one takes. */
+export const milestones = v.object({
+  items: v.array(
+    v.object({
+      plays: int,
+      listened_at: int,
+      artist: namedItem,
+      track: v.object({ id: int, title: text }),
+      album: v.nullable(v.object({ id: int, title: text })),
+    }),
+  ),
+  next: int,
+});
+export type Milestone = v.InferOutput<typeof milestones>["items"][number];
+
 export const badges = v.object({
   items: v.array(
     v.object({

@@ -5,6 +5,7 @@
   import Report from "phosphor-svelte/lib/ChartPieSliceIcon";
   import Heart from "phosphor-svelte/lib/HeartIcon";
   import Playlists from "phosphor-svelte/lib/PlaylistIcon";
+  import Finish from "phosphor-svelte/lib/FlagCheckeredIcon";
   import Gift from "phosphor-svelte/lib/GiftIcon";
   import Play from "phosphor-svelte/lib/PlayIcon";
   import Clock from "phosphor-svelte/lib/ClockIcon";
@@ -19,11 +20,12 @@
   import UseTheme from "#lib/components/UseTheme.svelte";
   import Stat from "#lib/components/Stat.svelte";
   import Tabs from "#lib/components/Tabs.svelte";
+  import TasteMeter from "#lib/components/TasteMeter.svelte";
   import { accentStyle, livingStyle } from "#lib/accent.ts";
   import { count, date, listeningTime } from "#lib/format.ts";
   import { colorFrom } from "#lib/living.svelte.ts";
   import { nameOf, ownImage } from "#lib/people.ts";
-  import { coverOf, still } from "#lib/picture.ts";
+  import { bannerShape, coverOf, still } from "#lib/picture.ts";
   import type { NowPlaying as Listen } from "#lib/server/femme/schemas.ts";
   import { isStandard, themeData } from "#lib/theme.ts";
   import { serviceOf } from "#lib/services.ts";
@@ -57,6 +59,7 @@
         name: "Playlists",
         icon: Playlists,
       },
+      { path: "/milestones", name: "Milestones", icon: Finish },
       { path: "/wrapped", name: "Wrapped", icon: Gift },
     ].map(({ path, name, icon }) => ({
       href: base + path,
@@ -91,7 +94,7 @@
         {@attach still()}
         src={ownImage(profile.banner)}
         alt=""
-        class="h-28 w-full rounded-xl object-cover sm:aspect-5/1 sm:h-auto"
+        class={["w-full rounded-xl object-cover", bannerShape]}
       />
     {/if}
     <div class="flex flex-wrap items-end justify-between gap-5">
@@ -132,13 +135,13 @@
               {#if !isStandard(profile.theme)}<UseTheme username={profile.username} />{/if}
             {/if}
             {#if data.own}<Button small href="/settings/profile">Edit profile</Button>{/if}
-            <a class="link" href="{base}/compare">
-              {#if data.sharedTaste !== null}
-                {Math.round(data.sharedTaste)}% shared taste with you
-              {:else}
+            {#if data.sharedTaste !== null}
+              <TasteMeter percent={data.sharedTaste} href="{base}/compare" />
+            {:else}
+              <a class="link" href="{base}/compare">
                 {data.username && !data.own ? "Compare with you" : "Compare with someone"}
-              {/if}
-            </a>
+              </a>
+            {/if}
           </div>
         </div>
       </div>

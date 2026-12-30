@@ -46,7 +46,7 @@
 
 <div class="flex flex-col gap-3">
   <div
-    class={["flex aspect-4/1 overflow-hidden rounded-lg bg-carbon", busy && "animate-pulse"]}
+    class={["flex aspect-5/1 overflow-hidden rounded-lg bg-carbon", busy && "animate-pulse"]}
     aria-hidden="true"
   >
     {#each picturesOf(era) as src (src)}

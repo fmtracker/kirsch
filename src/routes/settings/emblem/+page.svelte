@@ -3,7 +3,7 @@
   import { enhance } from "$app/forms";
   import { refreshAll } from "$app/navigation";
   import { page } from "$app/state";
-  import { badges, mostShown } from "#lib/badges.ts";
+  import { badges } from "#lib/badges.ts";
   import Button from "#lib/components/Button.svelte";
   import Confirm from "#lib/components/Confirm.svelte";
   import Head from "#lib/components/Head.svelte";
@@ -99,12 +99,12 @@
 >
   <h2>Badges</h2>
   <p>
-    Choose up to {mostShown} for the top of
+    Choose those for the top of
     <a class="link" href="/user/{data.username}">your profile</a>. Nobody else sees the others.
     Those for plays are counted at most once an hour.
   </p>
   {#if data.badges.length > 0}
-    <p class="text-small text-cloud" role="status">{shown.length} of {mostShown} chosen</p>
+    <p class="text-small text-cloud" role="status">{shown.length} of {data.badges.length} chosen</p>
     <ul class="grid gap-3 sm:grid-cols-2" aria-label="Your badges">
       {#each kinds as kind (kind)}
         {const badge = $derived(earned.get(kind))}
@@ -112,7 +112,7 @@
           {const { icon: Mark, title, feat } = $derived(badges[kind])}
           <li>
             <label
-              class="group relative flex h-full items-center gap-3 rounded-xl border-2 border-transparent bg-graphite p-4 hover:bg-ash has-checked:border-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent has-disabled:opacity-50 has-disabled:hover:bg-graphite"
+              class="group relative flex h-full items-center gap-3 rounded-xl border-2 border-transparent bg-graphite p-4 hover:bg-ash has-checked:border-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
             >
               <!-- The whole tile is the box to tick. -->
               <input
@@ -120,8 +120,7 @@
                 name="shown"
                 value={kind}
                 bind:group={shown}
-                disabled={shown.length >= mostShown && !shown.includes(kind)}
-                class="absolute inset-0 size-full opacity-0 disabled:cursor-default"
+                class="absolute inset-0 size-full opacity-0"
               />
               <Mark size={24} class="shrink-0 text-accent" aria-hidden="true" />
               <span class="min-w-0 flex-1">
