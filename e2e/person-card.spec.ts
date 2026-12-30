@@ -87,3 +87,41 @@ test("someone private has no card", async ({ page, request }, info) => {
   expect(answer.status()).toBe(404);
   expect(await answer.text()).not.toContain("plays");
 });
+
+test("Escape goes back to the name while the card is still following", async ({
+  page,
+  request,
+}, info) => {
+  test.skip(info.project.name === "phone", "a finger has no Escape");
+  const [owner, guest, visitor] = [
+    await newAccount(request),
+    await newAccount(request),
+    await newAccount(request),
+  ];
+  await send(request, "POST", `/v1/users/${owner.username}/shouts`, guest.token, { body: "hi" });
+  await signedIn(page, visitor);
+  let asked = 0;
+  await page.route("**/api/following/**", async (route) => {
+    asked += 1;
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    await route.continue();
+  });
+  await page.goto(`/user/${owner.username}/shouts`);
+  await page.waitForLoadState("networkidle").catch(() => {});
+
+  const card = page.getByTestId("person-card");
+  const name = page.locator("main").getByRole("link", { name: guest.username }).last();
+  await page.getByRole("button", { name: "Shout", exact: true }).focus();
+  await page.keyboard.press("Tab");
+  await expect(card).toBeVisible();
+  await page.keyboard.press("Tab");
+  // A second press does not ask again.
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  await expect(card).toBeHidden();
+  await expect(name).toBeFocused();
+  await page.waitForTimeout(900);
+  await expect(name).toBeFocused();
+  expect(asked).toBe(1);
+});
