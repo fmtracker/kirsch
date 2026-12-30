@@ -10,6 +10,7 @@
   import Clock from "phosphor-svelte/lib/ClockIcon";
   import { page } from "$app/state";
   import Avatar from "#lib/components/Avatar.svelte";
+  import Badges from "#lib/components/Badges.svelte";
   import Flag from "#lib/components/Flag.svelte";
   import FollowButton from "#lib/components/FollowButton.svelte";
   import Backdrop from "#lib/components/Backdrop.svelte";
@@ -144,6 +145,7 @@
               {/each}
             </ul>
           {/if}
+          {#if data.badges.length > 0}<Badges items={data.badges} />{/if}
           {#if data.sharedTaste !== null}
             <p class="text-small text-accent">
               {Math.round(data.sharedTaste)}% shared taste with you

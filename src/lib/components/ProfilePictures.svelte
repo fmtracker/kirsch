@@ -7,7 +7,7 @@
   import { page } from "$app/state";
   import { fileSize } from "#lib/format.ts";
   import { ownImage, type Person } from "#lib/people.ts";
-  import { chosenPicture, colorOf, type PictureKind, still } from "#lib/picture.ts";
+  import { chosenPicture, type PictureKind, savePicture, still } from "#lib/picture.ts";
   import Avatar from "./Avatar.svelte";
   import Cropper from "./Cropper.svelte";
 
@@ -31,22 +31,11 @@
   async function send(kind: PictureKind, body: Blob | null) {
     busy = kind;
     try {
-      // Without its colour a banner still works, and the profile keeps the site's own.
-      const color = body && kind === "banner" ? await colorOf(body).catch(() => null) : null;
-      const query = color ? `?${new URLSearchParams({ color })}` : "";
-      const response = await fetch(`/api/me/${kind}${query}`, {
-        method: body ? "PUT" : "DELETE",
-        body,
-      });
-      if (!response.ok) {
-        const answer: { message?: string } | null = await response.json().catch(() => null);
-        toast(answer?.message ?? "Something broke on our side", "error");
-        return;
-      }
+      await savePicture(kind, body);
       toast(`Your ${kind} is ${body ? "saved" : "removed"}`);
       await refreshAll();
-    } catch {
-      toast("Could not reach the site", "error");
+    } catch (cause) {
+      toast(cause instanceof Error ? cause.message : "Something broke on our side", "error");
     } finally {
       busy = null;
     }

@@ -36,6 +36,22 @@ export async function firstColorOf(sources: string[]): Promise<string | null> {
   return null;
 }
 
+/** Saves a picture of the user, or removes it. Fails with what to tell them. */
+export async function savePicture(kind: PictureKind, body: Blob | null): Promise<void> {
+  // Without its colour a banner still works, and the profile keeps the site's own.
+  const color = body && kind === "banner" ? await colorOf(body).catch(() => null) : null;
+  const query = color ? `?${new URLSearchParams({ color })}` : "";
+  const response = await fetch(`/api/me/${kind}${query}`, {
+    method: body ? "PUT" : "DELETE",
+    body,
+  }).catch(() => {
+    throw new Error("Could not reach the site");
+  });
+  if (response.ok) return;
+  const answer: { message?: string } | null = await response.json().catch(() => null);
+  throw new Error(answer?.message ?? "Something broke on our side");
+}
+
 /** The colour that stands out in an image. */
 export async function colorOf(source: Blob | string): Promise<string> {
   if (!canReadPixels()) throw new Error("this browser hides pixels");

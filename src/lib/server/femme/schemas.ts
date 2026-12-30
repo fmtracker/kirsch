@@ -159,6 +159,17 @@ export const eras = v.object({
 });
 export const added = v.object({ id: int });
 
+export const badges = v.object({
+  items: v.array(
+    v.object({
+      kind: v.picklist(["early", "streak", "devoted", "plays", "artists", "countries"]),
+      value: int,
+      artist: v.nullable(namedItem),
+      shown: v.boolean(),
+    }),
+  ),
+});
+
 export const adminShouts = v.object({
   items: v.array(
     v.object({
@@ -582,6 +593,7 @@ export type Playlist = v.InferOutput<typeof playlist>;
 export type PlaylistSummary = v.InferOutput<typeof playlistSummaries>["items"][number];
 export type FollowedActivity = v.InferOutput<typeof followingActivity>["items"][number];
 export type Era = v.InferOutput<typeof eras>["items"][number];
+export type Badge = v.InferOutput<typeof badges>["items"][number];
 export type ShoutItem = v.InferOutput<typeof shoutItem>;
 export type Shared = v.InferOutput<typeof shared>;
 export type Shout = v.InferOutput<typeof shout>;

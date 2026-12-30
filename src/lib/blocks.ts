@@ -11,6 +11,7 @@ import History from "phosphor-svelte/lib/ClockCounterClockwiseIcon";
 import Microphone from "phosphor-svelte/lib/MicrophoneStageIcon";
 import Music from "phosphor-svelte/lib/MusicNotesIcon";
 import Playlist from "phosphor-svelte/lib/PlaylistIcon";
+import Seal from "phosphor-svelte/lib/SealIcon";
 import Star from "phosphor-svelte/lib/StarIcon";
 import Tag from "phosphor-svelte/lib/TagIcon";
 import UserCircle from "phosphor-svelte/lib/UserCircleIcon";
@@ -36,6 +37,7 @@ export const blocks = {
   loved: { name: "Loved tracks", icon: Heart },
   playlists: { name: "Playlists", icon: Playlist },
   eras: { name: "Eras", icon: Hourglass },
+  emblem: { name: "Emblem", icon: Seal },
 } satisfies Record<string, { name: string; icon: Icon; timed?: true }>;
 export type BlockType = keyof typeof blocks;
 
