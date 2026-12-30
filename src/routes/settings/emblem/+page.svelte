@@ -16,8 +16,12 @@
   let replace = $state<Confirm>();
   let busy = $state<PictureKind | null>(null);
 
-  const kinds = Object.keys(badges) as (keyof typeof badges)[];
   const earned = $derived(new Map(data.badges.map((badge) => [badge.kind, badge])));
+  const kinds = $derived(
+    (Object.keys(badges) as (keyof typeof badges)[]).filter(
+      (kind) => !badges[kind].given || earned.has(kind),
+    ),
+  );
   let shown = $derived(data.badges.filter((badge) => badge.shown).map((badge) => badge.kind));
 
   async function use(kind: PictureKind) {
@@ -89,8 +93,8 @@
   <h2>Badges</h2>
   <p>
     Choose up to {mostShown} for the top of
-    <a class="link" href="/user/{data.username}">your profile</a>. Nobody else sees the others. They
-    are counted from your plays, at most once an hour.
+    <a class="link" href="/user/{data.username}">your profile</a>. Nobody else sees the others.
+    Those for plays are counted at most once an hour.
   </p>
   <ul class="flex flex-col gap-1">
     {#each kinds as kind (kind)}

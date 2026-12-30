@@ -1,5 +1,7 @@
 import Binoculars from "phosphor-svelte/lib/BinocularsIcon";
+import Code from "phosphor-svelte/lib/CodeIcon";
 import Flame from "phosphor-svelte/lib/FlameIcon";
+import Flask from "phosphor-svelte/lib/FlaskIcon";
 import Globe from "phosphor-svelte/lib/GlobeHemisphereWestIcon";
 import Headphones from "phosphor-svelte/lib/HeadphonesIcon";
 import Medal from "phosphor-svelte/lib/MedalIcon";
@@ -13,12 +15,26 @@ type Kind = {
   title: (badge: Pick<Badge, "value" | "artist">) => string;
   /** What earns it. */
   feat: string;
+  /** Plays do not earn it, so settings list it only for those who have it. */
+  given?: true;
 };
 
 /** The most a profile shows. */
 export const mostShown = 3;
 
 export const badges: Record<Badge["kind"], Kind> = {
+  developer: {
+    icon: Code,
+    title: () => "Developer",
+    feat: "Builds and runs fmtracker",
+    given: true,
+  },
+  beta: {
+    icon: Flask,
+    title: () => "Beta",
+    feat: "Joined on 25 or 26 December 2026, by UTC",
+    given: true,
+  },
   early: {
     icon: Binoculars,
     title: ({ value, artist }) =>

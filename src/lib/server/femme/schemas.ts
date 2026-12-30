@@ -162,7 +162,16 @@ export const added = v.object({ id: int });
 export const badges = v.object({
   items: v.array(
     v.object({
-      kind: v.picklist(["early", "streak", "devoted", "plays", "artists", "countries"]),
+      kind: v.picklist([
+        "developer",
+        "beta",
+        "early",
+        "streak",
+        "devoted",
+        "plays",
+        "artists",
+        "countries",
+      ]),
       value: int,
       artist: v.nullable(namedItem),
       shown: v.boolean(),
