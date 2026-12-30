@@ -20,6 +20,10 @@
 
   const profile = $derived(new URL(`/user/${data.username}`, page.url.origin).href);
   const card = $derived(`${profile}/card.svg`);
+  // Another address for each song and theme, as Discord keeps the picture of one it has seen.
+  const version = $derived(
+    [data.play, ...Object.values(data.theme), data.accent?.slice(1)].filter(Boolean).join("-"),
+  );
 </script>
 
 <Head title="Theme" description="How your profile looks, and a card of what you play." />
@@ -79,7 +83,7 @@
     <p class="text-small text-cloud">Your profile is private, so nobody can see the card.</p>
   {:else}
     <img
-      src="/user/{data.username}/card.svg?{data.play}-{Object.values(data.theme).join('-')}"
+      src="/user/{data.username}/card.svg?{version}"
       alt="What {data.username} plays"
       width="480"
       height="120"
@@ -92,8 +96,11 @@
         value={`<a href="${profile}"><img src="${card}" alt="What I play" width="480" height="120"></a>`}
       />
     </div>
-    <p class="text-caption text-smoke">
-      Discord does not show it. A link to your profile there has a picture already.
+    <p>
+      For Discord, send this link. The picture stays as it is when you send it, so copy a new link
+      here for another song. It is always in the standard font, and leaves out titles in scripts
+      that font does not have, such as Japanese.
     </p>
+    <Copy label="Discord" value="{profile}/card.png?{version}" />
   {/if}
 </section>

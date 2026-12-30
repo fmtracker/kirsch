@@ -54,12 +54,24 @@ test("a theme shows on the profile and its card, and a visitor takes it over", a
       (await other.request.get(`http://localhost:4173/user/${maker.username}/card.svg`)).text(),
     )
     .toMatch(/Listening now[^]*Archangel[^]*class="bar"/);
+  const png = await other.request.get(`http://localhost:4173/user/${maker.username}/card.png`);
+  expect(png.headers()["content-type"]).toBe("image/png");
+  // Twice as large as the other, for sharp screens.
+  expect((await png.body()).readUInt32BE(16)).toBe(960);
 
   await signedIn(other, visitor);
   await other.goto(`http://localhost:4173/user/${maker.username}`);
   await other.waitForLoadState("networkidle").catch(() => {});
   expect(await other.locator(".themed").evaluate(looks)).toEqual(chosen);
+  // It asks first, and nothing changes without a yes.
+  const dialog = other.getByRole("dialog", { name: "Use this theme?" });
   await other.getByRole("button", { name: "Use this theme" }).click();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toBeHidden();
+  const mine = await send(request, "GET", `/v1/users/${visitor.username}`);
+  expect(((await mine.json()) as { theme: { font: string } }).theme.font).toBe("standard");
+  await other.getByRole("button", { name: "Use this theme" }).click();
+  await dialog.getByRole("button", { name: "Use theme" }).click();
   await expect(other.getByRole("status")).toContainText(
     `Your profile has the theme of ${maker.username} now`,
   );
@@ -72,6 +84,9 @@ test("a theme shows on the profile and its card, and a visitor takes it over", a
   await send(request, "PATCH", "/v1/me", maker.token, { is_private: true });
   expect(
     (await other.request.get(`http://localhost:4173/user/${maker.username}/card.svg`)).status(),
+  ).toBe(404);
+  expect(
+    (await other.request.get(`http://localhost:4173/user/${maker.username}/card.png`)).status(),
   ).toBe(404);
   await other.reload();
   await expect(other.getByText("Theme by")).toHaveCount(0);

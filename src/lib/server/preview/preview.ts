@@ -23,15 +23,15 @@ async function start() {
   return faces.map((face) => new Uint8Array(face));
 }
 
-async function draw(preview: Preview): Promise<Uint8Array<ArrayBuffer>> {
+/** The SVG as a PNG, that many times as large. Its text can only be in Manrope. */
+export async function draw(svg: string, zoom = 1): Promise<Uint8Array<ArrayBuffer>> {
   const fontBuffers = await (fonts ??= start().catch((cause: unknown) => {
     fonts = undefined;
     throw cause;
   }));
-  // Kept for everyone, so its numbers cannot follow the visitor's locale either.
-  const svg = withLocale("en", () => previewSvg(preview));
   const drawing = new Resvg(svg, {
     font: { fontBuffers, defaultFontFamily: "Manrope" },
+    fitTo: { mode: "zoom", value: zoom },
   });
   const image = drawing.render();
   try {
@@ -61,18 +61,18 @@ async function load(
     first === undefined ? null : await artOf(femme, "artists", first, "large").catch(() => null);
   const shown = face && !face.placeholder ? face : null;
   const running = span !== null && spanRange(span, "UTC").to > now;
+  const preview: Preview = {
+    label: span ? `${username}'s Wrapped${running ? " so far" : ""}` : `Listening on ${site.name}`,
+    title: span ? spanName(span) : username,
+    plays: summary.plays,
+    artists: items.map((artist) => artist.name),
+    accent: accent_color ?? site.accent,
+    address: site.address,
+    face: shown && `data:${shown.type};base64,${Buffer.from(shown.body).toString("base64")}`,
+  };
   return {
-    body: await draw({
-      label: span
-        ? `${username}'s Wrapped${running ? " so far" : ""}`
-        : `Listening on ${site.name}`,
-      title: span ? spanName(span) : username,
-      plays: summary.plays,
-      artists: items.map((artist) => artist.name),
-      accent: accent_color ?? site.accent,
-      address: site.address,
-      face: shown && `data:${shown.type};base64,${Buffer.from(shown.body).toString("base64")}`,
-    }),
+    // Kept for everyone, so its numbers cannot follow the visitor's locale either.
+    body: await draw(withLocale("en", () => previewSvg(preview))),
     type: "image/png",
     // Drawn again soon when the face may still be found.
     placeholder: first !== undefined && shown === null,
