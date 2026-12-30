@@ -2,6 +2,7 @@ import type { Handle, HandleServerError } from "@sveltejs/kit/hooks";
 import { FEMME_API_URL } from "$app/env/private";
 import { accentStyle, defaultAccent } from "#lib/accent.ts";
 import { friendly } from "#lib/server/errors.ts";
+import { compressed } from "#lib/server/compress.ts";
 import { createFemme, FemmeError } from "#lib/server/femme/client.ts";
 import type { User } from "#lib/server/femme/schemas.ts";
 import { readerLocale, withLocale } from "#lib/server/locale.ts";
@@ -88,7 +89,8 @@ export const handle: Handle = async ({ event, resolve }) => {
   if (secret || (token && !event.url.pathname.startsWith("/art/"))) {
     response.headers.set("cache-control", "private, no-store");
   }
-  return response;
+  // How small a page becomes can tell of the secret in it.
+  return secret ? response : compressed(event.request, response);
 };
 
 export const handleError: HandleServerError = ({ kind, error, event }) => {
