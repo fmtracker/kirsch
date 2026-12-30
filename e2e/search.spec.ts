@@ -51,6 +51,12 @@ test("quick search finds a track by its artist and title, and pages by what they
 
   await box(page).fill("password");
   await expect(group(page, "Pages").getByRole("option")).toHaveText([/Account/]);
+  // A typo still gets there, and a guess never comes before a page that was meant.
+  await box(page).fill("portishaed");
+  await expect(group(page, "Similar artists").getByRole("option").first()).toContainText(
+    "Portishead",
+  );
+  await expect(page.getByRole("option").first()).toHaveAttribute("aria-selected", "true");
   await box(page).fill("zzzqqq");
   await expect(page.getByRole("status").filter({ hasText: "Nothing found" })).toBeVisible();
   // Before the answer is here, Enter searches for what was typed.

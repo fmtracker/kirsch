@@ -12,7 +12,10 @@
   import Avatar from "./Avatar.svelte";
 
   type Found = { id: number; name: string; artist?: { name: string } };
-  type Results = Record<"artists" | "albums" | "tracks" | "genres", Found[]> & { users: Person[] };
+  type Results = Record<"artists" | "albums" | "tracks" | "genres", Found[]> & {
+    users: Person[];
+    similar: boolean;
+  };
   type Option = {
     href: string;
     name: string;
@@ -20,7 +23,7 @@
     art?: { kind: "albums" | "artists" | "tracks"; id: number };
     person?: Person;
   };
-  type Group = { name: string; icon: Icon; options: Option[] };
+  type Group = { name: string; icon: Icon; options: Option[]; similar?: boolean };
 
   const mostRecent = 6;
 
@@ -40,6 +43,7 @@
   const places = $derived(
     destinations(page.data.username ?? null, page.data.me?.is_admin ?? false),
   );
+  const rank = ({ options, similar }: Group) => (similar ? 3 : fit(options[0]!.name, typed));
   const groups = $derived.by((): Group[] => {
     if (!typed)
       return [
@@ -54,8 +58,8 @@
     return (
       [...found.groups, pages]
         .filter(({ options }) => options.length > 0)
-        // The kind whose first name fits best leads; the others keep their order.
-        .toSorted((a, b) => fit(a.options[0]!.name, typed) - fit(b.options[0]!.name, typed))
+        // The kind whose first name fits best leads, and guesses are last; the others keep their order.
+        .toSorted((a, b) => rank(a) - rank(b))
     );
   });
   const options = $derived<Option[]>([
@@ -104,7 +108,7 @@
     remember([{ href, name, sub, art, person }, ...others].slice(0, mostRecent));
   }
 
-  function toGroups({ artists, albums, tracks, users, genres }: Results): Group[] {
+  function toGroups({ artists, albums, tracks, similar, users, genres }: Results): Group[] {
     const music = (
       kind: "albums" | "artists" | "tracks",
       path: string,
@@ -118,9 +122,24 @@
         art: { kind, id },
       }));
     return [
-      { name: "Artists", icon: Tag, options: music("artists", "artist", artists, "Artist") },
-      { name: "Albums", icon: Tag, options: music("albums", "album", albums, "Album") },
-      { name: "Tracks", icon: Tag, options: music("tracks", "track", tracks, "Track") },
+      {
+        name: similar ? "Similar artists" : "Artists",
+        similar,
+        icon: Tag,
+        options: music("artists", "artist", artists, "Artist"),
+      },
+      {
+        name: similar ? "Similar albums" : "Albums",
+        similar,
+        icon: Tag,
+        options: music("albums", "album", albums, "Album"),
+      },
+      {
+        name: similar ? "Similar tracks" : "Tracks",
+        similar,
+        icon: Tag,
+        options: music("tracks", "track", tracks, "Track"),
+      },
       {
         name: "Listeners",
         icon: Tag,

@@ -22,6 +22,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
       albums: music?.albums ?? [],
       tracks: music?.tracks ?? [],
       users: people?.users ?? [],
+      similar: music?.similar ?? false,
     },
   };
 };

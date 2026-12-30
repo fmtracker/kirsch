@@ -536,6 +536,7 @@ export const search = v.object({
   artists: v.optional(v.array(found)),
   albums: v.optional(v.array(found)),
   tracks: v.optional(v.array(found)),
+  similar: v.optional(v.boolean()),
 });
 
 export const genres = v.object({ genres: v.array(named) });

@@ -109,6 +109,8 @@
       />
       {#if groups.length === 0}
         <Empty>Nothing found for "{data.q}".</Empty>
+      {:else if data.found.similar}
+        <p>No music is called "{data.q}". These names are close.</p>
       {/if}
     {/if}
   </div>
