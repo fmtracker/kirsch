@@ -5,7 +5,8 @@ import type { RequestHandler } from "./$types";
 export const GET: RequestHandler = ({ url, locals }) =>
   answer(async () => {
     const q = url.searchParams.get("q")?.trim().slice(0, 200) ?? "";
-    if (!q) return json({ artists: [], albums: [], tracks: [], users: [], genres: [] });
+    if (!q)
+      return json({ artists: [], albums: [], tracks: [], similar: false, users: [], genres: [] });
     const [found, people, { genres }] = await Promise.all([
       locals.femme.search(q, { limit: 4 }),
       locals.femme.searchUsers(q, 4),
@@ -15,6 +16,7 @@ export const GET: RequestHandler = ({ url, locals }) =>
       artists: found.artists ?? [],
       albums: found.albums ?? [],
       tracks: found.tracks ?? [],
+      similar: found.similar ?? false,
       users: people.users,
       genres,
     });
