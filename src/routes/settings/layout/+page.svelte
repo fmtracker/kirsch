@@ -83,7 +83,7 @@
   it, and on a phone every block has a row of its own.
 </p>
 <p>
-  The eye keeps a block to yourself. Your pins, about text, shouts, loved tracks and list of
+  The eye keeps a block to yourself. Your pins, eras, about text, shouts, loved tracks and list of
   playlists are then closed to others everywhere, until you open or remove the block or go back to
   the standard layout. A public playlist still opens by its own link. Blocks made from your plays,
   such as Top artists, only leave your profile: others still find those numbers in your library and

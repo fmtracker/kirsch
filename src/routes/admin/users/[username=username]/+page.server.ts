@@ -63,6 +63,9 @@ export const actions: Actions = {
   pins: act("The shelf is empty", "moderator", (femme, username) =>
     femme.adminRemovePins(username),
   ),
+  eras: act("The eras are removed", "moderator", (femme, username) =>
+    femme.adminRemoveEras(username),
+  ),
   suspend: act("The account is suspended", "moderator", (femme, username, form) =>
     femme.suspendUser(username, field(form, "reason")),
   ),

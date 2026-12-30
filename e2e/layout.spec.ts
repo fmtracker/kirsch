@@ -27,8 +27,15 @@ test("a profile is put together from blocks, and goes back to the standard one",
   await page.goto("/settings/layout");
   await page.waitForLoadState("networkidle").catch(() => {});
   const blocks = page.getByRole("list", { name: "Blocks of your profile" }).getByRole("listitem");
-  await expect(blocks).toHaveCount(9);
-  for (const name of ["Song of my life", "Shelf", "In numbers", "Top artists", "Top albums"])
+  await expect(blocks).toHaveCount(10);
+  for (const name of [
+    "Song of my life",
+    "Shelf",
+    "Eras",
+    "In numbers",
+    "Top artists",
+    "Top albums",
+  ])
     await page.getByRole("button", { name: `Remove ${name}` }).click();
   await page.getByRole("button", { name: "Remove Listening clock" }).click();
   await page.getByRole("button", { name: "Weekdays" }).click();

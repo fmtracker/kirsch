@@ -5,6 +5,7 @@ import ChatCircle from "phosphor-svelte/lib/ChatCircleIcon";
 import Books from "phosphor-svelte/lib/BooksIcon";
 import Clock from "phosphor-svelte/lib/ClockIcon";
 import Globe from "phosphor-svelte/lib/GlobeHemisphereWestIcon";
+import Hourglass from "phosphor-svelte/lib/HourglassIcon";
 import Heart from "phosphor-svelte/lib/HeartIcon";
 import History from "phosphor-svelte/lib/ClockCounterClockwiseIcon";
 import Microphone from "phosphor-svelte/lib/MicrophoneStageIcon";
@@ -34,6 +35,7 @@ export const blocks = {
   year: { name: "The last year", icon: CalendarCheck },
   loved: { name: "Loved tracks", icon: Heart },
   playlists: { name: "Playlists", icon: Playlist },
+  eras: { name: "Eras", icon: Hourglass },
 } satisfies Record<string, { name: string; icon: Icon; timed?: true }>;
 export type BlockType = keyof typeof blocks;
 
@@ -57,6 +59,7 @@ export const standard = (hasAbout: boolean): Placed[] =>
     [
       { type: "song", width: "full" },
       { type: "shelf", width: "full" },
+      { type: "eras", width: "full" },
       { type: hasAbout ? "about" : "plays", width: "wide" },
       { type: "shouts", width: "narrow" },
       { type: "stats", width: "full" },

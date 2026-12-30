@@ -10,6 +10,7 @@
   import ArtGrid from "#lib/components/ArtGrid.svelte";
   import Block from "#lib/components/Block.svelte";
   import Empty from "#lib/components/Empty.svelte";
+  import Eras from "#lib/components/Eras.svelte";
   import Head from "#lib/components/Head.svelte";
   import Heatmap from "#lib/components/Heatmap.svelte";
   import ListeningClock from "#lib/components/ListeningClock.svelte";
@@ -52,6 +53,7 @@
     if (type === "song") return !!data.pins?.track;
     if (type === "shelf") return !!data.pins?.albums.length;
     if (type === "about") return data.about !== null;
+    if (type === "eras") return data.eras.length > 0;
     if (type === "loved") return data.loved.length > 0;
     if (type === "playlists") return data.playlists.length > 0;
     if (type === "shouts" || type === "plays") return true;
@@ -131,6 +133,9 @@
       {:else if type === "shelf" && data.pins}
         {@render heading(type)}
         <Shelf albums={data.pins.albums} />
+      {:else if type === "eras"}
+        {@render heading(type)}
+        <Eras eras={data.eras} {base} />
       {:else if type === "about"}
         {@render heading(type)}
         <div class="card about" dir="auto">

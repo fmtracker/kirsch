@@ -3,9 +3,9 @@ import { layoutOf } from "./blocks.ts";
 
 test("a profile nobody arranged has the last plays up in place of a missing text", () => {
   const order = (hasAbout: boolean) => layoutOf(null, hasAbout).map((block) => block.type);
-  expect(order(true).slice(2, 4)).toEqual(["about", "shouts"]);
+  expect(order(true).slice(3, 5)).toEqual(["about", "shouts"]);
   expect(order(true).at(-1)).toBe("plays");
-  expect(order(false).slice(2, 4)).toEqual(["plays", "shouts"]);
+  expect(order(false).slice(3, 5)).toEqual(["plays", "shouts"]);
   expect(order(false).at(-1)).toBe("clock");
 });
 
