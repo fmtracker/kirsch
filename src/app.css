@@ -229,24 +229,24 @@
    * The blocks of a profile. On a wide screen each takes its share of a row, a hair less so that rounding
    * never sends one to the next row, and those in a row that is not full grow into it.
    */
-  .blocks {
+  .arrangement {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
     gap: 48px 20px;
   }
-  .blocks > * {
+  .arrangement > * {
     flex: 1 1 100%;
     min-width: 0;
     max-width: 100%;
   }
   @media (width >= 768px) {
-    .blocks {
+    .arrangement {
       row-gap: 64px;
     }
   }
   @media (width >= 64rem) {
-    .blocks > * {
+    .arrangement > * {
       flex-basis: calc((100% + 20px) * var(--share) - 20.5px);
     }
   }

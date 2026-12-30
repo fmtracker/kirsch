@@ -157,6 +157,13 @@ test("someone changes how what they play shows, and hides it from others", async
     await save();
     await page.reload();
     await expect(panel.locator(`.visualizer.${kind}`)).toHaveCount(1);
+    // Bars once had no height, as another class of the same name aligned them.
+    if (kind === "blocks") {
+      const lowest = await panel
+        .locator(".visualizer > span")
+        .evaluateAll((bars) => Math.min(...bars.map((bar) => (bar as HTMLElement).offsetHeight)));
+      expect(lowest).toBeGreaterThan(20);
+    }
   }
   await choose(page, "Visualizer", "Mirrored bars");
   await choose(page, "Background", "Still light");
