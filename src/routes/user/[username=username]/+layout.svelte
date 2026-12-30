@@ -18,8 +18,9 @@
   import Tabs from "#lib/components/Tabs.svelte";
   import { accentStyle, livingStyle } from "#lib/accent.ts";
   import { count, date, listeningTime } from "#lib/format.ts";
+  import { colorFrom } from "#lib/living.svelte.ts";
   import { nameOf, ownImage } from "#lib/people.ts";
-  import { coverOf, firstColorOf, still } from "#lib/picture.ts";
+  import { coverOf, still } from "#lib/picture.ts";
   import type { NowPlaying as Listen } from "#lib/server/femme/schemas.ts";
   import { serviceOf } from "#lib/services.ts";
 
@@ -35,19 +36,7 @@
       return data.week.map((id) => `/art/albums/${id}?size=small`);
     return profile.accent_from === "cover" && play ? [coverOf(play)] : [];
   });
-  // As one text, so that the same covers loaded again do not count as new.
-  const from = $derived(covers.join("\n"));
-  let living = $state.raw<string | null>(null);
-  $effect(() => {
-    let stale = false;
-    // The last colour stays until the next one is known.
-    void firstColorOf(from ? from.split("\n") : []).then((color) => {
-      if (!stale) living = color;
-    });
-    return () => {
-      stale = true;
-    };
-  });
+  const living = colorFrom(() => covers);
   const time = $derived(
     listeningTime(profile.listening_ms, profile.unknown_duration_plays, profile.plays),
   );
@@ -80,7 +69,7 @@
   class={["flex flex-col gap-8", profile.accent_from && "living"]}
   style={
     profile.accent_from
-      ? livingStyle(living ?? data.site.accent)
+      ? livingStyle(living.current ?? data.site.accent)
       : accentStyle(profile.accent_color)
   }
 >

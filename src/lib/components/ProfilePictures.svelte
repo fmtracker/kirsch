@@ -7,7 +7,7 @@
   import { page } from "$app/state";
   import { fileSize } from "#lib/format.ts";
   import { ownImage, type Person } from "#lib/people.ts";
-  import { colorOf, isAnimated, type PictureKind, still } from "#lib/picture.ts";
+  import { chosenPicture, colorOf, type PictureKind, still } from "#lib/picture.ts";
   import Avatar from "./Avatar.svelte";
   import Cropper from "./Cropper.svelte";
 
@@ -22,24 +22,10 @@
   const badge = "absolute grid size-8 place-items-center rounded-full shadow-raised";
 
   async function choose(kind: PictureKind, file: File) {
-    const image = await createImageBitmap(file).catch(() => null);
-    if (!image) {
-      toast("This is not an image your browser can read", "error");
-      return;
-    }
-    if (!isAnimated(new Uint8Array(await file.arrayBuffer()))) {
-      chosen = { kind, image };
-      return;
-    }
-    image.close();
-    if (file.size > most) {
-      toast(
-        `An animated picture is at most ${fileSize(most)}, and this one is ${fileSize(file.size)}`,
-        "error",
-      );
-      return;
-    }
-    await send(kind, file);
+    const picture = await chosenPicture(file, most);
+    if ("problem" in picture) toast(picture.problem, "error");
+    else if ("image" in picture) chosen = { kind, image: picture.image };
+    else await send(kind, file);
   }
 
   async function send(kind: PictureKind, body: Blob | null) {

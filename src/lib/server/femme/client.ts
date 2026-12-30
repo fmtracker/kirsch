@@ -4,6 +4,15 @@ import * as s from "./schemas.ts";
 
 type Pin = { id: number; note: string | null };
 
+/** What someone says about an era of their history. The days are such as 2026-03-29. */
+type EraChange = {
+  title: string;
+  from: string;
+  to: string | null;
+  note: string | null;
+  color: string | null;
+};
+
 export class FemmeError extends Error {
   readonly status: number;
   readonly code: string;
@@ -213,6 +222,14 @@ export function createFemme(options: {
       username: string,
       json: { body: string; item: { kind: "albums" | "tracks"; id: number } | null },
     ) => read(s.shout, "POST", `${user(username)}/shouts`, { json }),
+    eras: (username: string, tz: string) =>
+      read(s.eras, "GET", `${user(username)}/eras`, { query: { tz } }),
+    addEra: (json: EraChange) => read(s.added, "POST", "/v1/me/eras", { json }),
+    changeEra: (id: number, json: EraChange) => done("PUT", `/v1/me/eras/${id}`, { json }),
+    deleteEra: (id: number) => done("DELETE", `/v1/me/eras/${id}`),
+    setEraBanner: (id: number, body: Uint8Array<ArrayBuffer>) =>
+      done("PUT", `/v1/me/eras/${id}/banner`, { body }),
+    removeEraBanner: (id: number) => done("DELETE", `/v1/me/eras/${id}/banner`),
     pins: (username: string) => read(s.pins, "GET", `${user(username)}/pins`),
     setPins: (json: { albums: Pin[]; track: Pin | null }) => done("PUT", "/v1/me/pins", { json }),
     deleteShout: (id: number) => done("DELETE", `/v1/shouts/${id}`),
@@ -339,6 +356,7 @@ export function createFemme(options: {
         country?: string;
       },
     ) => done("PATCH", account(username), { json }),
+    adminRemoveEras: (username: string) => done("DELETE", `${account(username)}/eras`),
     adminRemovePins: (username: string) => done("DELETE", `${account(username)}/pins`),
     adminRemovePicture: (username: string, kind: "avatar" | "banner") =>
       done("DELETE", `${account(username)}/${kind}`),

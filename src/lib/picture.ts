@@ -1,4 +1,5 @@
 import { standingOut } from "./accent.ts";
+import { fileSize } from "./format.ts";
 import type { NowPlaying } from "./server/femme/schemas.ts";
 
 export const pictures = {
@@ -97,6 +98,24 @@ export async function fit(
     blob = await encode("image/jpeg");
   if (!blob) throw new Error("no picture");
   return blob;
+}
+
+/**
+ * What to do with a file someone chose: crop the `image`, or keep the file, as it moves and a crop
+ * would stop it.
+ */
+export async function chosenPicture(
+  file: File,
+  most: number,
+): Promise<{ image: ImageBitmap } | { moving: File } | { problem: string }> {
+  const image = await createImageBitmap(file).catch(() => null);
+  if (!image) return { problem: "This is not an image your browser can read" };
+  if (!isAnimated(new Uint8Array(await file.arrayBuffer()))) return { image };
+  image.close();
+  if (file.size <= most) return { moving: file };
+  return {
+    problem: `An animated picture is at most ${fileSize(most)}, and this one is ${fileSize(file.size)}`,
+  };
 }
 
 /** Whether an image moves. A canvas would keep only one frame of it. */

@@ -125,6 +125,10 @@
         The albums and the track that {name} pinned are removed with their notes. They can pin new
         ones.
       </Ask>
+      <Ask action="eras" button="Remove the eras" title="Remove the eras?" confirm="Remove them">
+        The names, notes and banners {name} gave to parts of their history are removed for good. The
+        plays stay.
+      </Ask>
     </div>
     {#if suspended}
       <form method="POST" action="?/unsuspend" {@attach enhance()}>

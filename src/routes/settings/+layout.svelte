@@ -2,6 +2,7 @@
   import User from "phosphor-svelte/lib/UserIcon";
   import Books from "phosphor-svelte/lib/BooksIcon";
   import Layout from "phosphor-svelte/lib/LayoutIcon";
+  import Hourglass from "phosphor-svelte/lib/HourglassIcon";
   import Lock from "phosphor-svelte/lib/LockIcon";
   import Headphones from "phosphor-svelte/lib/HeadphonesIcon";
   import Disc from "phosphor-svelte/lib/VinylRecordIcon";
@@ -20,6 +21,7 @@
     { path: "layout", name: "Layout", icon: Layout },
     { path: "now-playing", name: "Now playing", icon: Disc },
     { path: "shelf", name: "Shelf", icon: Books },
+    { path: "eras", name: "Eras", icon: Hourglass },
     { path: "account", name: "Account", icon: Lock },
     { path: "players", name: "Players", icon: Headphones },
     { path: "connections", name: "Connections", icon: Link },

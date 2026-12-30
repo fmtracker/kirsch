@@ -142,6 +142,23 @@ export const shared = v.object({
   suggestion: v.nullable(v.object({ id: int, title: text, artist: namedItem, plays: int })),
 });
 
+export const eras = v.object({
+  items: v.array(
+    v.object({
+      id: int,
+      title: text,
+      note: v.nullable(text),
+      from: text,
+      to: v.nullable(text),
+      color: v.nullable(color),
+      banner: v.nullable(text),
+      plays: int,
+      albums: v.array(v.object({ id: int, title: text, artist: namedItem })),
+    }),
+  ),
+});
+export const added = v.object({ id: int });
+
 export const adminShouts = v.object({
   items: v.array(
     v.object({
@@ -564,6 +581,7 @@ export type Widget = v.InferOutput<typeof widget>;
 export type Playlist = v.InferOutput<typeof playlist>;
 export type PlaylistSummary = v.InferOutput<typeof playlistSummaries>["items"][number];
 export type FollowedActivity = v.InferOutput<typeof followingActivity>["items"][number];
+export type Era = v.InferOutput<typeof eras>["items"][number];
 export type ShoutItem = v.InferOutput<typeof shoutItem>;
 export type Shared = v.InferOutput<typeof shared>;
 export type Shout = v.InferOutput<typeof shout>;
