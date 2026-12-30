@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, newAccount, play, signedIn, test } from "./fixtures.ts";
 
-const headings = (page: Page) => page.locator(".blocks h2:not(dialog h2)");
+const headings = (page: Page) => page.locator(".arrangement h2:not(dialog h2)");
 
 test("a profile is put together from blocks, and goes back to the standard one", async ({
   page,
@@ -54,10 +54,10 @@ test("a profile is put together from blocks, and goes back to the standard one",
   await page.goto(profile);
   await expect(headings(page)).toHaveText(["Weekdays", "Top tracks", "Last plays", "Shouts"]);
   // The choice of the period stands above the first block it counts for.
-  await expect(page.locator(".blocks > div").first().getByLabel("Period")).toBeVisible();
+  await expect(page.locator(".arrangement > div").first().getByLabel("Period")).toBeVisible();
   const wide = page.viewportSize()!.width >= 1024;
   const [first, second] = await Promise.all(
-    [0, 1].map((n) => page.locator(".blocks > div").nth(n).boundingBox()),
+    [0, 1].map((n) => page.locator(".arrangement > div").nth(n).boundingBox()),
   );
   // Two fifths and half fit in one row.
   expect(first!.y === second!.y, `phone: ${isMobile}`).toBe(wide);

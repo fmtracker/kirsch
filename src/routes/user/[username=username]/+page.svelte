@@ -268,7 +268,7 @@
   </p>
 {/if}
 {#if data.shared}<Shared shared={data.shared} {name} compare="{base}/compare" />{/if}
-<div class="blocks">
+<div class="arrangement">
   {#each shown as { type, width } (type)}
     <div class="flex flex-col gap-5" style:--share={widths[width].share}>
       {#if type === firstTimed}
