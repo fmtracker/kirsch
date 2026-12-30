@@ -103,7 +103,7 @@
       <button
         type="button"
         aria-label={paused ? "Let the bubbles move" : "Stop the bubbles"}
-        class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full hover:bg-graphite hover:text-white"
+        class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-button hover:bg-graphite hover:text-white"
         onclick={() => (paused = !paused)}
       >
         {#if paused}

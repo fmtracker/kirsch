@@ -63,6 +63,11 @@ test("a theme shows on the profile and its card, and a visitor takes it over", a
   await other.goto(`http://localhost:4173/user/${maker.username}`);
   await other.waitForLoadState("networkidle").catch(() => {});
   expect(await other.locator(".themed").evaluate(looks)).toEqual(chosen);
+  // Its buttons have the corners and the outline of its panels.
+  const follow = other.getByRole("button", { name: `Follow: ${maker.username}` });
+  await expect(follow).toHaveCSS("border-radius", "0px");
+  const useTheme = other.getByRole("button", { name: "Use this theme" });
+  await expect(useTheme).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   // It asks first, and nothing changes without a yes.
   const dialog = other.getByRole("dialog", { name: "Use this theme?" });
   await other.getByRole("button", { name: "Use this theme" }).click();

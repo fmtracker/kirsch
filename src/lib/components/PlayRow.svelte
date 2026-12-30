@@ -122,7 +122,7 @@
       type="button"
       popovertarget="{id}-menu"
       aria-label="Change this play of {play.track.title}"
-      class="inline-flex min-h-9 min-w-9 shrink-0 items-center justify-center rounded-full text-smoke hover:bg-ash hover:text-white"
+      class="inline-flex min-h-9 min-w-9 shrink-0 items-center justify-center rounded-button text-smoke hover:bg-ash hover:text-white"
     >
       <Ellipsis weight="bold" size={18} aria-hidden="true" />
     </button>

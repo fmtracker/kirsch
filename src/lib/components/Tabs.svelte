@@ -26,13 +26,13 @@
       href={tab.href}
       aria-current={tab.current ? "page" : undefined}
       class={[
-        "relative flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-small font-medium whitespace-nowrap transition-colors motion-reduce:transition-none",
+        "relative flex shrink-0 items-center gap-2 rounded-button px-4 py-2 text-small font-medium whitespace-nowrap transition-colors motion-reduce:transition-none",
         tab.current ? "text-accent" : "text-smoke hover:text-white",
       ]}
     >
       {#if tab.current}
         <span
-          class="absolute top-0 left-0 -z-10 h-full w-full rounded-full bg-graphite shadow-hairline"
+          class="absolute top-0 left-0 -z-10 h-full w-full rounded-button bg-graphite shadow-hairline"
           {@attach slide}
         ></span>
       {/if}

@@ -10,7 +10,7 @@
   {#each items as badge (badge.kind)}
     {const { icon: Mark, title, feat } = $derived(badges[badge.kind])}
     <li
-      class="flex min-w-0 items-center gap-1.5 rounded-full bg-graphite/80 py-1 pr-3 pl-2 text-small text-white"
+      class="flex min-w-0 items-center gap-1.5 rounded-button button-panel py-1 pr-3 pl-2 text-small text-white"
       {@attach tip(feat, { touch: true, anchored: true })}
     >
       <Mark size={16} class="shrink-0 text-accent" aria-hidden="true" />

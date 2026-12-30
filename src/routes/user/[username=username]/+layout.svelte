@@ -16,7 +16,7 @@
   import Button from "#lib/components/Button.svelte";
   import Backdrop from "#lib/components/Backdrop.svelte";
   import NowPlaying from "#lib/components/NowPlaying.svelte";
-  import ThemeCredit from "#lib/components/ThemeCredit.svelte";
+  import UseTheme from "#lib/components/UseTheme.svelte";
   import Stat from "#lib/components/Stat.svelte";
   import Tabs from "#lib/components/Tabs.svelte";
   import { accentStyle, livingStyle } from "#lib/accent.ts";
@@ -25,7 +25,7 @@
   import { nameOf, ownImage } from "#lib/people.ts";
   import { coverOf, still } from "#lib/picture.ts";
   import type { NowPlaying as Listen } from "#lib/server/femme/schemas.ts";
-  import { themeData } from "#lib/theme.ts";
+  import { isStandard, themeData } from "#lib/theme.ts";
   import { serviceOf } from "#lib/services.ts";
 
   let { data, children } = $props();
@@ -153,6 +153,7 @@
                 follows={profile.you?.follows ?? false}
                 followedBy={profile.you?.followed_by ?? false}
               />
+              {#if !isStandard(profile.theme)}<UseTheme username={profile.username} />{/if}
             {/if}
             {#if data.own}<Button small href="/settings/profile">Edit profile</Button>{/if}
             <a class="link" href="{base}/compare">
@@ -180,6 +181,8 @@
   {@render children()}
   <div class="flex flex-wrap gap-x-4 gap-y-1 text-small text-cloud">
     <p>Member since {date(profile.created_at, data.timeZone)}</p>
-    <ThemeCredit {profile} canCopy={!!data.username && !data.own} />
+    {#if profile.theme.by}
+      <p>Theme by <a class="link" href="/user/{profile.theme.by}">{profile.theme.by}</a></p>
+    {/if}
   </div>
 </div>

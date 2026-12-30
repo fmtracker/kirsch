@@ -56,7 +56,7 @@
   <div class="flex flex-wrap gap-2">
     {#if open}
       <label
-        class="inline-flex min-h-8 cursor-pointer items-center rounded-full bg-graphite px-3 text-small font-medium text-white shadow-hairline hover:bg-ash has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+        class="inline-flex min-h-8 cursor-pointer items-center rounded-button bg-graphite px-3 text-small font-medium text-white shadow-hairline hover:bg-ash has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
       >
         {era.banner ? "Change banner" : "Add a banner"}
         <span class="sr-only">of {era.title}</span>
