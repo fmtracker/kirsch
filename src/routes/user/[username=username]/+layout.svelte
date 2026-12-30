@@ -121,30 +121,6 @@
               following
             </a>
           </div>
-          {#if data.badges.length > 0 || profile.connections.length > 0}
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-              {#if data.badges.length > 0}<Badges items={data.badges} />{/if}
-              {#if profile.connections.length > 0}
-                <ul
-                  class="flex flex-wrap gap-x-4 gap-y-1 text-small text-cloud"
-                  aria-label="Connections"
-                >
-                  {#each profile.connections as { service, name, url } (service)}
-                    {const { name: at, icon: Mark } = $derived(serviceOf(service))}
-                    <li class="flex min-w-0 items-center gap-1.5">
-                      <Mark size={16} weight="fill" aria-hidden="true" class="shrink-0" />
-                      <span class="sr-only">{at}:</span>
-                      {#if url}
-                        <a class="quiet-link truncate" href={url} rel="noreferrer">{name}</a>
-                      {:else}
-                        <span class="truncate">{name}</span>
-                      {/if}
-                    </li>
-                  {/each}
-                </ul>
-              {/if}
-            </div>
-          {/if}
           <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-small">
             {#if data.username && !data.own}
               <FollowButton
@@ -176,6 +152,28 @@
         </dl>
       </div>
     </div>
+    <!-- In a row of their own, so that however many there are, what plays stays in its place. -->
+    {#if data.badges.length > 0 || profile.connections.length > 0}
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+        {#if data.badges.length > 0}<Badges items={data.badges} />{/if}
+        {#if profile.connections.length > 0}
+          <ul class="flex flex-wrap gap-x-4 gap-y-1 text-small text-cloud" aria-label="Connections">
+            {#each profile.connections as { service, name, url } (service)}
+              {const { name: at, icon: Mark } = $derived(serviceOf(service))}
+              <li class="flex min-w-0 items-center gap-1.5">
+                <Mark size={16} weight="fill" aria-hidden="true" class="shrink-0" />
+                <span class="sr-only">{at}:</span>
+                {#if url}
+                  <a class="quiet-link truncate" href={url} rel="noreferrer">{name}</a>
+                {:else}
+                  <span class="truncate">{name}</span>
+                {/if}
+              </li>
+            {/each}
+          </ul>
+        {/if}
+      </div>
+    {/if}
     <Tabs label="Profile" {tabs} />
   </header>
   {@render children()}

@@ -171,7 +171,7 @@ test("leaving settings asks about what is not saved", async ({ page, request }) 
   const warning = page.getByRole("dialog", { name: "Leave without saving?" });
 
   await page.getByLabel("Display name").fill("Ada");
-  await settings.getByRole("link", { name: "Players" }).click();
+  await settings.getByRole("link", { name: "Music" }).click();
   await warning.getByRole("button", { name: "Stay here" }).click();
   await expect(page).toHaveURL(/\/settings\/profile$/);
   await expect(page.getByLabel("Display name")).toHaveValue("Ada");
@@ -185,7 +185,7 @@ test("leaving settings asks about what is not saved", async ({ page, request }) 
   await page.getByLabel("Display name").fill("Ada");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByRole("status").filter({ hasText: /^Saved$/ })).toBeVisible();
-  await settings.getByRole("link", { name: "Players" }).click();
+  await settings.getByRole("link", { name: "Music" }).click();
   await expect(page).toHaveURL(/\/settings\/players$/);
 });
 

@@ -1,6 +1,11 @@
 import type { Page } from "@playwright/test";
 import { expect, newAccount, play, signedIn, test } from "./fixtures.ts";
 
+const blocksOf = (page: Page) =>
+  page.getByRole("list", { name: "Blocks of your profile" }).getByRole("listitem");
+/** Opens a block of the editor, which shows what can be done with it. */
+const open = (page: Page, name: string) =>
+  blocksOf(page).getByRole("button", { name, expanded: false }).click();
 const headings = (page: Page) => page.locator(".arrangement h2:not(dialog h2)");
 
 test("a profile is put together from blocks, and goes back to the standard one", async ({
@@ -26,7 +31,7 @@ test("a profile is put together from blocks, and goes back to the standard one",
 
   await page.goto("/settings/layout");
   await page.waitForLoadState("networkidle").catch(() => {});
-  const blocks = page.getByRole("list", { name: "Blocks of your profile" }).getByRole("listitem");
+  const blocks = blocksOf(page);
   await expect(blocks).toHaveCount(10);
   for (const name of [
     "Song of my life",
@@ -35,19 +40,31 @@ test("a profile is put together from blocks, and goes back to the standard one",
     "In numbers",
     "Top artists",
     "Top albums",
-  ])
+    "Listening clock",
+  ]) {
+    await open(page, name);
     await page.getByRole("button", { name: `Remove ${name}` }).click();
-  await page.getByRole("button", { name: "Remove Listening clock" }).click();
+  }
   await page.getByRole("button", { name: "Weekdays" }).click();
   // Last plays, Shouts, Top tracks, Weekdays: to Weekdays, Last plays, Shouts, Top tracks.
   const earlier = page.getByRole("button", { name: "Move Weekdays earlier" });
   for (let i = 0; i < 3; i++) await earlier.press("Enter");
   await expect(page.getByRole("button", { name: "Move Weekdays later" })).toBeFocused();
-  await blocks.filter({ hasText: "Top tracks" }).dragTo(blocks.filter({ hasText: "Last plays" }));
+  const dragged = blocks.filter({ hasText: "Top tracks" });
+  const target = blocks.filter({ hasText: "Last plays" });
+  // It lands at the side of the block that it is dropped on.
+  const { width, height } = (await target.boundingBox())!;
+  await dragged.dragTo(target, { targetPosition: { x: width - 8, y: height - 8 } });
+  await expect(blocks).toHaveText([/Weekdays/, /Last plays/, /Top tracks/, /Shouts/]);
+  await dragged.dragTo(target, { targetPosition: { x: 8, y: 8 } });
+  await expect(blocks).toHaveText([/Weekdays/, /Top tracks/, /Last plays/, /Shouts/]);
   await page
     .getByRole("group", { name: "Width of Weekdays" })
     .getByRole("button", { name: "Two fifths of a row" })
     .click();
+  // The editor has the rows of the profile.
+  const [one, two] = await Promise.all([0, 1].map((n) => blocks.nth(n).boundingBox()));
+  expect(one!.y === two!.y).toBe(page.viewportSize()!.width >= 1024);
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByRole("button", { name: "Save changes" })).toHaveCount(0);
 
@@ -86,6 +103,7 @@ test("a block only its user sees is marked for them and gone for everyone else",
   await page.goto("/settings/layout");
   await page.waitForLoadState("networkidle").catch(() => {});
   for (const name of ["Shouts", "In numbers"]) {
+    await open(page, name);
     const eye = page.getByRole("button", { name: `Only you see ${name}` });
     await eye.click();
     await expect(eye).toHaveAttribute("aria-pressed", "true");
@@ -94,6 +112,8 @@ test("a block only its user sees is marked for them and gone for everyone else",
   await expect(page.getByRole("button", { name: "Save changes" })).toHaveCount(0);
   // It is still so after a reload.
   await page.reload();
+  await page.waitForLoadState("networkidle").catch(() => {});
+  await open(page, "Shouts");
   await expect(page.getByRole("button", { name: "Only you see Shouts" })).toHaveAttribute(
     "aria-pressed",
     "true",

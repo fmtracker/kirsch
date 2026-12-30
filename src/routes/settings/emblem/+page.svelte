@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Check from "phosphor-svelte/lib/CheckCircleIcon";
   import { enhance } from "$app/forms";
   import { refreshAll } from "$app/navigation";
   import { page } from "$app/state";
@@ -17,11 +18,8 @@
   let busy = $state<PictureKind | null>(null);
 
   const earned = $derived(new Map(data.badges.map((badge) => [badge.kind, badge])));
-  const kinds = $derived(
-    (Object.keys(badges) as (keyof typeof badges)[]).filter(
-      (kind) => !badges[kind].given || earned.has(kind),
-    ),
-  );
+  const kinds = Object.keys(badges) as (keyof typeof badges)[];
+  const missing = $derived(kinds.filter((kind) => !badges[kind].given && !earned.has(kind)));
   let shown = $derived(data.badges.filter((badge) => badge.shown).map((badge) => badge.kind));
 
   async function use(kind: PictureKind) {
@@ -89,43 +87,74 @@
   {/if}
 </section>
 
-<form method="POST" class="card flex flex-col gap-4" {@attach enhance()}>
+<!-- A reset would take the choice away that was just saved. -->
+<form
+  method="POST"
+  class="card flex flex-col gap-4"
+  {@attach enhance(
+    () =>
+      ({ update }) =>
+        update({ reset: false }),
+  )}
+>
   <h2>Badges</h2>
   <p>
     Choose up to {mostShown} for the top of
     <a class="link" href="/user/{data.username}">your profile</a>. Nobody else sees the others.
     Those for plays are counted at most once an hour.
   </p>
-  <ul class="flex flex-col gap-1">
-    {#each kinds as kind (kind)}
-      {const badge = $derived(earned.get(kind))}
-      {const { icon: Mark, title, feat } = $derived(badges[kind])}
-      <li>
-        <label class={["flex items-center gap-3 rounded-lg py-2", !badge && "text-smoke"]}>
-          <input
-            type="checkbox"
-            name="shown"
-            value={kind}
-            bind:group={shown}
-            disabled={!badge || (shown.length >= mostShown && !shown.includes(kind))}
-          />
-          <Mark
-            size={24}
-            class={["shrink-0", badge ? "text-accent" : "text-smoke"]}
-            aria-hidden="true"
-          />
-          <span class="min-w-0">
-            <span class={["block", badge && "text-white"]}>
-              {badge ? title(badge) : "Not earned yet"}
-            </span>
-            <span class="block text-small text-cloud">{feat}</span>
-          </span>
-        </label>
-      </li>
-    {/each}
-  </ul>
   {#if data.badges.length > 0}
+    <p class="text-small text-cloud" role="status">{shown.length} of {mostShown} chosen</p>
+    <ul class="grid gap-3 sm:grid-cols-2" aria-label="Your badges">
+      {#each kinds as kind (kind)}
+        {const badge = $derived(earned.get(kind))}
+        {#if badge}
+          {const { icon: Mark, title, feat } = $derived(badges[kind])}
+          <li>
+            <label
+              class="group relative flex h-full items-center gap-3 rounded-xl border-2 border-transparent bg-graphite p-4 hover:bg-ash has-checked:border-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent has-disabled:opacity-50 has-disabled:hover:bg-graphite"
+            >
+              <!-- The whole tile is the box to tick. -->
+              <input
+                type="checkbox"
+                name="shown"
+                value={kind}
+                bind:group={shown}
+                disabled={shown.length >= mostShown && !shown.includes(kind)}
+                class="absolute inset-0 size-full opacity-0 disabled:cursor-default"
+              />
+              <Mark size={24} class="shrink-0 text-accent" aria-hidden="true" />
+              <span class="min-w-0 flex-1">
+                <span class="block text-white">{title(badge)}</span>
+                <span class="block text-small text-cloud">{feat}</span>
+              </span>
+              <Check
+                size={20}
+                weight="fill"
+                class="invisible shrink-0 text-accent group-has-checked:visible"
+                aria-hidden="true"
+              />
+            </label>
+          </li>
+        {/if}
+      {/each}
+    </ul>
     <Button type="submit" class="self-start">Save badges</Button>
+  {:else}
+    <p class="text-cloud">You have no badges yet.</p>
+  {/if}
+  {#if missing.length > 0}
+    <details class="text-small text-cloud">
+      <summary class="link w-fit">Badges you can still earn</summary>
+      <ul class="mt-3 flex flex-col gap-2">
+        {#each missing as kind (kind)}
+          {const { icon: Mark, feat } = $derived(badges[kind])}
+          <li class="flex items-center gap-2">
+            <Mark size={18} class="shrink-0 text-smoke" aria-hidden="true" />{feat}
+          </li>
+        {/each}
+      </ul>
+    </details>
   {/if}
 </form>
 

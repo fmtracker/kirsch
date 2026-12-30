@@ -39,13 +39,20 @@ test("badges are earned from plays, and their user chooses which ones show", asy
     `500 plays of ${account.username} band`,
   ]);
 
+  const numbers = other.locator("header dl");
+  const place = await numbers.boundingBox();
+
   await signedIn(page, account);
   await page.goto("/settings/emblem");
   await page.waitForLoadState("networkidle").catch(() => {});
-  await expect(page.getByRole("checkbox", { name: "10,000, 50,000" })).toBeDisabled();
+  await expect(page.getByRole("checkbox")).toHaveCount(2);
+  await page.getByText("Badges you can still earn").click();
+  await expect(page.getByText("Reach 10,000, 50,000")).toBeVisible();
   await page.getByRole("checkbox", { name: "30-day streak" }).uncheck();
   await page.getByRole("button", { name: "Save badges" }).click();
-  await expect(page.getByRole("status")).toContainText("Your badges are saved");
+  await expect(page.getByRole("status").filter({ hasText: "Your badges are saved" })).toBeVisible();
+  await expect(page.getByText("1 of 3 chosen")).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: "500 plays of" })).toBeChecked();
   await expect(page.getByRole("checkbox", { name: "30-day streak" })).not.toBeChecked();
   await other.reload();
   await expect(badges.getByRole("listitem")).toHaveText([/500 plays of/]);
@@ -57,5 +64,7 @@ test("badges are earned from plays, and their user chooses which ones show", asy
     await expect(other.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(badges).toHaveCount(0);
   }).toPass();
+  // Badges do not move what stands beside the name.
+  expect(await numbers.boundingBox()).toEqual(place);
   await visitor.close();
 });
