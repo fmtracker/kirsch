@@ -230,6 +230,8 @@ export function createFemme(options: {
     setEraBanner: (id: number, body: Uint8Array<ArrayBuffer>) =>
       done("PUT", `/v1/me/eras/${id}/banner`, { body }),
     removeEraBanner: (id: number) => done("DELETE", `/v1/me/eras/${id}/banner`),
+    badges: (username: string) => read(s.badges, "GET", `${user(username)}/badges`),
+    showBadges: (shown: string[]) => done("PUT", "/v1/me/badges", { json: { shown } }),
     pins: (username: string) => read(s.pins, "GET", `${user(username)}/pins`),
     setPins: (json: { albums: Pin[]; track: Pin | null }) => done("PUT", "/v1/me/pins", { json }),
     deleteShout: (id: number) => done("DELETE", `/v1/shouts/${id}`),

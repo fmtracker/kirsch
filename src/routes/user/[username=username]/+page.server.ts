@@ -1,5 +1,6 @@
 import { type BlockType, isTimed, layoutOf } from "#lib/blocks.ts";
 import { fillBuckets, parsePeriod, rangeOf } from "#lib/period.ts";
+import { emblemOf } from "#lib/server/emblem.ts";
 import { perNumber } from "#lib/server/hours.ts";
 import { profileOf } from "#lib/server/profile.ts";
 import { shoutActions, shoutsOn } from "#lib/server/shouts.ts";
@@ -26,7 +27,7 @@ export const load: PageServerLoad = async ({ params, url, locals, depends }) => 
   const user = await locals.getUser();
   const visits = user && user.username.toLowerCase() !== profile.username.toLowerCase();
 
-  const [summary, recent, pins, loved, playlists, shared, eras] = await Promise.all([
+  const [summary, recent, pins, loved, playlists, shared, eras, emblem] = await Promise.all([
     layout.some(({ type }) => isTimed(type)) ? femme.summary(name, range) : null,
     has("plays") ? femme.history(name, { limit: 10 }) : null,
     has("song") || has("shelf") ? femme.pins(name) : null,
@@ -35,6 +36,7 @@ export const load: PageServerLoad = async ({ params, url, locals, depends }) => 
     // An extra, and there is none when either of the two is private.
     visits ? femme.shared(name).catch(() => null) : null,
     has("eras") ? femme.eras(name, timeZone) : null,
+    has("emblem") ? emblemOf(femme, name, now) : null,
   ]);
   const from = now - 370 * day;
   return {
@@ -45,6 +47,7 @@ export const load: PageServerLoad = async ({ params, url, locals, depends }) => 
     recent: recent?.scrobbles ?? [],
     pins,
     eras: eras?.items ?? [],
+    emblem: emblem?.square ?? null,
     loved: loved?.items ?? [],
     playlists: playlists?.items ?? [],
     trend:

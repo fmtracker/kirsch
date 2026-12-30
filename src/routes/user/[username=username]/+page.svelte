@@ -27,6 +27,7 @@
   import Title from "#lib/components/Title.svelte";
   import Weekdays from "#lib/components/Weekdays.svelte";
   import WorldMap from "#lib/components/WorldMap.svelte";
+  import { asImage } from "#lib/emblem.ts";
   import { plural } from "#lib/format.ts";
   import { nameOf } from "#lib/people.ts";
   import { periodNames } from "#lib/period.ts";
@@ -54,6 +55,7 @@
     if (type === "shelf") return !!data.pins?.albums.length;
     if (type === "about") return data.about !== null;
     if (type === "eras") return data.eras.length > 0;
+    if (type === "emblem") return data.emblem !== null;
     if (type === "loved") return data.loved.length > 0;
     if (type === "playlists") return data.playlists.length > 0;
     if (type === "shouts" || type === "plays") return true;
@@ -136,6 +138,15 @@
       {:else if type === "eras"}
         {@render heading(type)}
         <Eras eras={data.eras} {base} />
+      {:else if type === "emblem" && data.emblem}
+        {@render heading(type)}
+        <img
+          src={asImage(data.emblem)}
+          alt="Drawn from the genres {name} plays, and when"
+          width="512"
+          height="512"
+          class="mx-auto h-auto w-full max-w-sm rounded-xl"
+        />
       {:else if type === "about"}
         {@render heading(type)}
         <div class="card about" dir="auto">
