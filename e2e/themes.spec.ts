@@ -78,6 +78,33 @@ test("a theme shows on the profile and its card, and a visitor takes it over", a
   await expect(other).toHaveURL(new RegExp(`/user/${maker.username}$`));
   await other.goto(`http://localhost:4173/user/${visitor.username}`);
   await expect(other.locator(".themed")).toHaveAttribute("data-cards", "outline");
+  // A space would be as wide as a letter of the font.
+  const gap = () =>
+    other.getByRole("heading", { level: 1 }).evaluate((title) => {
+      const text = document.createRange();
+      const name = Array.from(title.childNodes).find((node) => node.textContent?.trim())!;
+      text.setStart(name, name.textContent!.search(/\S/));
+      text.setEnd(name, name.textContent!.trimEnd().length);
+      const flag = title.querySelector("img")!.getBoundingClientRect();
+      return Math.round(flag.left - text.getBoundingClientRect().right);
+    });
+  const size = await other
+    .getByRole("heading", { level: 1 })
+    .evaluate((title) => Number.parseFloat(getComputedStyle(title).fontSize));
+  for (const font of ["standard", "serif", "mono"]) {
+    await send(request, "PATCH", "/v1/me", visitor.token, {
+      country: "US",
+      theme: { font, corners: "standard", texture: "none", cards: "standard" },
+    });
+    await other.reload();
+    await expect(other.locator(".themed")).toHaveAttribute("data-font", font);
+    const wide = await gap();
+    expect(wide).toBeGreaterThan(size * 0.1);
+    expect(wide).toBeLessThan(size * 0.3);
+  }
+  // That made it the visitor's own theme.
+  await send(request, "PUT", "/v1/me/theme", visitor.token, { from: maker.username });
+  await other.reload();
   await expect(other.getByText("Theme by")).toContainText(maker.username);
   await expect(other.getByRole("button", { name: "Use this theme" })).toHaveCount(0);
 

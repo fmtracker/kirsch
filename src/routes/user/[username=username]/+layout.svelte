@@ -13,6 +13,7 @@
   import Badges from "#lib/components/Badges.svelte";
   import Flag from "#lib/components/Flag.svelte";
   import FollowButton from "#lib/components/FollowButton.svelte";
+  import Button from "#lib/components/Button.svelte";
   import Backdrop from "#lib/components/Backdrop.svelte";
   import NowPlaying from "#lib/components/NowPlaying.svelte";
   import ThemeCredit from "#lib/components/ThemeCredit.svelte";
@@ -102,16 +103,15 @@
             class={profile.banner ? "-mt-20 self-start ring-4 ring-void" : ""}
           />
         {/if}
-        <div class="min-w-0">
+        <div class="flex min-w-0 flex-col gap-3">
           <h1>
-            {nameOf(profile)}
-            {#if profile.country}<Flag country={profile.country} />{/if}
+            <!-- No space between them: how wide it is depends on the font of the theme. -->
+            {nameOf(profile)}{#if profile.country}
+              <span class="ml-[0.2em]"><Flag country={profile.country} /></span>
+            {/if}
           </h1>
-          <p class="text-small text-smoke">
-            {#if profile.display_name}@{profile.username} ·{/if}
-            Member since {date(profile.created_at, data.timeZone)}
-          </p>
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-small text-cloud">
+          <div class="-mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-small text-cloud">
+            {#if profile.display_name}<span class="text-smoke">@{profile.username}</span>{/if}
             <a class="quiet-link" href="{base}/followers">
               <span class="font-medium text-white tabular-nums">{count(profile.followers)}</span>
               {profile.followers === 1 ? "follower" : "followers"}
@@ -120,6 +120,32 @@
               <span class="font-medium text-white tabular-nums">{count(profile.following)}</span>
               following
             </a>
+          </div>
+          {#if data.badges.length > 0 || profile.connections.length > 0}
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+              {#if data.badges.length > 0}<Badges items={data.badges} />{/if}
+              {#if profile.connections.length > 0}
+                <ul
+                  class="flex flex-wrap gap-x-4 gap-y-1 text-small text-cloud"
+                  aria-label="Connections"
+                >
+                  {#each profile.connections as { service, name, url } (service)}
+                    {const { name: at, icon: Mark } = $derived(serviceOf(service))}
+                    <li class="flex min-w-0 items-center gap-1.5">
+                      <Mark size={16} weight="fill" aria-hidden="true" class="shrink-0" />
+                      <span class="sr-only">{at}:</span>
+                      {#if url}
+                        <a class="quiet-link truncate" href={url} rel="noreferrer">{name}</a>
+                      {:else}
+                        <span class="truncate">{name}</span>
+                      {/if}
+                    </li>
+                  {/each}
+                </ul>
+              {/if}
+            </div>
+          {/if}
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-small">
             {#if data.username && !data.own}
               <FollowButton
                 username={profile.username}
@@ -128,41 +154,15 @@
                 followedBy={profile.you?.followed_by ?? false}
               />
             {/if}
-          </div>
-          {#if profile.connections.length > 0}
-            <ul
-              class="flex flex-wrap gap-x-4 gap-y-1 text-small text-cloud"
-              aria-label="Connections"
-            >
-              {#each profile.connections as { service, name, url } (service)}
-                {const { name: at, icon: Mark } = $derived(serviceOf(service))}
-                <li class="flex min-w-0 items-center gap-1.5">
-                  <Mark size={16} weight="fill" aria-hidden="true" class="shrink-0" />
-                  <span class="sr-only">{at}:</span>
-                  {#if url}
-                    <a class="quiet-link truncate" href={url} rel="noreferrer">{name}</a>
-                  {:else}
-                    <span class="truncate">{name}</span>
-                  {/if}
-                </li>
-              {/each}
-            </ul>
-          {/if}
-          {#if data.badges.length > 0}<Badges items={data.badges} />{/if}
-          {#if data.sharedTaste !== null}
-            <p class="text-small text-accent">
-              {Math.round(data.sharedTaste)}% shared taste with you
-            </p>
-          {/if}
-          <p class="text-small">
+            {#if data.own}<Button small href="/settings/profile">Edit profile</Button>{/if}
             <a class="link" href="{base}/compare">
-              {data.username && !data.own ? "Compare with you" : "Compare with someone"}
+              {#if data.sharedTaste !== null}
+                {Math.round(data.sharedTaste)}% shared taste with you
+              {:else}
+                {data.username && !data.own ? "Compare with you" : "Compare with someone"}
+              {/if}
             </a>
-            {#if data.own}
-              · <a class="link" href="/settings/profile">Edit profile</a>
-            {/if}
-          </p>
-          <ThemeCredit {profile} canCopy={!!data.username && !data.own} />
+          </div>
         </div>
       </div>
       <div class="flex flex-wrap items-end gap-x-10 gap-y-5 max-sm:w-full">
@@ -178,4 +178,8 @@
     <Tabs label="Profile" {tabs} />
   </header>
   {@render children()}
+  <div class="flex flex-wrap gap-x-4 gap-y-1 text-small text-cloud">
+    <p>Member since {date(profile.created_at, data.timeZone)}</p>
+    <ThemeCredit {profile} canCopy={!!data.username && !data.own} />
+  </div>
 </div>

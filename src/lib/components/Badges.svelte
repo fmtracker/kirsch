@@ -6,7 +6,7 @@
   let { items }: { items: Badge[] } = $props();
 </script>
 
-<ul class="mt-1 flex flex-wrap gap-2" aria-label="Badges">
+<ul class="flex flex-wrap gap-2" aria-label="Badges">
   {#each items as badge (badge.kind)}
     {const { icon: Mark, title, feat } = $derived(badges[badge.kind])}
     <li
