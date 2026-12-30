@@ -15,61 +15,40 @@
   import CodeCircle from "phosphor-svelte/lib/CodeBlockIcon";
   import { page } from "$app/state";
   import Tabs from "#lib/components/Tabs.svelte";
+  import type { Icon } from "#lib/icon.ts";
+  import { settings, type SettingsPage } from "#lib/places.ts";
 
   let { children } = $props();
 
-  const sections = [
-    {
-      name: "Profile",
-      icon: User,
-      pages: [
-        { path: "profile", name: "Profile", icon: User },
-        { path: "shelf", name: "Shelf", icon: Books },
-        { path: "eras", name: "Eras", icon: Hourglass },
-        { path: "emblem", name: "Emblem and badges", icon: Seal },
-      ],
-    },
-    {
-      name: "Appearance",
-      icon: Palette,
-      pages: [
-        { path: "theme", name: "Theme", icon: Palette },
-        { path: "layout", name: "Layout", icon: Layout },
-        { path: "now-playing", name: "Now playing", icon: Disc },
-      ],
-    },
-    {
-      name: "Music",
-      icon: Headphones,
-      pages: [
-        { path: "players", name: "Players", icon: Headphones },
-        { path: "connections", name: "Connections", icon: Link },
-        { path: "import", name: "Import and export", icon: File },
-        { path: "corrections", name: "Corrections", icon: Replace },
-      ],
-    },
-    {
-      name: "Account",
-      icon: Lock,
-      pages: [
-        { path: "account", name: "Account", icon: Lock },
-        { path: "apps", name: "Apps with access", icon: Apps },
-        { path: "developer", name: "Developer", icon: CodeCircle },
-      ],
-    },
-  ];
+  const sectionIcons = { Profile: User, Appearance: Palette, Music: Headphones, Account: Lock };
+  const icons: Record<SettingsPage, Icon> = {
+    profile: User,
+    shelf: Books,
+    eras: Hourglass,
+    emblem: Seal,
+    theme: Palette,
+    layout: Layout,
+    "now-playing": Disc,
+    players: Headphones,
+    connections: Link,
+    import: File,
+    corrections: Replace,
+    account: Lock,
+    apps: Apps,
+    developer: CodeCircle,
+  };
   const isCurrent = ({ path }: { path: string }) => page.url.pathname === `/settings/${path}`;
-  const section = $derived(sections.find(({ pages }) => pages.some(isCurrent)));
+  const section = $derived(settings.find(({ pages }) => pages.some(isCurrent)));
 </script>
 
 <div class="grid gap-x-8 gap-y-5 md:grid-cols-[13rem_minmax(0,1fr)]">
   <Tabs
     label="Settings"
     class="md:flex-col"
-    tabs={sections.map(({ name, icon, pages }) => ({
-      href: `/settings/${pages[0]!.path}`,
+    tabs={settings.map(({ name, pages }) => ({
+      href: `/settings/${pages[0].path}`,
       name,
-      icon,
+      icon: sectionIcons[name],
       current: name === section?.name,
     }))}
   />
@@ -80,7 +59,7 @@
         tabs={section.pages.map((one) => ({
           href: `/settings/${one.path}`,
           name: one.name,
-          icon: one.icon,
+          icon: icons[one.path],
           current: isCurrent(one),
         }))}
       />

@@ -82,13 +82,15 @@
       href="/search"
       aria-label="Search"
       aria-keyshortcuts="/ Control+K"
-      class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full text-cloud hover:bg-graphite hover:text-white"
+      class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full text-cloud hover:bg-graphite hover:text-white lg:mr-2 lg:min-h-9 lg:w-56 lg:justify-start lg:bg-graphite lg:px-3 lg:text-small lg:hover:bg-ash"
       onclick={(event) => {
         event.preventDefault();
         search.open();
       }}
     >
       <Search size={18} aria-hidden="true" />
+      <span class="flex-1 max-lg:hidden" aria-hidden="true">Search</span>
+      <kbd class="key max-lg:hidden" aria-hidden="true">/</kbd>
     </a>
     <div class="hidden items-center gap-1 md:flex">
       {#if user}

@@ -787,6 +787,14 @@
   .about details[open] > summary::before {
     content: "▾ ";
   }
+  .key {
+    border-radius: var(--radius-md);
+    background: var(--color-void);
+    padding: 1px 6px;
+    color: var(--color-cloud);
+    font-family: inherit;
+    font-size: var(--text-caption);
+  }
   .link {
     color: var(--color-accent);
   }
