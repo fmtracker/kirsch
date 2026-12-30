@@ -153,9 +153,11 @@ export function createFemme(options: {
       /** Empty for none. */
       country?: string;
       widget?: Record<string, string | boolean>;
+      theme?: { font: string; corners: string; texture: string; cards: string };
       /** Empty for the standard one. */
       layout?: { type: string; width: string; visibility: "everyone" | "me" }[];
     }) => read(s.user, "PATCH", "/v1/me", { json }),
+    copyTheme: (from: string) => done("PUT", "/v1/me/theme", { json: { from } }),
     setPicture: (kind: "avatar" | "banner", body: Uint8Array<ArrayBuffer>) =>
       done("PUT", `/v1/me/${kind}`, { body }),
     removePicture: (kind: "avatar" | "banner") => done("DELETE", `/v1/me/${kind}`),

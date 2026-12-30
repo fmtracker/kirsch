@@ -15,6 +15,7 @@
   import FollowButton from "#lib/components/FollowButton.svelte";
   import Backdrop from "#lib/components/Backdrop.svelte";
   import NowPlaying from "#lib/components/NowPlaying.svelte";
+  import ThemeCredit from "#lib/components/ThemeCredit.svelte";
   import Stat from "#lib/components/Stat.svelte";
   import Tabs from "#lib/components/Tabs.svelte";
   import { accentStyle, livingStyle } from "#lib/accent.ts";
@@ -23,6 +24,7 @@
   import { nameOf, ownImage } from "#lib/people.ts";
   import { coverOf, still } from "#lib/picture.ts";
   import type { NowPlaying as Listen } from "#lib/server/femme/schemas.ts";
+  import { themeData } from "#lib/theme.ts";
   import { serviceOf } from "#lib/services.ts";
 
   let { data, children } = $props();
@@ -67,7 +69,8 @@
 </script>
 
 <div
-  class={["flex flex-col gap-8", profile.accent_from && "living"]}
+  class={["themed flex flex-col gap-8", profile.accent_from && "living"]}
+  {...themeData(profile.theme)}
   style={
     profile.accent_from
       ? livingStyle(living.current ?? data.site.accent)
@@ -159,6 +162,7 @@
               · <a class="link" href="/settings/profile">Edit profile</a>
             {/if}
           </p>
+          <ThemeCredit {profile} canCopy={!!data.username && !data.own} />
         </div>
       </div>
       <div class="flex flex-wrap items-end gap-x-10 gap-y-5 max-sm:w-full">
