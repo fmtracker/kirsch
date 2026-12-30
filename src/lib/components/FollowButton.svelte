@@ -4,7 +4,6 @@
   import UserMinus from "phosphor-svelte/lib/UserMinusIcon";
   import UserPlus from "phosphor-svelte/lib/UserPlusIcon";
   import Users from "phosphor-svelte/lib/UsersIcon";
-  import { tick } from "svelte";
   import { refreshAll } from "$app/navigation";
   import { call, messageOf } from "#lib/api.ts";
   import Button from "./Button.svelte";
@@ -20,6 +19,7 @@
   /** Says how the visitor and this person follow each other, and changes the visitor's side of it. */
   let { username, name, follows, followedBy, onchange }: Props = $props();
 
+  /** The button is not disabled then, which would take the keyboard's place on the page away. */
   let busy = $state(false);
   /** The button is pointed at, so it says what it would do. Not right after it was used. */
   let pointed = $state(false);
@@ -36,7 +36,7 @@
   const leaving = $derived(follows && pointed);
 
   async function toggle() {
-    const focused = document.activeElement;
+    if (busy) return;
     busy = true;
     try {
       await call(follows ? "DELETE" : "PUT", `/api/following/${username}`);
@@ -45,11 +45,6 @@
       toast(messageOf(cause), "error");
     } finally {
       busy = false;
-      await tick();
-      // A busy button is disabled, which takes the keyboard's place on the page away.
-      if (document.activeElement === document.body && focused instanceof HTMLElement) {
-        focused.focus({ preventScroll: true });
-      }
       pointed = false;
     }
   }
@@ -66,7 +61,8 @@
   <Button
     small
     variant={leaving ? "danger" : follows ? "secondary" : "primary"}
-    {busy}
+    aria-busy={busy || undefined}
+    aria-disabled={busy || undefined}
     onclick={press}
     onpointerenter={(event) => {
       if (event.pointerType !== "touch") pointed = true;
