@@ -2,6 +2,7 @@
   import User from "phosphor-svelte/lib/UserIcon";
   import Books from "phosphor-svelte/lib/BooksIcon";
   import Layout from "phosphor-svelte/lib/LayoutIcon";
+  import Palette from "phosphor-svelte/lib/PaletteIcon";
   import Seal from "phosphor-svelte/lib/SealIcon";
   import Hourglass from "phosphor-svelte/lib/HourglassIcon";
   import Lock from "phosphor-svelte/lib/LockIcon";
@@ -19,6 +20,7 @@
 
   const pages = [
     { path: "profile", name: "Profile", icon: User },
+    { path: "theme", name: "Theme", icon: Palette },
     { path: "layout", name: "Layout", icon: Layout },
     { path: "now-playing", name: "Now playing", icon: Disc },
     { path: "shelf", name: "Shelf", icon: Books },

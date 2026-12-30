@@ -1,0 +1,79 @@
+import { choose, expect, newAccount, play, send, signedIn, test } from "./fixtures.ts";
+
+test("a theme shows on the profile and its card, and a visitor takes it over", async ({
+  page,
+  request,
+  browser,
+}) => {
+  const [maker, visitor] = [await newAccount(request), await newAccount(request)];
+  await play(request, maker, [
+    { artist: "米津玄師", title: "Lemon & Lime", album: "Lemon", ago: 600 },
+  ]);
+  await send(request, "PATCH", "/v1/me", maker.token, { accent: "#20c040" });
+
+  await signedIn(page, maker);
+  await page.goto("/settings/theme");
+  await page.waitForLoadState("networkidle").catch(() => {});
+  await choose(page, "Font", "Serif");
+  await choose(page, "Corners", "Square");
+  await choose(page, "Background", "Dots");
+  await choose(page, "Panels", "Outline");
+  const looks = (element: Element) => {
+    const card = getComputedStyle(element.querySelector(".card")!);
+    return {
+      serif: getComputedStyle(element).fontFamily.includes("Georgia"),
+      radius: card.borderTopLeftRadius,
+      background: card.backgroundColor,
+      texture: getComputedStyle(element, "::after").backgroundImage.startsWith("radial-gradient"),
+    };
+  };
+  const chosen = { serif: true, radius: "0px", background: "rgba(0, 0, 0, 0)", texture: true };
+  expect(await page.getByRole("region", { name: "Preview" }).evaluate(looks)).toEqual(chosen);
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByRole("status").filter({ hasText: /^Saved$/ })).toBeVisible();
+
+  // Another site shows the card, without a session.
+  const context = await browser.newContext();
+  const other = await context.newPage();
+  const card = await other.request.get(`http://localhost:4173/user/${maker.username}/card.svg`);
+  expect(card.headers()["content-type"]).toBe("image/svg+xml");
+  const svg = await card.text();
+  for (const part of ["Last played", "Lemon &amp; Lime", "米津玄師", "Georgia", 'stroke="#20c040"'])
+    expect(svg).toContain(part);
+  const image = page.getByRole("img", { name: `What ${maker.username} plays` });
+  await expect
+    .poll(() => image.evaluate((node) => (node as HTMLImageElement).naturalWidth))
+    .toBe(480);
+
+  await send(request, "PUT", "/v1/now-playing", maker.token, {
+    artist: "Burial",
+    title: "Archangel",
+  });
+  await expect
+    .poll(async () =>
+      (await other.request.get(`http://localhost:4173/user/${maker.username}/card.svg`)).text(),
+    )
+    .toMatch(/Listening now[^]*Archangel[^]*class="bar"/);
+
+  await signedIn(other, visitor);
+  await other.goto(`http://localhost:4173/user/${maker.username}`);
+  await other.waitForLoadState("networkidle").catch(() => {});
+  expect(await other.locator(".themed").evaluate(looks)).toEqual(chosen);
+  await other.getByRole("button", { name: "Use this theme" }).click();
+  await expect(other.getByRole("status")).toContainText(
+    `Your profile has the theme of ${maker.username} now`,
+  );
+  await expect(other).toHaveURL(new RegExp(`/user/${maker.username}$`));
+  await other.goto(`http://localhost:4173/user/${visitor.username}`);
+  await expect(other.locator(".themed")).toHaveAttribute("data-cards", "outline");
+  await expect(other.getByText("Theme by")).toContainText(maker.username);
+  await expect(other.getByRole("button", { name: "Use this theme" })).toHaveCount(0);
+
+  await send(request, "PATCH", "/v1/me", maker.token, { is_private: true });
+  expect(
+    (await other.request.get(`http://localhost:4173/user/${maker.username}/card.svg`)).status(),
+  ).toBe(404);
+  await other.reload();
+  await expect(other.getByText("Theme by")).toHaveCount(0);
+  await context.close();
+});

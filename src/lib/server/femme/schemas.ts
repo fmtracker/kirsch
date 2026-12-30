@@ -349,6 +349,14 @@ export const profile = v.object({
   banner: v.nullable(text),
   /** As it was typed. Only `renderAbout` makes it fit to show. */
   about: v.nullable(text),
+  /** What this site does not know yet looks as usual. */
+  theme: v.object({
+    font: v.fallback(v.picklist(["standard", "serif", "mono"]), "standard"),
+    corners: v.fallback(v.picklist(["standard", "square", "round"]), "standard"),
+    texture: v.fallback(v.picklist(["none", "dots", "lines", "grain"]), "none"),
+    cards: v.fallback(v.picklist(["standard", "glass", "outline"]), "standard"),
+    by: v.nullable(text),
+  }),
   accent_color: v.nullable(color),
   accent_from: v.nullable(v.picklist(["cover", "week"])),
   country,
