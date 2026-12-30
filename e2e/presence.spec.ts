@@ -203,3 +203,44 @@ test("someone changes how what they play shows, and hides it from others", async
   await expect(panel.locator(".visualizer, .ambient-cover")).toHaveCount(0);
   await visitor.context().close();
 });
+
+for (const motion of ["no-preference", "reduce"] as const)
+  test(`the next song ${motion === "reduce" ? "stands there at once for who wants less motion" : "fades over the last one"}`, async ({
+    page,
+    request,
+  }) => {
+    await page.emulateMedia({ reducedMotion: motion });
+    const account = await newAccount(request);
+    const listen = (title: string, album: string) =>
+      send(request, "PUT", "/v1/now-playing", account.token, { artist: "Burial", title, album });
+    await listen("Near Dark", "Untrue");
+    await page.goto(`/user/${account.username}`);
+    const panel = page.getByTestId("now-playing");
+    await expect(panel).toContainText("Near Dark");
+    await page.waitForLoadState("networkidle").catch(() => {});
+    // The longest that a text or cover on its way in or out takes.
+    const longest = panel.evaluate(
+      (node) =>
+        new Promise<number>((resolve) => {
+          const seen = new MutationObserver(() => {
+            if (!node.textContent?.includes("Rival Dealer")) return;
+            seen.disconnect();
+            setTimeout(() => {
+              const parts = node.querySelectorAll(
+                'div:has(> p > a[href^="/track/"]), span:has(> span > img)',
+              );
+              const ends = Array.from(parts).flatMap((part) =>
+                part.getAnimations().map((a) => Number(a.effect!.getComputedTiming().endTime)),
+              );
+              resolve(Math.max(0, ...ends));
+            }, 50);
+          });
+          seen.observe(node, { subtree: true, childList: true, characterData: true });
+        }),
+    );
+    await listen("Rival Dealer", "Rival Dealer");
+    if (motion === "reduce") expect(await longest).toBe(0);
+    else expect(await longest).toBeGreaterThan(200);
+    await expect(panel.locator('a[href^="/track/"]')).toHaveText(["Rival Dealer"]);
+    await expect(panel.locator("img")).toHaveCount(1);
+  });

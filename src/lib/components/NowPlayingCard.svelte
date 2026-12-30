@@ -23,6 +23,9 @@
   });
   const picture = $derived(coverOf(play));
 
+  const calm = (duration: number, delay = 0) =>
+    prefersReducedMotion.current ? { duration: 0 } : { duration, delay };
+
   // Of the cover. The last one stays until the next is known, and without one the accent shows.
   let cover = $state.raw<{ color: string; picture: string } | null>(null);
   const fromCover = $derived(widget.color === "cover");
@@ -65,7 +68,21 @@
   {/if}
   {#if widget.visualizer !== "none"}<Visualizer kind={widget.visualizer} />{/if}
   {#if widget.cover}
-    <Art kind={art.kind} id={art.id} cover={play.cover} size={56} eager />
+    <span class="grid shrink-0">
+      {#key picture}
+        <!-- The last cover lies under the next one until that is there. -->
+        <span class="col-start-1 row-start-1 flex" in:fade={calm(500)} out:fade={calm(300, 500)}>
+          <Art
+            kind={art.kind}
+            id={art.id}
+            cover={play.cover}
+            size={56}
+            eager
+            class="bg-transparent!"
+          />
+        </span>
+      {/key}
+    </span>
   {/if}
   <div class="min-w-0 flex-1">
     <p class="truncate text-caption font-medium text-white">
@@ -73,11 +90,18 @@
         ? ` with ${play.client}`
         : ""}
     </p>
-    <p class="truncate font-medium text-white">
-      <a class="quiet-link" href="/track/{play.track.id}">{play.track.title}</a>
-    </p>
-    <p class="truncate text-small text-white">
-      <a class="quiet-link" href="/artist/{play.artist.id}">{play.artist.name}</a>
-    </p>
+    <div class="grid grid-cols-1">
+      {#key play.track.id}
+        <!-- One goes before the other comes, as two texts in one place cannot be read. -->
+        <div class="col-start-1 row-start-1 min-w-0" in:fade={calm(300, 200)} out:fade={calm(200)}>
+          <p class="truncate font-medium text-white">
+            <a class="quiet-link" href="/track/{play.track.id}">{play.track.title}</a>
+          </p>
+          <p class="truncate text-small text-white">
+            <a class="quiet-link" href="/artist/{play.artist.id}">{play.artist.name}</a>
+          </p>
+        </div>
+      {/key}
+    </div>
   </div>
 </div>

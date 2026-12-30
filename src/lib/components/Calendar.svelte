@@ -55,7 +55,7 @@
     type="button"
     aria-label={name}
     disabled={months > 0 && day.slice(0, 7) >= max.slice(0, 7)}
-    class="inline-flex size-9 items-center justify-center rounded-full text-cloud hover:bg-ash hover:text-white disabled:pointer-events-none disabled:opacity-30"
+    class="inline-flex size-9 items-center justify-center rounded-button text-cloud hover:bg-ash hover:text-white disabled:pointer-events-none disabled:opacity-30"
     onclick={() => go(addMonths(day, months))}
   >
     <Icon size={18} aria-hidden="true" />
@@ -102,7 +102,7 @@
                 aria-label={write(date, { dateStyle: "full" })}
                 aria-current={date === max ? "date" : undefined}
                 class={[
-                  "size-9 rounded-full text-small tabular-nums disabled:pointer-events-none disabled:opacity-30",
+                  "size-9 rounded-button text-small tabular-nums disabled:pointer-events-none disabled:opacity-30",
                   date === value
                     ? "bg-accent font-medium text-void"
                     : date.slice(0, 7) !== day.slice(0, 7)

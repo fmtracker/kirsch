@@ -54,7 +54,7 @@
   <div class="flex flex-wrap items-center gap-3">
     {#if open}
       <label
-        class="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-graphite px-6 py-2 text-small font-medium text-white shadow-hairline hover:bg-ash has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+        class="inline-flex min-h-11 cursor-pointer items-center rounded-button bg-graphite px-6 py-2 text-small font-medium text-white shadow-hairline hover:bg-ash has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
       >
         {preview ? "Choose another image" : "Choose an image"}
         <input

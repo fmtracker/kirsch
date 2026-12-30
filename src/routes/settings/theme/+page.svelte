@@ -2,6 +2,7 @@
   import { enhance } from "$app/forms";
   import { page } from "$app/state";
   import { accentStyle } from "#lib/accent.ts";
+  import Button from "#lib/components/Button.svelte";
   import Copy from "#lib/components/Copy.svelte";
   import Head from "#lib/components/Head.svelte";
   import SaveBar from "#lib/components/SaveBar.svelte";
@@ -67,6 +68,7 @@
         <span class="block text-small text-cloud">Björk · 60 plays</span>
         <span class="text-small text-accent">All albums</span>
       </span>
+      <span class="ml-auto" inert><Button small>A button</Button></span>
     </div>
   </section>
   <SaveBar {draft} />

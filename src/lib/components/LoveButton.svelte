@@ -36,7 +36,7 @@
     aria-label="Love {name}"
     {@attach tip(shown ? "Loved" : "Love")}
     class={[
-      "inline-flex min-h-9 min-w-9 items-center justify-center gap-2 rounded-full hover:bg-graphite",
+      "inline-flex min-h-9 min-w-9 items-center justify-center gap-2 rounded-button hover:bg-graphite",
       label && "bg-graphite px-4 text-small font-medium shadow-hairline",
       shown ? "text-accent" : "text-smoke hover:text-white",
     ]}

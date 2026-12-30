@@ -35,8 +35,8 @@
   let item = $state<ShoutItem | null>(null);
   let finding = $state<ShoutItem["kind"] | null>(null);
   const kinds = [
-    { kind: "tracks", name: "Add a track", icon: Note },
-    { kind: "albums", name: "Add an album", icon: Vinyl },
+    { kind: "tracks", name: "Add a track", short: "Track", icon: Note },
+    { kind: "albums", name: "Add an album", short: "Album", icon: Vinyl },
   ] as const;
 
   const site = $derived(page.data.site);
@@ -96,54 +96,57 @@
       {#if empty}
         <span id="{id}-error" class="text-caption text-fault" role="alert">Fill this in</span>
       {/if}
-      <p id="{id}-hint" class="text-caption text-smoke">
-        Markdown works: **bold**, *italic*, [a link](https://…), lists and quotes.
-      </p>
-      {#if item}
-        <input type="hidden" name="item_kind" value={item.kind} />
-        <input type="hidden" name="item_id" value={item.id} />
-        <div class="flex max-w-full items-center gap-3 rounded-lg bg-graphite p-2">
-          <ShoutMusic {item} />
-          <button
-            type="button"
-            class="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-smoke hover:text-white"
-            aria-label="Remove {item.title}"
-            onclick={() => (item = null)}
-          >
-            <X weight="bold" size={18} aria-hidden="true" />
-          </button>
-        </div>
-      {:else}
-        <div class="flex flex-wrap gap-2">
-          {#each kinds as { kind, name, icon: Mark } (kind)}
+      <div class="flex w-full flex-wrap items-center gap-2">
+        {#if item}
+          <input type="hidden" name="item_kind" value={item.kind} />
+          <input type="hidden" name="item_id" value={item.id} />
+          <div class="flex max-w-full items-center gap-3 rounded-lg bg-graphite p-2">
+            <ShoutMusic {item} />
+            <button
+              type="button"
+              class="inline-flex size-9 shrink-0 items-center justify-center rounded-button text-smoke hover:text-white"
+              aria-label="Remove {item.title}"
+              onclick={() => (item = null)}
+            >
+              <X weight="bold" size={18} aria-hidden="true" />
+            </button>
+          </div>
+        {:else}
+          {#each kinds as { kind, name, short, icon: Mark } (kind)}
             <Button
               small
               variant="ghost"
+              aria-label={name}
               aria-expanded={finding === kind}
               onclick={() => (finding = finding === kind ? null : kind)}
             >
-              <Mark size={16} aria-hidden="true" />{name}
+              <Mark size={16} aria-hidden="true" />{short}
             </Button>
           {/each}
-        </div>
-        {#if finding}
-          {const kind = $derived(finding)}
-          {#key kind}
-            <div class="w-full">
-              <MusicSearch
-                {kind}
-                has={new Set()}
-                onadd={({ id, name, artist }) => {
-                  if (artist) item = { kind, id, title: name, artist };
-                  finding = null;
-                  empty = false;
-                }}
-              />
-            </div>
-          {/key}
         {/if}
+        <Button type="submit" small {busy} class="ml-auto">
+          <Send size={16} aria-hidden="true" />Shout
+        </Button>
+      </div>
+      {#if finding}
+        {const kind = $derived(finding)}
+        {#key kind}
+          <div class="w-full">
+            <MusicSearch
+              {kind}
+              has={new Set()}
+              onadd={({ id, name, artist }) => {
+                if (artist) item = { kind, id, title: name, artist };
+                finding = null;
+                empty = false;
+              }}
+            />
+          </div>
+        {/key}
       {/if}
-      <Button type="submit" {busy}><Send size={18} aria-hidden="true" />Shout</Button>
+      <p id="{id}-hint" class="text-caption text-smoke">
+        Markdown works: **bold**, *italic*, [a link](https://…), lists and quotes.
+      </p>
     </form>
   {:else}
     <p class="text-cloud"><a class="link" href={login}>Sign in</a> to leave a shout.</p>
