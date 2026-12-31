@@ -33,6 +33,7 @@ export const user = v.object({
   ...person,
   banner: v.nullable(text),
   background: v.nullable(text),
+  background_blur: v.boolean(),
   accent,
   banner_color: v.nullable(color),
   country,
@@ -376,6 +377,7 @@ export const profile = v.object({
   ),
   banner: v.nullable(text),
   background: v.nullable(text),
+  background_blur: v.boolean(),
   /** As it was typed. Only `renderAbout` makes it fit to show. */
   about: v.nullable(text),
   /** What this site does not know yet looks as usual. */

@@ -162,6 +162,7 @@ export function createFemme(options: {
       /** `default`, `banner` or a colour. */
       accent?: string;
       banner_color?: string;
+      background_blur?: boolean;
       /** Empty for none. */
       country?: string;
       widget?: Record<string, string | boolean>;

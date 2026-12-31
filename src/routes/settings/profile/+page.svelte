@@ -18,7 +18,9 @@
     accent: data.user.accent ?? "default",
     about: data.about,
     country: data.user.country ?? "",
+    background_blur: data.user.background_blur,
   }));
+  const id = $props.id();
 </script>
 
 <Head title="Profile" description="How your {data.site.name} profile looks." />
@@ -26,9 +28,13 @@
 <h1>Profile</h1>
 <p><a class="link" href="/user/{data.user.username}">See your profile</a></p>
 
-<ProfilePictures user={data.user} />
+<ProfilePictures
+  user={data.user}
+  form="{id}-form"
+  bind:blur={() => draft.now.background_blur, (value) => (draft.changes.background_blur = value)}
+/>
 
-<form method="POST" class="flex flex-col gap-5" {@attach enhance(draft.submit)}>
+<form id="{id}-form" method="POST" class="flex flex-col gap-5" {@attach enhance(draft.submit)}>
   <section class="card flex flex-col items-start gap-3">
     <h2>Names</h2>
     <Field

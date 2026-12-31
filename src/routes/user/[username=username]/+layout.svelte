@@ -92,7 +92,7 @@
 >
   <header class="relative flex flex-col gap-5">
     {#if profile.background}
-      <ProfileBackground image={profile.background} />
+      <ProfileBackground image={profile.background} blur={profile.background_blur} />
     {:else if covers.length > 0}
       <Backdrop {covers} />
     {:else if profile.banner}
@@ -108,7 +108,8 @@
         class={["w-full rounded-xl object-cover", bannerShape]}
       />
     {/if}
-    <div class="flex flex-wrap items-end justify-between gap-5">
+    <!-- The name takes more lines before what plays goes below it, which only a phone has no room to avoid. -->
+    <div class="flex items-end justify-between gap-5 max-sm:flex-wrap">
       <div class="flex min-w-0 flex-col gap-3">
         {#if profile.avatar || profile.banner}
           <Avatar
@@ -156,7 +157,7 @@
           </div>
         </div>
       </div>
-      <div class="flex flex-wrap items-end gap-x-10 gap-y-5 max-sm:w-full">
+      <div class="flex gap-x-10 gap-y-5 max-lg:flex-col max-sm:w-full sm:shrink-0 lg:items-end">
         {#key profile.username}
           <NowPlaying {profile} onshow={(play) => (heard = play)} class="w-full sm:w-84" />
         {/key}
