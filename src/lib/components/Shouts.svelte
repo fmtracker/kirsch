@@ -11,7 +11,7 @@
   import Avatar from "./Avatar.svelte";
   import Button from "./Button.svelte";
   import Confirm from "./Confirm.svelte";
-  import MusicSearch from "./MusicSearch.svelte";
+  import MusicPopup from "./MusicPopup.svelte";
   import ShoutMusic from "./ShoutMusic.svelte";
   import Time from "./Time.svelte";
 
@@ -31,9 +31,8 @@
   let chosen = $state<Shout | null>(null);
   let empty = $state(false);
   let busy = $state(false);
-  /** What goes with the shout, and what is being looked for to go with it. */
+  /** What goes with the shout. */
   let item = $state<ShoutItem | null>(null);
-  let finding = $state<ShoutItem["kind"] | null>(null);
   const kinds = [
     { kind: "tracks", name: "Add a track", short: "Track", icon: Note },
     { kind: "albums", name: "Add an album", short: "Album", icon: Vinyl },
@@ -66,7 +65,7 @@
         busy = true;
         return async ({ result, update }) => {
           await update();
-          if (result.type === "success") item = finding = null;
+          if (result.type === "success") item = null;
           busy = false;
         };
       })}
@@ -113,37 +112,23 @@
           </div>
         {:else}
           {#each kinds as { kind, name, short, icon: Mark } (kind)}
-            <Button
-              small
-              variant="ghost"
-              aria-label={name}
-              aria-expanded={finding === kind}
-              onclick={() => (finding = finding === kind ? null : kind)}
+            <MusicPopup
+              {name}
+              {kind}
+              onadd={({ id: found, name: title, artist }) => {
+                if (artist) item = { kind, id: found, title, artist };
+                empty = false;
+                document.getElementById(`${id}-body`)?.focus();
+              }}
             >
               <Mark size={16} aria-hidden="true" />{short}
-            </Button>
+            </MusicPopup>
           {/each}
         {/if}
         <Button type="submit" small {busy} class="ml-auto">
           <Send size={16} aria-hidden="true" />Shout
         </Button>
       </div>
-      {#if finding}
-        {const kind = $derived(finding)}
-        {#key kind}
-          <div class="w-full">
-            <MusicSearch
-              {kind}
-              has={new Set()}
-              onadd={({ id, name, artist }) => {
-                if (artist) item = { kind, id, title: name, artist };
-                finding = null;
-                empty = false;
-              }}
-            />
-          </div>
-        {/key}
-      {/if}
       <p id="{id}-hint" class="text-caption text-smoke">
         Markdown works: **bold**, *italic*, [a link](https://…), lists and quotes.
       </p>

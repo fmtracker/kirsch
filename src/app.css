@@ -297,6 +297,13 @@
       flip-inline,
       flip-block flip-inline;
   }
+  /* With the arrow of a tip, see `pointAt`. It takes the side with more room, or what is found while someone types
+     would move it to the other one. */
+  .popup.pointing {
+    margin: 10px 8px;
+    overflow: visible;
+    position-try-order: most-height;
+  }
   .tip {
     position: fixed;
     inset: auto;
@@ -324,7 +331,7 @@
     object-fit: cover;
     vertical-align: -2px;
   }
-  .tip::after {
+  :is(.tip, .pointing)::after {
     content: "";
     position: absolute;
     bottom: -4px;
@@ -335,7 +342,7 @@
     background: inherit;
     rotate: 45deg;
   }
-  .tip[data-under]::after {
+  :is(.tip, .pointing)[data-under]::after {
     top: -4px;
     bottom: auto;
     border-radius: 2px 0 0;

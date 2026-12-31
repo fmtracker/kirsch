@@ -29,7 +29,28 @@ test("a visitor sees what both play and what to hear next, and leaves a track on
   // A track alone is enough of a shout.
   await page.waitForLoadState("networkidle").catch(() => {});
   await page.getByRole("button", { name: "Add a track" }).click();
+  const popup = page.getByRole("dialog", { name: "Add a track" });
+  await expect(popup.getByLabel("Find tracks to add")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(popup).toBeHidden();
+  await expect(page.getByRole("button", { name: "Add a track" })).toBeFocused();
+  await page.keyboard.press("Enter");
   await page.getByLabel("Find tracks to add").fill("Glory Box");
+  await expect(popup.getByRole("button", { name: "Add Glory Box" }).first()).toBeVisible();
+  // Its arrow stands on the edge that is next to the button, at the middle of the button.
+  await expect
+    .poll(() =>
+      popup.evaluate((box) => {
+        const button = document.querySelector(`[popovertarget="${box.id}"]`)!;
+        const [at, to] = [box.getBoundingClientRect(), button.getBoundingClientRect()];
+        const { left, top, width } = getComputedStyle(box, "::after");
+        const x = at.x + parseFloat(left) + parseFloat(width) / 2;
+        const y = at.y + parseFloat(top) + parseFloat(width) / 2;
+        const edge = at.y > to.y ? at.top : at.bottom;
+        return Math.abs(x - (to.x + to.width / 2)) < 3 && Math.abs(y - edge) < 3;
+      }),
+    )
+    .toBe(true);
   await page.getByRole("button", { name: "Add Glory Box" }).first().click();
   await expect(page.getByRole("button", { name: "Remove Glory Box" })).toBeVisible();
   await page.getByRole("button", { name: "Shout", exact: true }).click();

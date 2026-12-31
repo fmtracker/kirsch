@@ -105,3 +105,28 @@ export const tip =
       listeners.abort();
     };
   };
+
+/** Keeps the arrow of an open popup at the button it belongs to, on whichever side of it the popup is. */
+export const pointAt = (button: () => Element | null) => (popup: HTMLElement) => {
+  const point = () => {
+    const from = button()?.getBoundingClientRect();
+    if (!from || !popup.matches(":popover-open")) return;
+    const { x, y, width } = popup.getBoundingClientRect();
+    // It may still be small while it comes in, around this point of it.
+    const origin = parseFloat(getComputedStyle(popup).transformOrigin);
+    const left = x - origin * (1 - width / popup.offsetWidth);
+    const arrow = Math.max(18, Math.min(popup.offsetWidth - 18, from.x + from.width / 2 - left));
+    popup.style.setProperty("--arrow", `${arrow}px`);
+    popup.toggleAttribute("data-under", y > from.y);
+  };
+  const size = new ResizeObserver(point);
+  size.observe(popup);
+  const listeners = new AbortController();
+  const options = { capture: true, passive: true, signal: listeners.signal };
+  window.addEventListener("scroll", point, options);
+  window.addEventListener("resize", point, options);
+  return () => {
+    size.disconnect();
+    listeners.abort();
+  };
+};
