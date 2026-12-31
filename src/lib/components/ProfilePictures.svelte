@@ -18,7 +18,13 @@
   import Cropper from "./Cropper.svelte";
 
   /** The banner and the avatar as they stand on the profile, and what is behind it. Each is changed where it is. */
-  let { user }: { user: Person & { banner: string | null; background: string | null } } = $props();
+  type Props = {
+    user: Person & { banner: string | null; background: string | null };
+    /** Whether the background is blurred, for the form with the id `form`. */
+    blur: boolean;
+    form: string;
+  };
+  let { user, blur = $bindable(), form }: Props = $props();
 
   let busy = $state<PictureKind | null>(null);
   let chosen = $state.raw<{ kind: PictureKind; image: ImageBitmap } | null>(null);
@@ -141,6 +147,12 @@
       It fills the window behind your whole profile. The middle is darkened, so that everything can
       be read, and it shows best at the sides of a wide screen.
     </p>
+    {#if user.background}
+      <label class="flex items-center gap-3 text-white">
+        <input type="checkbox" name="background_blur" {form} bind:checked={blur} />
+        Blur it behind the text
+      </label>
+    {/if}
   </div>
   {#if open}
     <p class="text-caption text-smoke">

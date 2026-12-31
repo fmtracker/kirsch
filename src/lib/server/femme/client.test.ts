@@ -10,6 +10,7 @@ const ada = {
   avatar: null,
   banner: null,
   background: null,
+  background_blur: false,
   accent: null,
   banner_color: null,
   country: null,

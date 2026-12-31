@@ -185,6 +185,18 @@ test("a background fills the window behind the whole profile, until it is remove
   await expect(page.getByLabel("Change background")).toBeAttached();
 
   const behind = page.locator('img.object-cover[src^="/art/profiles/"]');
+  const column = page.locator("div:has(> img.object-cover) > div");
+  await page.goto(`/user/${account.username}`);
+  await expect(column).toHaveCSS("backdrop-filter", "none");
+  await page.goto("/settings/profile");
+  await page.waitForLoadState("networkidle").catch(() => {});
+  await page.getByLabel("Blur it behind the text").check();
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByRole("status").filter({ hasText: /^Saved$/ })).toBeVisible();
+  await expect(page.getByLabel("Blur it behind the text")).toBeChecked();
+  await page.goto(`/user/${account.username}`);
+  await expect(column).toHaveCSS("backdrop-filter", /blur/);
+
   for (const path of ["", "/library"]) {
     await page.goto(`/user/${account.username}${path}`);
     await expect(behind).toHaveJSProperty("naturalWidth", 1920);
@@ -205,6 +217,31 @@ test("a background fills the window behind the whole profile, until it is remove
   await page.goto(`/user/${account.username}`);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(behind).toHaveCount(0);
+});
+
+test("what plays stays beside the name, however long that is", async ({ page, request }) => {
+  const account = await newAccount(request);
+  await play(request, account, [{ artist: "Portishead", title: "Roads", ago: 600 }]);
+  for (const [name, font] of [
+    ["W".repeat(50), "standard"],
+    ["A name of several words that go on and on for long", "mono"],
+  ] as const) {
+    await send(request, "PATCH", "/v1/me", account.token, {
+      display_name: name,
+      theme: { font, corners: "standard", texture: "none", cards: "standard" },
+    });
+    for (const width of [640, 768, 1023, 1024, 1280, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`/user/${account.username}`);
+      const title = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+      const card = (await page.locator("main header [aria-live] > *").first().boundingBox())!;
+      expect(card.x, `${width} ${font}`).toBeGreaterThanOrEqual(title.x + title.width);
+      expect(card.y, `${width} ${font}`).toBeLessThan(title.y + title.height + 120);
+      expect(card.width).toBeGreaterThan(300);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      expect(wide, `${width} ${font}`).toBeLessThanOrEqual(0);
+    }
+  }
 });
 
 test("leaving settings asks about what is not saved", async ({ page, request }) => {

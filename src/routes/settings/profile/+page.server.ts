@@ -29,6 +29,8 @@ export const actions: Actions = {
         ...(username.output === user.username ? {} : { username: username.output }),
         accent: accent === "custom" ? field(form, "custom") : accent,
         ...(bannerColor ? { banner_color: bannerColor } : {}),
+        // Without a background there is no box to tick, and what was chosen for the last one stays.
+        ...(user.background ? { background_blur: form.has("background_blur") } : {}),
         about: field(form, "about"),
         country: field(form, "country"),
       });
