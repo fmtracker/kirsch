@@ -7,6 +7,43 @@
     <meta name="theme-color" content="#000000" />
     <link rel="icon" href="%sveltekit.assets%/favicon.png" />
     <link rel="apple-touch-icon" href="%sveltekit.assets%/apple-touch-icon.png" />
+    <!-- Here and not in a component, so that the first key or click counts before the scripts load. -->
+    <script nonce="%sveltekit.nonce%">
+      {
+        const open = (event) => {
+          const dialog = document.querySelector("#quick-search");
+          if (!dialog) return;
+          event.preventDefault();
+          if (dialog.open) return;
+          dialog.dispatchEvent(new Event("opening"));
+          dialog.showModal();
+          dialog.querySelector("input").select();
+        };
+        addEventListener("keydown", (event) => {
+          const { key, target } = event;
+          const typing =
+            target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
+          if ((key === "k" && (event.metaKey || event.ctrlKey)) || (key === "/" && !typing)) {
+            open(event);
+          } else if (
+            // QuickSearch.svelte prevents this one, once it is here.
+            key === "Enter" &&
+            !event.defaultPrevented &&
+            !event.isComposing &&
+            target.matches?.("#quick-search input") &&
+            target.value.trim()
+          ) {
+            location.assign(`/search?${new URLSearchParams({ q: target.value.trim() })}`);
+          }
+        });
+        // First, or the router would follow the link.
+        addEventListener(
+          "click",
+          (event) => event.target.closest("[data-opens-search]") && open(event),
+          true,
+        );
+      }
+    </script>
     %sveltekit.head%
   </head>
   <body data-sveltekit-preload-data="hover">

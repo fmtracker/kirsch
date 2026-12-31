@@ -231,7 +231,12 @@ test("about me is written as it looks, and what the editor cannot show stays as 
 }) => {
   const account = await newAccount(request);
   await signedIn(page, account);
-  await page.goto("/settings/profile");
+  // The editor loads when it is about to show.
+  const openEditor = async () => {
+    await page.goto("/settings/profile");
+    await page.getByRole("heading", { name: "About me" }).scrollIntoViewIfNeeded();
+  };
+  await openEditor();
   const text = page.getByRole("textbox", { name: "About me", exact: true });
   const tool = (name: string) =>
     page.getByRole("toolbar", { name: "Formatting" }).getByRole("button", { name, exact: true });
@@ -272,7 +277,7 @@ test("about me is written as it looks, and what the editor cannot show stays as 
 
   // Opened again it is the same, with nothing to save.
   const before = await stored();
-  await page.goto("/settings/profile");
+  await openEditor();
   await expect(text.locator("strong")).toHaveText("Shoegaze");
   await expect(page.getByRole("button", { name: "Save changes" })).toHaveCount(0);
   await text.click();
@@ -284,7 +289,7 @@ test("about me is written as it looks, and what the editor cannot show stays as 
 
   const table = '<div style="color:gold">gold</div>\n\n| a | b |\n|---|---|\n| 1 | 2 |';
   await send(request, "PATCH", "/v1/me", account.token, { about: table });
-  await page.goto("/settings/profile");
+  await openEditor();
   await expect(page.getByLabel("About me as Markdown")).toHaveValue(table);
   await expect(page.getByRole("status").filter({ hasText: "only the Markdown" })).toBeVisible();
   await expect(text).toBeHidden();

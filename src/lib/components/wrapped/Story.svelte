@@ -91,7 +91,7 @@
               <!-- Its end turns the page, so reduced motion, which has no animation, never does. -->
               {#key at}
                 <span
-                  class="block h-full bg-white motion-safe:animate-progress motion-reduce:opacity-60"
+                  class="progress block h-full bg-white motion-reduce:opacity-60"
                   style:animation-play-state={paused ? "paused" : "running"}
                   onanimationend={() => go(1)}
                 ></span>
@@ -161,6 +161,18 @@
 <style>
   :global(body:has(dialog[open] .story-button)) {
     overflow: hidden;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .progress {
+      transform-origin: left;
+      animation: progress 6s linear forwards;
+    }
+  }
+  /* Not by its width, which would lay the page out again for every frame. */
+  @keyframes progress {
+    from {
+      transform: scaleX(0);
+    }
   }
   .story-button {
     display: inline-flex;

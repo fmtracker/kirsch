@@ -18,13 +18,20 @@ const site = createFemme({
 });
 const getSite = keepSite(() => site.getSite());
 
+/** Checking a name takes longer than the rest of a request for a picture. */
+const zones = new Set<string>();
+
 function knownTimeZone(name: string | undefined): string {
   if (!name) return "UTC";
+  if (zones.has(name)) return name;
   try {
-    return new Intl.DateTimeFormat("en", { timeZone: name }).resolvedOptions().timeZone && name;
+    new Intl.DateTimeFormat("en", { timeZone: name });
   } catch {
     return "UTC";
   }
+  // Any mix of capitals is valid, and must not fill the memory.
+  if (zones.size < 1000) zones.add(name);
+  return name;
 }
 
 /**
@@ -42,7 +49,7 @@ function clientAddress(event: { getClientAddress: () => string }): string {
 export const handle: Handle = async ({ event, resolve }) => {
   const token = event.cookies.get(sessionCookie) ?? null;
   const visitor = { baseUrl: FEMME_API_URL, address: clientAddress(event) };
-  const femme = createFemme({ ...visitor, token });
+  const femme = createFemme({ ...visitor, token, signal: event.request.signal });
   event.locals.femme = femme;
   event.locals.anonymous = createFemme({ ...visitor, token: null });
   event.locals.timeZone = knownTimeZone(event.cookies.get("tz"));

@@ -40,6 +40,7 @@ export const user = v.object({
   role: v.nullable(role),
   created_at: int,
 });
+export const me = v.object({ ...user.entries, has_plays: v.boolean() });
 export const session = v.object({ token: text, user });
 
 export const site = v.object({
@@ -387,6 +388,8 @@ export const profile = v.object({
   widget,
   connections: v.array(v.object({ service: text, name: text, url: v.nullable(text) })),
   created_at: int,
+  /** Missing without a play. */
+  first_play_at: v.optional(int),
   ...totals,
   followers: int,
   following: int,
@@ -620,7 +623,7 @@ export const authorizations = v.object({
   ),
 });
 
-export type User = v.InferOutput<typeof user>;
+export type User = v.InferOutput<typeof me>;
 export type Widget = v.InferOutput<typeof widget>;
 export type Playlist = v.InferOutput<typeof playlist>;
 export type PlaylistSummary = v.InferOutput<typeof playlistSummaries>["items"][number];

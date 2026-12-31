@@ -36,7 +36,14 @@ export type Range = { from?: number | undefined; to?: number | undefined; tz?: s
 
 type Query = Record<string, string | number | undefined>;
 type Listed = { q?: string | undefined; before?: number | undefined; limit?: number };
-type Options = { query?: Query; json?: unknown; body?: BodyInit; headers?: Record<string, string> };
+type Options = {
+  query?: Query;
+  json?: unknown;
+  body?: BodyInit;
+  headers?: Record<string, string>;
+  /** Others wait for the same answer, so it is read to the end when this visitor leaves. */
+  shared?: boolean;
+};
 
 export type Femme = ReturnType<typeof createFemme>;
 
@@ -45,8 +52,10 @@ export function createFemme(options: {
   token: string | null;
   address: string;
   timeout?: number;
+  /** Aborted when the visitor leaves, which ends what is being read for them. */
+  signal?: AbortSignal;
 }) {
-  const { baseUrl, token, address, timeout = 10_000 } = options;
+  const { baseUrl, token, address, timeout = 10_000, signal: visitor } = options;
 
   function url(path: string, query: Query = {}): string {
     const params = new URLSearchParams();
@@ -80,8 +89,8 @@ export function createFemme(options: {
         redirect: "manual",
         signal: signal ?? null,
       });
-    } catch (cause) {
-      if (signal?.aborted && signal.reason?.name !== "TimeoutError") throw cause;
+    } catch {
+      // Also when the visitor left, who sees none of it.
       throw new FemmeError(503, "unavailable", "femme is not answering");
     }
   }
@@ -97,7 +106,9 @@ export function createFemme(options: {
 
   /** A route that answers nothing on success. */
   async function call(method: string, path: string, init: Options = {}): Promise<Response> {
-    const response = await send(method, path, init, AbortSignal.timeout(timeout));
+    const late = AbortSignal.timeout(timeout);
+    const ends = visitor && method === "GET" && !init.shared;
+    const response = await send(method, path, init, ends ? AbortSignal.any([visitor, late]) : late);
     if (!response.ok) throw await failure(response);
     return response;
   }
@@ -141,7 +152,7 @@ export function createFemme(options: {
       done("POST", "/v1/auth/reset", { json: { token, new_password } }),
     getSite: () => read(s.site, "GET", "/v1/site"),
 
-    getMe: () => read(s.user, "GET", "/v1/me"),
+    getMe: () => read(s.me, "GET", "/v1/me"),
     updateMe: (json: {
       is_private?: boolean;
       username?: string;
@@ -232,7 +243,8 @@ export function createFemme(options: {
     setEraBanner: (id: number, body: Uint8Array<ArrayBuffer>) =>
       done("PUT", `/v1/me/eras/${id}/banner`, { body }),
     removeEraBanner: (id: number) => done("DELETE", `/v1/me/eras/${id}/banner`),
-    milestones: (username: string) => read(s.milestones, "GET", `${user(username)}/milestones`),
+    milestones: (username: string) =>
+      read(s.milestones, "GET", `${user(username)}/milestones`, { shared: true }),
     badges: (username: string) => read(s.badges, "GET", `${user(username)}/badges`),
     showBadges: (shown: string[]) => done("PUT", "/v1/me/badges", { json: { shown } }),
     pins: (username: string) => read(s.pins, "GET", `${user(username)}/pins`),
@@ -339,7 +351,7 @@ export function createFemme(options: {
     getGenre: (id: number) => read(s.genrePage, "GET", `/v1/genres/${id}`),
 
     chart: (kind: Item, query: { days: number; limit: number; offset?: number }) =>
-      read(s.chart, "GET", `/v1/charts/${kind}`, { query }),
+      read(s.chart, "GET", `/v1/charts/${kind}`, { query, shared: true }),
     artistTop: (id: number, kind: "tracks" | "albums", limit: number) =>
       read(s.artistTop, "GET", `/v1/artists/${id}/top/${kind}`, { query: { limit } }),
     albumTracks: (id: number) => read(s.albumTracks, "GET", `/v1/albums/${id}/tracks`),

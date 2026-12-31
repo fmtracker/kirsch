@@ -3,10 +3,10 @@ import { type Period, parsePeriod, rangeOf } from "#lib/period.ts";
 import { settled } from "#lib/server/settled.ts";
 import type { PageServerLoad } from "./$types";
 
-/** What the visitor plays, over a span; null without an account. */
+/** What the visitor plays, over a span; null without an account or a play. */
 async function listening(locals: App.Locals, period: Period) {
   const user = await locals.getUser();
-  if (!user) return null;
+  if (!user?.has_plays) return null;
   const range = {
     ...rangeOf(period, Math.floor(Date.now() / 1000)),
     tz: locals.timeZone,

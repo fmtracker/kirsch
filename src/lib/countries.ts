@@ -9,7 +9,8 @@ export const countryCodes = (
   "UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW"
 ).split(" ");
 
-const regions = new Intl.DisplayNames("en", { type: "region" });
+/** Made when a name is first asked for: it is slow to make, and every page loads this file. */
+let regions: Intl.DisplayNames | undefined;
 
 /**
  * MusicBrainz codes that are no country of today, so no map shows them. Intl knows them by a
@@ -29,7 +30,9 @@ const offMap: Record<string, string> = {
 export const isOnMap = (code: string) => !Object.hasOwn(offMap, code);
 
 export function countryName(code: string): string {
-  return offMap[code] ?? (/^[A-Z]{2}$/.test(code) ? (regions.of(code) ?? code) : code);
+  if (offMap[code] || !/^[A-Z]{2}$/.test(code)) return offMap[code] ?? code;
+  regions ??= new Intl.DisplayNames("en", { type: "region" });
+  return regions.of(code) ?? code;
 }
 
 /** For a list to choose from, by name. Made on the server, as a browser may know a country by another name. */

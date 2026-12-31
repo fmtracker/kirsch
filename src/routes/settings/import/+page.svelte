@@ -22,7 +22,9 @@
   // The worker does the import; the list is asked again until it is done.
   $effect(() => {
     if (!running) return;
-    const timer = setInterval(() => void invalidate("app:imports"), 3000);
+    const timer = setInterval(() => {
+      if (!document.hidden) void invalidate("app:imports");
+    }, 3000);
     return () => {
       clearInterval(timer);
       // The last plays have arrived, so the notice about having none may be old.

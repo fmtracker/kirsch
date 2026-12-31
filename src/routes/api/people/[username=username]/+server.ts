@@ -12,7 +12,8 @@ const cardOf = async ({ femme, getUser }: App.Locals, username: string) => {
     femme.getProfile(username),
     // The card is worth showing without these two.
     femme.top(username, "artists", { ...rangeOf("30d", now), limit: 3 }).catch(() => null),
-    user && !own ? femme.similarity(username).catch(() => null) : null,
+    // femme tells nothing about the taste of who is private, not even to them.
+    user && !own && !user.is_private ? femme.similarity(username).catch(() => null) : null,
   ]);
   return {
     ...profile,

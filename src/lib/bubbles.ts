@@ -95,6 +95,7 @@ export class Pack {
   held: number | null = null;
   #box: Box = { width: 0, height: 0 };
   #time = 0;
+  #ahead: Body[][] = [];
 
   /** Genres that were here already keep their place and change size from it. */
   set(shown: readonly Bubble[], box: Box) {
@@ -161,8 +162,9 @@ export class Pack {
         const reach = a.radius + b.radius + gap;
         const dx = b.x - a.x;
         const dy = b.y - a.y;
-        const distance = Math.hypot(dx, dy) || 0.01;
-        if (distance >= reach) continue;
+        const squared = dx * dx + dy * dy;
+        if (squared >= reach * reach) continue;
+        const distance = Math.sqrt(squared) || 0.01;
         // The smaller one gives way, and the held one never does.
         const massA = a.radius ** 2 + 1;
         const massB = b.radius ** 2 + 1;
@@ -178,6 +180,31 @@ export class Pack {
       body.x = clamp(body.x, body.radius, this.#box.width - body.radius);
       body.y = clamp(body.y, body.radius, this.#box.height - body.radius);
     }
+  }
+
+  /**
+   * The bodies as they are and after each of the next `steps`, without going there. `skip` then
+   * goes to one of these.
+   */
+  ahead(steps: number): readonly (readonly Readonly<Body>[])[] {
+    const { bodies } = this;
+    const time = this.#time;
+    this.#ahead = [bodies];
+    for (let i = 0; i < steps; i++) {
+      this.bodies = this.bodies.map((body) => ({ ...body }));
+      this.step();
+      this.#ahead.push(this.bodies);
+    }
+    this.bodies = bodies;
+    this.#time = time;
+    return this.#ahead;
+  }
+
+  /** Takes as many steps as were looked `ahead`, or fewer. */
+  skip(steps: number) {
+    this.#ahead = this.#ahead.slice(steps);
+    this.bodies = this.#ahead[0]!;
+    this.#time += steps;
   }
 
   /** Straight to the end of the motion, for those who asked for less of it. */

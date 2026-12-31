@@ -21,28 +21,27 @@ export const load: PageServerLoad = async ({ params, url, locals, depends }) => 
   const asked = url.searchParams.get("view");
   const view = asked === "artists" || asked === "when" ? asked : "overview";
   const range = { ...rangeOf(period, now), tz: timeZone };
-  const summary = await femme.summary(name, range);
+  const summary = femme.summary(name, range);
   const bucket = bucketOf(period);
   const before = previousRange(period, now);
-  const from = range.from ?? summary.first_at ?? now;
+  const activity = async () => {
+    const buckets = await femme.activity(name, bucket, range);
+    const from = range.from ?? (await summary).first_at ?? now;
+    return { bucket, values: fillBuckets(buckets, { from, to: now, timeZone, bucket }) };
+  };
 
-  // Each part asks femme only for what it shows.
-  return {
-    period,
-    view,
-    summary,
+  // Counting all of time for the parts as well would hold up what the page waits for.
+  if (period === "all") await summary;
+  // Each part asks femme only for what it shows. The page does not wait for these. They stream in
+  // after it, but are asked for right away.
+  const later = {
     overview:
       view === "overview"
         ? {
             previous: before ? settled(femme.summary(name, { ...before, tz: timeZone })) : null,
             // The size travels with its values: on a period change the chart still draws the old ones for
             // a moment, and a day read as a month is no date.
-            activity: settled(
-              femme.activity(name, bucket, range).then((buckets) => ({
-                bucket,
-                values: fillBuckets(buckets, { from, to: now, timeZone, bucket }),
-              })),
-            ),
+            activity: settled(activity()),
             genres: settled(femme.top(name, "genres", { ...range, limit: 10 })),
             // Every one of them, for the map.
             countries: settled(femme.top(name, "countries", { ...range, limit: 200 })),
@@ -98,4 +97,5 @@ export const load: PageServerLoad = async ({ params, url, locals, depends }) => 
           }
         : null,
   };
+  return { period, view, summary: await summary, ...later };
 };

@@ -24,6 +24,7 @@ const ada = {
   is_admin: false,
   role: null,
   created_at: 1,
+  has_plays: true,
 };
 const server = createServer((request, response) => {
   seen = request.headers;
@@ -81,6 +82,32 @@ test("silence and a closed port are both unavailable", async () => {
   await expect(femme("t", 50).getProfile("ada")).rejects.toMatchObject({ status: 503 });
   const closed = createFemme({ baseUrl: "http://127.0.0.1:1", token: null, address: "::1" });
   await expect(closed.getMe()).rejects.toMatchObject({ status: 503, code: "unavailable" });
+});
+
+test("a visitor who leaves ends what is read for them alone", async () => {
+  const visitor = new AbortController();
+  const left = createFemme({
+    baseUrl,
+    token: null,
+    address: "::1",
+    timeout: 200,
+    signal: visitor.signal,
+  });
+  const ended: string[] = [];
+  const watch = (name: string, call: Promise<unknown>) =>
+    expect(call)
+      .rejects.toMatchObject({ status: 503 })
+      .then(() => ended.push(name));
+  const calls = [
+    watch("chart", left.chart("artists", { days: 7, limit: 1 })),
+    watch("follow", left.follow("ada")),
+    watch("profile", left.getProfile("ada")),
+  ];
+  visitor.abort();
+  await calls[2];
+  // The chart is for others too, and a change is carried out. Here both only end by the time limit.
+  expect(ended).toEqual(["profile"]);
+  await Promise.all(calls);
 });
 
 test("a body of the wrong shape is refused and logged without its values", async () => {
