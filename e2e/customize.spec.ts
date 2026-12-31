@@ -255,6 +255,10 @@ test("a new picture is seen on the profile while it is cropped, and only saved w
 }) => {
   const account = await newAccount(request);
   await signedIn(page, account);
+  await send(request, "PATCH", "/v1/me", account.token, {
+    accent: "banner",
+    theme: { font: "serif", corners: "square", texture: "dots", cards: "outline" },
+  });
   await page.goto("/settings/profile");
   await page.waitForLoadState("networkidle").catch(() => {});
   // Red on the left half, blue on the right one.
@@ -278,21 +282,40 @@ test("a new picture is seen on the profile while it is cropped, and only saved w
   await expect(shown).toContainText(account.username);
   // The preview shows the same part as the frame above it, also after it moved.
   const part = (within: string) =>
-    dialog.locator(`${within} canvas`).evaluate((canvas) => {
-      const [picture, frame] = [canvas, canvas.parentElement!].map((node) =>
-        node.getBoundingClientRect(),
-      );
-      return [
-        Math.round(((frame!.x - picture!.x) / picture!.width) * 100),
-        Math.round((frame!.width / picture!.width) * 100),
-      ];
-    });
+    dialog
+      .locator(`${within} canvas`)
+      .last()
+      .evaluate((canvas) => {
+        const [picture, frame] = [canvas, canvas.parentElement!].map((node) =>
+          node.getBoundingClientRect(),
+        );
+        return [
+          Math.round(((frame!.x - picture!.x) / picture!.width) * 100),
+          Math.round((frame!.width / picture!.width) * 100),
+        ];
+      });
   expect(await part("figure")).toEqual([0, 100]);
+  // The rest is as in the theme.
+  const profile = shown.locator(".themed");
+  await expect(profile).toHaveCSS("font-family", /^ui-serif/);
+  await expect(profile.locator(".card").first()).toHaveCSS("border-radius", "0px");
+  await expect(profile.locator(".card").first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  const accent = () =>
+    profile.getByText("All plays").evaluate((link) => {
+      const [red, , blue] = getComputedStyle(link)
+        .color.match(/[\d.]+/g)!
+        .map(Number);
+      return red! > blue! ? "red" : "blue";
+    });
   await dialog.getByRole("slider", { name: "Zoom" }).fill("2");
   await dialog.getByRole("button", { name: /^Position/ }).focus();
+  for (let i = 0; i < 20; i++) await page.keyboard.press("ArrowRight");
+  await expect.poll(() => accent()).toBe("red");
   // The keys move the picture, so its right half comes into the frame.
   for (let i = 0; i < 20; i++) await page.keyboard.press("ArrowLeft");
   await expect.poll(() => part("figure")).toEqual([50, 50]);
+  // The accent comes from the banner, so it goes from red to blue with it.
+  await expect.poll(() => accent()).toBe("blue");
   expect(await part("button")).toEqual([50, 50]);
 
   await dialog.getByRole("button", { name: "Cancel" }).click();

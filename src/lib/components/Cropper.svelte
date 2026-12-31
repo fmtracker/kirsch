@@ -4,6 +4,8 @@
   import { type Snippet, untrack } from "svelte";
   import {
     canReadPixels,
+    colorIn,
+    colorOf,
     cropAround,
     fit,
     type PictureKind,
@@ -17,8 +19,11 @@
     kind: PictureKind;
     /** A file is one that moves. It is not cropped, as that would stop it. */
     image: ImageBitmap | File;
-    /** Shows the picture where it will be. It gets the picture, which fills a box of its shape. */
-    preview?: Snippet<[Snippet]>;
+    /**
+     * Shows the picture where it will be. It gets the picture, which fills a box of its shape, and for a banner the
+     * colour that stands out in it.
+     */
+    preview?: Snippet<[picture: Snippet, color: string | null]>;
     onsave: (picture: Blob) => void;
     onclose: () => void;
   };
@@ -38,6 +43,28 @@
       ? { x: 0, y: 0, width: 1, height: 1 }
       : cropAround(image, kind, zoom, middle),
   );
+
+  let color = $state<string | null>(null);
+  $effect(() => {
+    if (kind !== "banner" || !preview) return;
+    const part = crop;
+    let current = true;
+    const found = (now: string) => {
+      if (current) color = now;
+    };
+    // Not for every step of a picture that is being dragged.
+    const timer = setTimeout(
+      () => {
+        if (image instanceof File) colorOf(image).then(found, () => {});
+        else if (canReadPixels()) found(colorIn(image, part));
+      },
+      untrack(() => color) ? 120 : 0,
+    );
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  });
 
   /** By parts of the frame, which the picture follows. */
   function move(right: number, down: number) {
@@ -171,7 +198,7 @@
           <p class="text-caption text-smoke">Drag the picture to move it.</p>
         </div>
       {/if}
-      {@render preview?.(drawn)}
+      {@render preview?.(drawn, color)}
     </div>
     <div class="flex justify-end gap-2">
       <Button variant="ghost" onclick={() => dialog.close()}>Cancel</Button>

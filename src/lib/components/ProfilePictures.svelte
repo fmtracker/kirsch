@@ -14,18 +14,25 @@
     savePicture,
     still,
   } from "#lib/picture.ts";
+  import type { Look } from "#lib/theme.ts";
   import Avatar from "./Avatar.svelte";
   import Cropper from "./Cropper.svelte";
   import ProfilePreview from "./ProfilePreview.svelte";
 
   /** The banner and the avatar as they stand on the profile, and what is behind it. Each is changed where it is. */
   type Props = {
-    user: Person & { banner: string | null; background: string | null };
+    user: Person & {
+      banner: string | null;
+      banner_color: string | null;
+      background: string | null;
+    };
+    /** For the preview of a new picture. */
+    look: Look;
     /** Whether the background is blurred, for the form with the id `form`. */
     blur: boolean;
     form: string;
   };
-  let { user, blur = $bindable(), form }: Props = $props();
+  let { user, look, blur = $bindable(), form }: Props = $props();
 
   let busy = $state<PictureKind | null>(null);
   let chosen = $state.raw<{ kind: PictureKind; image: ImageBitmap | File } | null>(null);
@@ -182,8 +189,8 @@
         }, 200);
       }}
     >
-      {#snippet preview(picture)}
-        <ProfilePreview {user} {blur} {kind} {picture} />
+      {#snippet preview(picture, color)}
+        <ProfilePreview {user} {look} {blur} {kind} {picture} {color} />
       {/snippet}
     </Cropper>
   {/key}
