@@ -1,25 +1,43 @@
 <script lang="ts">
   import { toast } from "#lib/toast.ts";
   import { page } from "$app/state";
-  import { untrack } from "svelte";
-  import { canReadPixels, cropAround, fit, type PictureKind, pictures } from "#lib/picture.ts";
+  import { type Snippet, untrack } from "svelte";
+  import {
+    canReadPixels,
+    cropAround,
+    fit,
+    type PictureKind,
+    pictures,
+    still,
+  } from "#lib/picture.ts";
   import Button from "./Button.svelte";
 
   /** Shows from the start. `onclose` takes it away again, whether or not `onsave` was called. */
   type Props = {
     kind: PictureKind;
-    image: ImageBitmap;
+    /** A file is one that moves. It is not cropped, as that would stop it. */
+    image: ImageBitmap | File;
+    /** Shows the picture where it will be. It gets the picture, which fills a box of its shape. */
+    preview?: Snippet<[Snippet]>;
     onsave: (picture: Blob) => void;
     onclose: () => void;
   };
-  let { kind, image, onsave, onclose }: Props = $props();
+  let { kind, image, preview, onsave, onclose }: Props = $props();
 
   const id = $props.id();
   let dialog: HTMLDialogElement;
   let zoom = $state(1);
-  let middle = $state.raw(untrack(() => ({ x: image.width / 2, y: image.height / 2 })));
+  let middle = $state.raw(
+    untrack(() =>
+      image instanceof File ? { x: 0, y: 0 } : { x: image.width / 2, y: image.height / 2 },
+    ),
+  );
 
-  const crop = $derived(cropAround(image, kind, zoom, middle));
+  const crop = $derived(
+    image instanceof File
+      ? { x: 0, y: 0, width: 1, height: 1 }
+      : cropAround(image, kind, zoom, middle),
+  );
 
   /** By parts of the frame, which the picture follows. */
   function move(right: number, down: number) {
@@ -52,6 +70,11 @@
   }
 
   async function save() {
+    if (image instanceof File) {
+      onsave(image);
+      dialog.close();
+      return;
+    }
     if (!canReadPixels()) {
       toast(
         "Your browser keeps this site from reading pictures, to protect you from trackers. Allow it with the picture icon in the address bar, then save again.",
@@ -70,60 +93,86 @@
   }
 
   /** Phones cannot draw a photo of their own camera in full size. */
-  function draw(canvas: HTMLCanvasElement) {
+  const draw = (image: ImageBitmap) => (canvas: HTMLCanvasElement) => {
     const scale = Math.min(1, 2048 / Math.max(image.width, image.height));
     canvas.width = Math.max(1, image.width * scale);
     canvas.height = Math.max(1, image.height * scale);
     canvas.getContext("2d")?.drawImage(image, 0, 0, canvas.width, canvas.height);
-  }
+  };
+
+  const load = (file: File) => (picture: HTMLImageElement) => {
+    const address = URL.createObjectURL(file);
+    picture.src = address;
+    return () => URL.revokeObjectURL(address);
+  };
 </script>
+
+{#snippet drawn()}
+  {#if image instanceof File}
+    <img {@attach still()} {@attach load(image)} alt="" class="size-full object-cover" />
+  {:else}
+    <canvas
+      {@attach draw(image)}
+      class="pointer-events-none absolute max-w-none"
+      style:width="{(image.width / crop.width) * 100}%"
+      style:left="{(-crop.x / crop.width) * 100}%"
+      style:top="{(-crop.y / crop.height) * 100}%"
+    ></canvas>
+  {/if}
+{/snippet}
 
 <dialog
   bind:this={dialog}
   {@attach (element) => element.showModal()}
   {onclose}
   aria-labelledby="{id}-title"
-  class="w-[min(40rem,calc(100vw-2rem))] rounded-xl bg-obsidian p-6 shadow-raised"
+  class={[
+    "rounded-xl bg-obsidian p-6 shadow-raised",
+    preview && !(image instanceof File)
+      ? "w-[min(40rem,calc(100vw-2rem))] lg:w-[64rem]"
+      : "w-[min(40rem,calc(100vw-2rem))]",
+  ]}
 >
   <div class="flex flex-col gap-4">
-    <h2 id="{id}-title">Crop your {kind}</h2>
-    <button
-      type="button"
-      aria-label="Position. Drag the picture, or move it with the arrow keys"
-      class={[
-        "relative block w-full cursor-grab touch-none overflow-hidden bg-void active:cursor-grabbing",
-        kind === "avatar" ? "mx-auto max-w-72 rounded-full" : "rounded-xl",
-      ]}
-      style:aspect-ratio="{pictures[kind].width} / {pictures[kind].height}"
-      onpointerdown={(event) => {
-        event.currentTarget.setPointerCapture(event.pointerId);
-        held = event;
-      }}
-      {onpointermove}
-      onlostpointercapture={() => (held = null)}
-      {onkeydown}
-    >
-      <canvas
-        {@attach draw}
-        class="pointer-events-none absolute max-w-none"
-        style:width="{(image.width / crop.width) * 100}%"
-        style:left="{(-crop.x / crop.width) * 100}%"
-        style:top="{(-crop.y / crop.height) * 100}%"
-      ></canvas>
-    </button>
-    <label class="flex flex-col gap-2 text-small text-cloud">
-      Zoom
-      <input
-        type="range"
-        class="slider"
-        min="1"
-        max="4"
-        step="0.01"
-        bind:value={zoom}
-        style:--track="var(--color-graphite)"
-      />
-    </label>
-    <p class="text-caption text-smoke">Drag the picture to move it.</p>
+    <h2 id="{id}-title">{image instanceof File ? `Your new ${kind}` : `Crop your ${kind}`}</h2>
+    <div class={["grid gap-6", preview && !(image instanceof File) && "lg:grid-cols-2"]}>
+      {#if !(image instanceof File)}
+        <div class="flex min-w-0 flex-col gap-4">
+          <button
+            type="button"
+            aria-label="Position. Drag the picture, or move it with the arrow keys"
+            class={[
+              "relative block w-full cursor-grab touch-none overflow-hidden bg-void active:cursor-grabbing",
+              kind === "avatar" ? "mx-auto max-w-72 rounded-full" : "rounded-xl",
+            ]}
+            style:aspect-ratio="{pictures[kind].width} / {pictures[kind].height}"
+            onpointerdown={(event) => {
+              event.currentTarget.setPointerCapture(event.pointerId);
+              held = event;
+            }}
+            {onpointermove}
+            onlostpointercapture={() => (held = null)}
+            {onkeydown}
+          >
+            {@render drawn()}
+          </button>
+          <label class="flex flex-col gap-2 text-small text-cloud">
+            Zoom
+            <input
+              type="range"
+              class="slider"
+              min="1"
+              max="4"
+              step="0.01"
+              bind:value={zoom}
+              style:--track="var(--color-graphite)"
+            />
+          </label>
+          <p class="text-caption text-smoke">Drag the picture to move it.</p>
+        </div>
+      {/if}
+      {@render preview?.(drawn)}
+    </div>
     <div class="flex justify-end gap-2">
       <Button variant="ghost" onclick={() => dialog.close()}>Cancel</Button>
       <Button variant="primary" onclick={save}>Save {kind}</Button>
