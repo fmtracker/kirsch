@@ -93,7 +93,7 @@ export const handle: Handle = async ({ event, resolve }) => {
   );
   response.headers.set("x-content-type-options", "nosniff");
   if (secret) response.headers.set("x-robots-tag", "noindex");
-  if (secret || (token && !event.url.pathname.startsWith("/art/"))) {
+  if (secret || (token && !/^\/(art|fonts)\//.test(event.url.pathname))) {
     response.headers.set("cache-control", "private, no-store");
   }
   // How small a page becomes can tell of the secret in it.

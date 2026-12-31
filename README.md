@@ -33,6 +33,9 @@ For the sign-in pages and for sending your own address through, the local femme 
 | `ADDRESS_HEADER`  | Header with the visitor's address behind a proxy; the image sets `x-forwarded-for` |
 | `BODY_SIZE_LIMIT` | Largest request; the image sets `33M` for imports                                  |
 
+For profiles in a font of Google Fonts the server fetches it from `fonts.google.com`, `fonts.googleapis.com` and
+`fonts.gstatic.com`. Browsers get it from this server, so Google does not see them.
+
 ## Checks
 
 | Command         | What it does                                                          |

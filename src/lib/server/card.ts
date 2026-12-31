@@ -23,7 +23,8 @@ const escaped = (text: string) =>
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]|\p{Surrogate}/gu, "")
     .replace(/[&<>"]/g, (sign) => escapes[sign]!);
 
-const fonts: Record<Theme["font"], string> = {
+/** Those that a reader has. A picture on another site cannot load one of Google, so that is as usual there. */
+const fonts: Record<string, string> = {
   standard: "Manrope, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
   serif: "ui-serif, Georgia, Cambria, 'Times New Roman', serif",
   mono: "'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace",
@@ -70,7 +71,7 @@ export function cardSvg({
 ${theme.cards === "glass" && cover ? `<image href="${cover}" x="-40" y="-220" width="560" height="560" preserveAspectRatio="xMidYMid slice" filter="url(#blur)" clip-path="url(#card)" opacity=".25"/>` : ""}
 ${theme.cards === "outline" ? `<rect x="1" y="1" width="478" height="118" rx="${Math.max(0, corner - 1)}" fill="none" stroke="${accent}" stroke-width="2"/>` : ""}
 ${cover ? `<image href="${cover}" x="20" y="20" width="80" height="80" preserveAspectRatio="xMidYMid slice" clip-path="url(#cover)"/>` : ""}
-<g font-family="${fonts[theme.font]}" font-weight="500" mask="url(#text)">
+<g font-family="${fonts[theme.font] ?? fonts.standard}" font-weight="500" mask="url(#text)">
 ${line(33, 12, theme.cards === "glass" ? "#ffffff" : accent, label)}
 ${line(58, 18, "#ffffff", title)}
 ${line(79, 14, "#cfcfd3", artist)}

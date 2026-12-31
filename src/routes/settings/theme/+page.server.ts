@@ -1,4 +1,6 @@
+import { fail } from "@sveltejs/kit";
 import { attempt, field } from "#lib/server/attempt.ts";
+import { findFont } from "#lib/server/fonts.ts";
 import { requireUser } from "#lib/server/session.ts";
 import type { Actions, PageServerLoad } from "./$types";
 
@@ -20,10 +22,20 @@ export const actions: Actions = {
   save: async (event) => {
     await requireUser(event);
     const form = await event.request.formData();
+    let font: string | null = field(form, "font");
+    if (font === "google") {
+      const name = field(form, "google");
+      try {
+        font = await findFont(name);
+      } catch {
+        return fail(502, { message: "Google Fonts does not answer, try again later" });
+      }
+      if (!font) return fail(400, { message: `Google Fonts has no font for text called ${name}` });
+    }
     return attempt(async () => {
       await event.locals.femme.updateMe({
         theme: {
-          font: field(form, "font"),
+          font,
           corners: field(form, "corners"),
           texture: field(form, "texture"),
           cards: field(form, "cards"),

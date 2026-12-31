@@ -1,8 +1,11 @@
 import type { Profile } from "./server/femme/schemas.ts";
 
+/** What the name of a font of Google is made of. Nothing in it can end a string of CSS. */
+export const fontName = /^[A-Z0-9][A-Za-z0-9 ]{0,48}[A-Za-z0-9]$/;
+
 export type Theme = Omit<Profile["theme"], "by">;
 
-/** What there is to choose from. Nothing else, so that every profile can be read. */
+/** What there is to choose from, besides a font of Google. Nothing else, so that every profile can be read. */
 export const choices = {
   font: {
     name: "Font",
@@ -54,3 +57,15 @@ export const themeData = ({ font, corners, texture, cards }: Theme) => ({
   "data-texture": texture,
   "data-cards": cards,
 });
+
+/** The font of Google that a theme has, if it has one. */
+export const googleFont = ({ font }: Pick<Theme, "font">) =>
+  choices.font.options.some(({ value }) => value === font) ? null : font;
+
+/** Next to `themeData`, for a font that is no choice of the stylesheet. */
+export const fontStyle = (theme: Pick<Theme, "font">) => {
+  const name = googleFont(theme);
+  return name && `--font-sans: "${name}", "Manrope Variable", ui-sans-serif, system-ui, sans-serif`;
+};
+
+export const fontAddress = (name: string) => `/fonts/${encodeURIComponent(name)}`;
