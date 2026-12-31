@@ -11,6 +11,7 @@ const verbs: Record<string, string> = {
   "user.delete": "deleted the account of",
   "user.avatar": "removed the avatar of",
   "user.banner": "removed the banner of",
+  "user.background": "removed the background of",
   "user.pins": "emptied the shelf of",
   "user.eras": "removed the eras of",
   "admin.add": "gave a role to",

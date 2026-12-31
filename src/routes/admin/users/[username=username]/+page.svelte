@@ -111,6 +111,13 @@
         class={["w-full rounded-xl object-cover", bannerShape]}
       />
     {/if}
+    {#if person.background}
+      <img
+        src={ownImage(person.background)}
+        alt="Background of {name}"
+        class="aspect-video w-full max-w-sm rounded-xl object-cover"
+      />
+    {/if}
     <div class="flex flex-wrap gap-2">
       {#if person.avatar}
         <Ask action="avatar" button="Remove avatar" title="Remove the avatar?" confirm="Remove">
@@ -120,6 +127,16 @@
       {#if person.banner}
         <Ask action="banner" button="Remove banner" title="Remove the banner?" confirm="Remove">
           The banner of {name} is removed for good. They can choose a new one.
+        </Ask>
+      {/if}
+      {#if person.background}
+        <Ask
+          action="background"
+          button="Remove background"
+          title="Remove the background?"
+          confirm="Remove"
+        >
+          The background of {name} is removed for good. They can choose a new one.
         </Ask>
       {/if}
       <Ask action="pins" button="Empty the shelf" title="Empty the shelf?" confirm="Empty it">

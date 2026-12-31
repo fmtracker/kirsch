@@ -16,8 +16,10 @@ export const load: LayoutServerLoad = async ({ params, locals }) => {
   const [{ about, ...profile }, user, backdrop, badges, week, similarity] = await Promise.all([
     profileOf(locals, params.username),
     locals.getUser(),
-    // A banner stands there instead, and need not wait for it.
-    profileOf(locals, params.username).then(({ banner }) => (banner ? null : topArtist)),
+    // A banner or a background stands there instead, and need not wait for it.
+    profileOf(locals, params.username).then(({ banner, background }) =>
+      banner || background ? null : topArtist,
+    ),
     // An extra as well.
     locals.femme.badges(params.username).then(
       ({ items }) => items.filter((badge) => badge.shown),

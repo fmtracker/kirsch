@@ -31,6 +31,7 @@ const accent = v.nullable(v.union([v.picklist(["banner", "cover", "week"]), colo
 export const user = v.object({
   ...person,
   banner: v.nullable(text),
+  background: v.nullable(text),
   accent,
   banner_color: v.nullable(color),
   country,
@@ -112,6 +113,7 @@ export const adminUsers = v.object({
 export const adminUser = v.object({
   ...accountFields,
   banner: v.nullable(text),
+  background: v.nullable(text),
   about: v.nullable(text),
   accent,
   country,
@@ -372,6 +374,7 @@ export const profile = v.object({
     ),
   ),
   banner: v.nullable(text),
+  background: v.nullable(text),
   /** As it was typed. Only `renderAbout` makes it fit to show. */
   about: v.nullable(text),
   /** What this site does not know yet looks as usual. */
