@@ -19,7 +19,7 @@ export const settings = [
   {
     name: "Appearance",
     pages: [
-      { path: "theme", name: "Theme", words: "font corners texture cards" },
+      { path: "theme", name: "Theme", words: "font google corners texture cards" },
       { path: "layout", name: "Layout", words: "blocks widgets hide" },
       { path: "now-playing", name: "Now playing", words: "widget visualizer" },
     ],

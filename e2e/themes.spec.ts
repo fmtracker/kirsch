@@ -124,3 +124,53 @@ test("a theme shows on the profile and its card, and a visitor takes it over", a
   await expect(other.getByText("Theme by")).toHaveCount(0);
   await context.close();
 });
+
+test("a font of Google shows on the profile, and the browser never asks Google", async ({
+  page,
+  request,
+}) => {
+  const account = await newAccount(request);
+  await signedIn(page, account);
+  const hosts = new Set<string>();
+  page.on("request", (asked) => {
+    if (asked.url().startsWith("http")) hosts.add(new URL(asked.url()).host);
+  });
+  await page.goto("/settings/theme");
+  await page.waitForLoadState("networkidle").catch(() => {});
+  await choose(page, "Font", "From Google Fonts");
+  const name = page.getByLabel("Name of the font");
+  await name.fill("Comic Sans");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(
+    page.getByText("Google Fonts has no font for text called Comic Sans").first(),
+  ).toBeVisible();
+
+  const drawn = (selector: string) =>
+    page.locator(selector).evaluate(async (element) => {
+      await document.fonts.ready;
+      const family = getComputedStyle(element).fontFamily.split(",")[0]!.replaceAll('"', "");
+      const loaded = Array.from(document.fonts).some(
+        (face) => face.family.replaceAll('"', "") === family && face.status === "loaded",
+      );
+      return loaded ? family : null;
+    });
+  await name.fill("playfair display");
+  await expect.poll(() => drawn(".themed.preview h2")).toBe("Playfair Display");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByRole("status").filter({ hasText: /^Saved$/ })).toBeVisible();
+
+  await page.goto(`/user/${account.username}`);
+  await expect.poll(() => drawn(".themed h1")).toBe("Playfair Display");
+  expect([...hosts]).toEqual([new URL(page.url()).host]);
+
+  await page.goto("/settings/theme");
+  await page.waitForLoadState("networkidle").catch(() => {});
+  await expect(name).toHaveValue("Playfair Display");
+  await page.getByRole("combobox", { name: "Font", exact: true }).click();
+  await page.getByRole("option", { name: "Serif", exact: true }).click();
+  await expect(name).toHaveCount(0);
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByRole("status").filter({ hasText: /^Saved$/ })).toBeVisible();
+  await page.goto(`/user/${account.username}`);
+  await expect(page.locator(".themed")).toHaveAttribute("data-font", "serif");
+});

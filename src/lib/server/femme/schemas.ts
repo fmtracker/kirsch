@@ -1,5 +1,6 @@
 /** femme's answers, as in its openapi.yaml. Parsing them is what catches drift. */
 import * as v from "valibot";
+import { fontName } from "#lib/theme.ts";
 
 const int = v.pipe(v.number(), v.integer());
 const text = v.string();
@@ -379,7 +380,10 @@ export const profile = v.object({
   about: v.nullable(text),
   /** What this site does not know yet looks as usual. */
   theme: v.object({
-    font: v.fallback(v.picklist(["standard", "serif", "mono"]), "standard"),
+    font: v.fallback(
+      v.union([v.picklist(["standard", "serif", "mono"]), v.pipe(text, v.regex(fontName))]),
+      "standard",
+    ),
     corners: v.fallback(v.picklist(["standard", "square", "round"]), "standard"),
     texture: v.fallback(v.picklist(["none", "dots", "lines", "grain"]), "none"),
     cards: v.fallback(v.picklist(["standard", "glass", "outline"]), "standard"),

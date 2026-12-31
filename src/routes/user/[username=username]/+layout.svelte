@@ -28,7 +28,7 @@
   import { nameOf, ownImage } from "#lib/people.ts";
   import { bannerShape, coverOf, still } from "#lib/picture.ts";
   import type { NowPlaying as Listen } from "#lib/server/femme/schemas.ts";
-  import { isStandard, themeData } from "#lib/theme.ts";
+  import { fontAddress, fontStyle, googleFont, isStandard, themeData } from "#lib/theme.ts";
   import { serviceOf } from "#lib/services.ts";
 
   let { data, children } = $props();
@@ -47,6 +47,7 @@
   const time = $derived(
     listeningTime(profile.listening_ms, profile.unknown_duration_plays, profile.plays),
   );
+  const font = $derived(googleFont(profile.theme));
   const base = $derived(`/user/${profile.username}`);
   const tabs = $derived(
     [
@@ -73,14 +74,21 @@
   );
 </script>
 
+<svelte:head>
+  {#if font}<link rel="stylesheet" href={fontAddress(font)} />{/if}
+</svelte:head>
+
 <div
   class={["themed flex flex-col gap-8", profile.accent_from && "living"]}
   {...themeData(profile.theme)}
-  style={
+  style={[
     profile.accent_from
       ? livingStyle(living.current ?? data.site.accent)
-      : accentStyle(profile.accent_color)
-  }
+      : accentStyle(profile.accent_color),
+    fontStyle(profile.theme),
+  ]
+    .filter(Boolean)
+    .join("; ")}
 >
   <header class="relative flex flex-col gap-5">
     {#if profile.background}

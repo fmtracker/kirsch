@@ -1,22 +1,51 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { page } from "$app/state";
+  import { untrack } from "svelte";
   import { accentStyle } from "#lib/accent.ts";
+  import { call } from "#lib/api.ts";
   import Button from "#lib/components/Button.svelte";
+  import Field from "#lib/components/Field.svelte";
   import Copy from "#lib/components/Copy.svelte";
   import Head from "#lib/components/Head.svelte";
   import SaveBar from "#lib/components/SaveBar.svelte";
   import Select from "#lib/components/Select.svelte";
   import { Draft } from "#lib/draft.svelte.ts";
-  import { choices, themeData } from "#lib/theme.ts";
+  import { choices, fontAddress, fontStyle, googleFont, themeData } from "#lib/theme.ts";
 
   let { data } = $props();
 
   const draft = new Draft(() => {
-    const { font, corners, texture, cards } = data.theme;
-    return { font, corners, texture, cards };
+    const { corners, texture, cards } = data.theme;
+    const google = googleFont(data.theme);
+    return {
+      font: google ? "google" : data.theme.font,
+      google: google ?? "",
+      corners,
+      texture,
+      cards,
+    };
   });
   const now = $derived(draft.now);
+
+  const id = $props.id();
+  let names = $state.raw<string[]>([]);
+  $effect(() => {
+    if (now.font !== "google" || untrack(() => names).length > 0) return;
+    // Without them someone can still write a name, and hears about a wrong one when it is saved.
+    call("GET", "/fonts").then(
+      (found) => (names = found as string[]),
+      () => {},
+    );
+  });
+  /** The theme as far as it can be shown: a name that is not written to its end is no font yet. */
+  const shown = $derived.by(() => {
+    if (now.font !== "google") return now;
+    const wanted = now.google.trim().toLowerCase();
+    const font = [data.theme.font, ...names].find((name) => name.toLowerCase() === wanted);
+    return { ...now, font: font ?? "standard" };
+  });
+  const loaded = $derived(googleFont(shown));
   const parts = ["font", "corners", "texture", "cards"] as const;
 
   const profile = $derived(new URL(`/user/${data.username}`, page.url.origin).href);
@@ -28,6 +57,10 @@
 </script>
 
 <Head title="Theme" description="How your profile looks, and a card of what you play." />
+
+<svelte:head>
+  {#if loaded}<link rel="stylesheet" href={fontAddress(loaded)} />{/if}
+</svelte:head>
 
 <h1>Theme</h1>
 <p>
@@ -42,9 +75,30 @@
       <Select
         label={choices[part].name}
         name={part}
-        options={choices[part].options as { value: string; name: string }[]}
+        options={
+          part === "font"
+            ? [...choices.font.options, { value: "google", name: "From Google Fonts" }]
+            : (choices[part].options as { value: string; name: string }[])
+        }
         bind:value={() => now[part], (value) => Object.assign(draft.changes, { [part]: value })}
       />
+      {#if part === "font" && now.font === "google"}
+        <Field
+          label="Name of the font"
+          name="google"
+          list="{id}-fonts"
+          placeholder="Playfair Display"
+          hint="Any font for text on fonts.google.com"
+          required
+          maxlength={50}
+          autocomplete="off"
+          spellcheck="false"
+          bind:value={() => now.google, (value) => (draft.changes.google = value)}
+        />
+        <datalist id="{id}-fonts">
+          {#each names as name (name)}<option value={name}></option>{/each}
+        </datalist>
+      {/if}
     {/each}
     {#if data.theme.by}
       <p class="text-small text-cloud sm:col-span-2">
@@ -57,8 +111,8 @@
   <section
     class="themed preview flex flex-col gap-4 rounded-xl p-6"
     aria-label="Preview"
-    style={accentStyle(data.accent)}
-    {...themeData(now)}
+    style={[accentStyle(data.accent), fontStyle(shown)].filter(Boolean).join("; ")}
+    {...themeData(shown)}
   >
     <h2>Top albums</h2>
     <div class="card flex items-center gap-4">
