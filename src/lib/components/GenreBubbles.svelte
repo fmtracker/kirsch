@@ -20,34 +20,93 @@
   const pack = new Pack();
   const elements: Record<number, HTMLElement | null> = {};
 
-  // Sixty frames a second go straight to the elements, past Svelte.
-  function draw() {
-    for (const { id, x, y, radius, target } of pack.bodies) {
-      const element = elements[id];
-      if (!element) continue;
-      element.style.transform = `translate(${x - target}px, ${y - target}px) scale(${radius / target})`;
-    }
+  /** One step of the pack, in milliseconds. */
+  const step = 1000 / 60;
+  /** Steps that are handed to the browser at once, and those after which it gets the next ones. */
+  const ahead = 90;
+  const again = 60;
+  const running = new Map<number, Animation>();
+  let placing = 0;
+  /** When the pack was as it is, on the clock of the animations. */
+  let since = 0;
+
+  const place = ({ x, y, radius, target }: (typeof pack.bodies)[number]) =>
+    `translate(${x - target}px, ${y - target}px) scale(${radius / target})`;
+
+  /** Takes the pack to where the bubbles are on screen. */
+  function follow() {
+    const now = Number(document.timeline.currentTime);
+    const passed = Math.max(0, Math.floor((now - since) / step));
+    if (running.size > 0) pack.skip(Math.min(passed, ahead));
+    // A tab that slept does not catch up.
+    since = running.size === 0 || passed > ahead ? now : since + passed * step;
+  }
+
+  /**
+   * The browser moves them on its own from here on: placing them in every frame took most of a core.
+   * It gets `most` of them in a frame, so that a slow device has time for others in between.
+   */
+  function move(most = 15) {
+    const { bodies } = pack;
+    const places = pack.ahead(ahead).filter((_, at) => at % 3 === 0);
+    const start = since;
+    let done = 0;
+    cancelAnimationFrame(placing);
+    (function some() {
+      const end = Math.min(bodies.length, done + most);
+      for (; done < end; done++) {
+        const { id } = bodies[done]!;
+        const animation = elements[id]?.animate(
+          { transform: places.map((all) => place(all[done]!)) },
+          { duration: ahead * step, fill: "forwards" },
+        );
+        if (!animation) continue;
+        animation.startTime = start;
+        running.get(id)?.cancel();
+        running.set(id, animation);
+      }
+      if (done < bodies.length) placing = requestAnimationFrame(some);
+    })();
+  }
+
+  function rest() {
+    cancelAnimationFrame(placing);
+    for (const body of pack.bodies) elements[body.id]?.style.setProperty("transform", place(body));
+    for (const animation of running.values()) animation.cancel();
+    running.clear();
+  }
+
+  /** The bubble under the pointer or the focus, or none. */
+  function hold(id: number | null) {
+    follow();
+    pack.held = id;
+    if (running.size > 0) move();
   }
 
   $effect(() => {
+    follow();
     pack.set(shown, { width, height });
-    if (untrack(() => still)) pack.settle();
-    draw();
+    if (untrack(() => still)) {
+      pack.settle();
+      rest();
+    } else if (untrack(() => onScreen)) move(Infinity);
   });
 
   $effect(() => {
     if (still || !onScreen) return;
-    let last = performance.now();
-    let behind = 0;
-    let frame = requestAnimationFrame(function tick(now) {
-      // A tab that slept does not catch up.
-      behind = Math.min(behind + now - last, 50);
-      last = now;
-      for (; behind >= 1000 / 60; behind -= 1000 / 60) pack.step();
-      draw();
-      frame = requestAnimationFrame(tick);
+    let timer: ReturnType<typeof setTimeout>;
+    // Asks for a frame, which a hidden tab does not get.
+    let frame = requestAnimationFrame(function next() {
+      follow();
+      move();
+      timer = setTimeout(() => (frame = requestAnimationFrame(next)), again * step);
     });
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      follow();
+      rest();
+    };
   });
 
   function watch(element: HTMLElement) {
@@ -79,10 +138,10 @@
           style:background={palette[index % palette.length]}
           style:font-size="{bubble.fontSize}px"
           style:transform="scale(0)"
-          onpointerenter={() => (pack.held = bubble.id)}
-          onpointerleave={() => (pack.held = null)}
-          onfocus={() => (pack.held = bubble.id)}
-          onblur={() => (pack.held = null)}
+          onpointerenter={() => hold(bubble.id)}
+          onpointerleave={() => hold(null)}
+          onfocus={() => hold(bubble.id)}
+          onblur={() => hold(null)}
         >
           {#each bubble.lines as line, at (at)}
             <span>{line}</span>

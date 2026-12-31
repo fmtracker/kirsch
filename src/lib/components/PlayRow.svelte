@@ -33,6 +33,7 @@
   let editor = $state<HTMLDialogElement>();
   let removal = $state<Confirm>();
   let adder = $state<AddToPlaylist>();
+  let opened = $state(false);
   let used = $state(false);
   let artist = $state("");
   let title = $state("");
@@ -57,7 +58,7 @@
     }
   }
 
-  /** From the menu to a dialog. A page has fifty rows, so theirs are only made on their first use. */
+  /** From the menu to a dialog. A page has fifty rows, so both are only made on their first use. */
   async function choose(open: () => void) {
     menu?.hidePopover();
     used = true;
@@ -140,23 +141,31 @@
       id="{id}-menu"
       popover="auto"
       class="popup w-56 [position-area:bottom_span-left]"
+      onbeforetoggle={() => (opened = true)}
+      {@attach (menu) => {
+        // Opened before this script came.
+        if (menu.matches(":popover-open")) opened = true;
+      }}
     >
-      <button type="button" class={item} onclick={() => choose(() => adder?.open())}>
-        <PlaylistAdd size={18} class="shrink-0 text-smoke" aria-hidden="true" />Add to playlist
-      </button>
-      <button type="button" class={item} onclick={() => choose(edit)}>
-        <Pencil size={18} class="shrink-0 text-smoke" aria-hidden="true" />Edit
-      </button>
-      <a class={item} href={correction}>
-        <Replace size={18} class="shrink-0 text-smoke" aria-hidden="true" />Always correct this name
-      </a>
-      <button
-        type="button"
-        class={[item, "text-fault!"]}
-        onclick={() => choose(() => removal?.open())}
-      >
-        <Trash size={18} class="shrink-0" aria-hidden="true" />Delete
-      </button>
+      {#if opened}
+        <button type="button" class={item} onclick={() => choose(() => adder?.open())}>
+          <PlaylistAdd size={18} class="shrink-0 text-smoke" aria-hidden="true" />Add to playlist
+        </button>
+        <button type="button" class={item} onclick={() => choose(edit)}>
+          <Pencil size={18} class="shrink-0 text-smoke" aria-hidden="true" />Edit
+        </button>
+        <a class={item} href={correction}>
+          <Replace size={18} class="shrink-0 text-smoke" aria-hidden="true" />Always correct this
+          name
+        </a>
+        <button
+          type="button"
+          class={[item, "text-fault!"]}
+          onclick={() => choose(() => removal?.open())}
+        >
+          <Trash size={18} class="shrink-0" aria-hidden="true" />Delete
+        </button>
+      {/if}
     </div>
     {#if used}
       <dialog

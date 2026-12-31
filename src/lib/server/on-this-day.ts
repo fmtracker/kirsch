@@ -1,12 +1,16 @@
 import { sameDays } from "#lib/period.ts";
 import type { Femme } from "./femme/client.ts";
 
-/** What was played on today's date in earlier years, the latest first. */
-export async function onThisDay(femme: Femme, username: string, now: number, tz: string) {
-  const { first_at } = await femme.summary(username);
-  if (first_at === null) return [];
+/** What was played on today's date in the years since `firstPlay`, the latest first. */
+export async function onThisDay(
+  femme: Femme,
+  username: string,
+  firstPlay: number,
+  now: number,
+  tz: string,
+) {
   const days = await Promise.all(
-    sameDays(now, first_at, tz).map(async ({ years, date, from, to }) => {
+    sameDays(now, firstPlay, tz).map(async ({ years, date, from, to }) => {
       const range = { from, to, tz };
       const [{ plays }, artists, tracks] = await Promise.all([
         femme.summary(username, range),

@@ -34,7 +34,7 @@ const refused: Record<string, string> = {
 
 export const actions: Actions = {
   add: async (event) => {
-    await requireUser(event);
+    const user = await requireUser(event);
     const form = await event.request.formData();
     const text = (name: string) => {
       const value = form.get(name);
@@ -66,6 +66,8 @@ export const actions: Actions = {
       const [result] = results;
       if (result !== "accepted")
         return fail(400, { ...values, message: refused[result ?? ""] ?? "Not added" });
+      // Without scripts the page comes with this answer, and would go by what was true before.
+      user.has_plays = true;
     } catch (error) {
       if (!(error instanceof FemmeError)) throw error;
       return fail(error.status, { ...values, message: friendly(error) });

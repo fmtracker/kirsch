@@ -22,7 +22,6 @@
 
   let { user }: { user: (Person & { is_admin: boolean }) | null } = $props();
 
-  let search: QuickSearch;
   let menu: HTMLDialogElement;
   let scrollY = $state(0);
 
@@ -83,10 +82,8 @@
       aria-label="Search"
       aria-keyshortcuts="/ Control+K"
       class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full text-cloud hover:bg-graphite hover:text-white lg:mr-2 lg:min-h-9 lg:w-56 lg:justify-start lg:bg-graphite lg:px-3 lg:text-small lg:hover:bg-ash"
-      onclick={(event) => {
-        event.preventDefault();
-        search.open();
-      }}
+      data-opens-search
+      data-sveltekit-preload-data="false"
     >
       <Search size={18} aria-hidden="true" />
       <span class="flex-1 max-lg:hidden" aria-hidden="true">Search</span>
@@ -201,4 +198,4 @@
   </nav>
 </dialog>
 
-<QuickSearch bind:this={search} />
+<QuickSearch />

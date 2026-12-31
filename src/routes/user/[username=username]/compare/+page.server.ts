@@ -21,7 +21,7 @@ export const load: PageServerLoad = async ({ params, url, locals, depends }) => 
   const range = { ...rangeOf(period, Math.floor(Date.now() / 1000)), tz: timeZone, limit: depth };
   const [left, right] = await Promise.all([
     femme.top(params.username, "artists", range),
-    Promise.all([femme.getProfile(asked), femme.top(asked, "artists", range)]).catch(
+    Promise.all([user ?? femme.getProfile(asked), femme.top(asked, "artists", range)]).catch(
       (error: unknown) => {
         // femme says 400 to a name nobody can have. A private profile looks like a missing one.
         if (error instanceof FemmeError && (error.status === 404 || error.status === 400))

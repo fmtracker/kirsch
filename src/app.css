@@ -51,16 +51,6 @@
   --shadow-cta: inset 0 2.5px 0 -2px rgb(255 255 255 / 0.1);
   --shadow-raised:
     inset 0 2.5px 0 -2px rgb(255 255 255 / 0.15), inset 0 0 0 0.5px rgb(255 255 255 / 0.15);
-  --animate-progress: progress 6s linear forwards;
-
-  @keyframes progress {
-    from {
-      width: 0;
-    }
-    to {
-      width: 100%;
-    }
-  }
 }
 
 @layer base {
@@ -926,15 +916,6 @@
   .off .visualizer > * {
     animation-play-state: paused !important;
   }
-  .meter > span {
-    animation: meter 900ms ease-in-out infinite alternate;
-  }
-  .meter > span:nth-child(2) {
-    animation-delay: -600ms;
-  }
-  .meter > span:nth-child(3) {
-    animation-delay: -300ms;
-  }
 }
 /* A closed popup on its way out, see popups.ts. */
 [data-leaving] {
@@ -1072,13 +1053,5 @@ dialog[data-leaving] {
   to {
     opacity: 0;
     transform: scale(1);
-  }
-}
-@keyframes meter {
-  from {
-    height: 25%;
-  }
-  to {
-    height: 100%;
   }
 }

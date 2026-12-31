@@ -64,3 +64,21 @@ test("quick search finds a track by its artist and title, and pages by what they
   await box(page).press("Enter");
   await expect(page).toHaveURL(/\/search\?q=portishead$/);
 });
+
+test("quick search opens and takes letters before the scripts are here", async ({ page }) => {
+  const scripts = Promise.withResolvers<void>();
+  await page.route(/\.js$/, async (route) => {
+    await scripts.promise;
+    await route.continue();
+  });
+  await page.goto("/charts", { waitUntil: "commit" });
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.keyboard.press("/");
+  await page.keyboard.type("portis");
+  await expect(box(page)).toHaveValue("portis");
+
+  scripts.resolve();
+  await expect(page.getByRole("option").first()).toContainText("Portishead");
+  await page.keyboard.type("head");
+  await expect(box(page)).toHaveValue("portishead");
+});

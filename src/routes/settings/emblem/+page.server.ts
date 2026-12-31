@@ -6,12 +6,12 @@ import type { Actions, PageServerLoad } from "./$types";
 export const load: PageServerLoad = async (event) => {
   const user = await requireUser(event);
   const { femme } = event.locals;
-  const [emblem, badges, { avatar, banner }] = await Promise.all([
-    emblemOf(femme, user.username, Math.floor(Date.now() / 1000)),
-    femme.badges(user.username),
-    femme.getProfile(user.username),
+  const { username, avatar, banner } = user;
+  const [emblem, badges] = await Promise.all([
+    emblemOf(femme, username, Math.floor(Date.now() / 1000)),
+    femme.badges(username),
   ]);
-  return { username: user.username, emblem, badges: badges.items, avatar, banner };
+  return { username, emblem, badges: badges.items, avatar, banner };
 };
 
 export const actions: Actions = {

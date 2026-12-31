@@ -25,9 +25,11 @@ export const load: PageServerLoad = async ({ params, url, locals, depends }) => 
     has(kind) ? settled(femme.top(name, kind, { ...range, limit })) : null;
 
   const user = await locals.getUser();
-  const visits = user && user.username.toLowerCase() !== profile.username.toLowerCase();
+  // femme compares nobody with who is private.
+  const visits =
+    user && !user.is_private && user.username.toLowerCase() !== profile.username.toLowerCase();
 
-  const [summary, recent, pins, loved, playlists, shared, eras, emblem] = await Promise.all([
+  const first = Promise.all([
     layout.some(({ type }) => isTimed(type)) ? femme.summary(name, range) : null,
     has("plays") ? femme.history(name, { limit: 10 }) : null,
     has("song") || has("shelf") ? femme.pins(name) : null,
@@ -39,21 +41,15 @@ export const load: PageServerLoad = async ({ params, url, locals, depends }) => 
     has("emblem") ? emblemOf(femme, name, now) : null,
   ]);
   const from = now - 370 * day;
-  return {
-    layout,
-    shared: shared && (shared.total > 0 || shared.suggestion) ? shared : null,
-    period,
-    summary,
-    recent: recent?.scrobbles ?? [],
-    pins,
-    eras: eras?.items ?? [],
-    emblem: emblem?.square ?? null,
-    loved: loved?.items ?? [],
-    playlists: playlists?.items ?? [],
-    trend:
-      has("stats") && summary
-        ? settled(trend(femme, name, { period, now, timeZone, firstAt: summary.first_at }))
-        : null,
+  // Counting all of time for these as well would hold up what the page waits for.
+  if (period === "all") await first;
+  // The page does not wait for these. They stream in after it, but are asked for right away.
+  const later = {
+    trend: has("stats")
+      ? settled(
+          trend(femme, name, { period, now, timeZone, firstAt: profile.first_play_at ?? null }),
+        )
+      : null,
     shouts: has("shouts") ? settled(shoutsOn(femme, name, { limit: 5 })) : null,
     artists: top("artists", 9),
     albums: top("albums", 9),
@@ -77,6 +73,20 @@ export const load: PageServerLoad = async ({ params, url, locals, depends }) => 
             .then((buckets) => fillBuckets(buckets, { from, to: now, timeZone, bucket: "day" })),
         )
       : null,
+  };
+  const [summary, recent, pins, loved, playlists, shared, eras, emblem] = await first;
+  return {
+    layout,
+    shared: shared && (shared.total > 0 || shared.suggestion) ? shared : null,
+    period,
+    summary,
+    recent: recent?.scrobbles ?? [],
+    pins,
+    eras: eras?.items ?? [],
+    emblem: emblem?.square ?? null,
+    loved: loved?.items ?? [],
+    playlists: playlists?.items ?? [],
+    ...later,
   };
 };
 

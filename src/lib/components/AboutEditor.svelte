@@ -75,9 +75,19 @@
         editor = made;
       }
     };
-    open().catch(() => (rich = false));
+    // It is at the end of the page. Until it shows, `element` itself has no place to observe.
+    const near = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        near.disconnect();
+        open().catch(() => (rich = false));
+      },
+      { rootMargin: "300px" },
+    );
+    near.observe(element.parentElement!);
     return () => {
       gone = true;
+      near.disconnect();
       made?.destroy();
       editor = undefined;
       asking = null;

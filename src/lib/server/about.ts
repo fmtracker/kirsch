@@ -212,7 +212,21 @@ function render(source: string, parser: Marked, allowed: sanitize.IOptions): str
   return sanitize(html, allowed);
 }
 
-export const renderAbout = (source: string) => render(source, markdown, options);
+/** A text always gives the same HTML, and rendering a long one holds up every other visitor. */
+function remembered(work: (source: string) => string): (source: string) => string {
+  const known = new Map<string, string>();
+  return (source) => {
+    let html = known.get(source);
+    if (html === undefined) {
+      html = work(source);
+      if (known.size >= 200) known.clear();
+      known.set(source, html);
+    }
+    return html;
+  };
+}
+
+export const renderAbout = remembered((source) => render(source, markdown, options));
 
 /** What someone wrote on a profile: the formatting of Markdown, with any HTML shown as typed. */
-export const renderShout = (source: string) => render(source, plainMarkdown, shoutOptions);
+export const renderShout = remembered((source) => render(source, plainMarkdown, shoutOptions));

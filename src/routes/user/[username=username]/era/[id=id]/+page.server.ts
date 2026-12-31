@@ -15,13 +15,17 @@ export const load: PageServerLoad = async ({ params, locals, depends }) => {
   const range = { ...rangeOfEra(era, timeZone), tz: timeZone };
   const top = (kind: "artists" | "albums" | "tracks", limit: number) =>
     settled(femme.top(name, kind, { ...range, limit }));
+  // The page does not wait for these. They stream in after it, but are asked for right away.
+  const later = {
+    artists: top("artists", 9),
+    albums: top("albums", 9),
+    tracks: top("tracks", 10),
+  };
   return {
     era,
     later: eras[at - 1] ?? null,
     earlier: eras[at + 1] ?? null,
     summary: await femme.summary(name, range),
-    artists: top("artists", 9),
-    albums: top("albums", 9),
-    tracks: top("tracks", 10),
+    ...later,
   };
 };

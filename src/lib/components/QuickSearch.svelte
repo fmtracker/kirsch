@@ -3,6 +3,7 @@
   import Compass from "phosphor-svelte/lib/CompassIcon";
   import Search from "phosphor-svelte/lib/MagnifyingGlassIcon";
   import Tag from "phosphor-svelte/lib/TagIcon";
+  import { onMount } from "svelte";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import type { Icon } from "#lib/icon.ts";
@@ -28,7 +29,6 @@
   const mostRecent = 6;
 
   let dialog: HTMLDialogElement;
-  let input: HTMLInputElement;
   let query = $state("");
   /** What was found last, and for what. It stays while the next is on its way. */
   let found = $state.raw<{ for: string; groups: Group[] }>({ for: "", groups: [] });
@@ -75,17 +75,24 @@
 
   const recentKey = () => `search-recent:${page.data.username ?? ""}`;
 
-  export function open() {
-    if (dialog.open) return;
+  /** The script in app.html opens the dialog, and says so just before. */
+  function opening() {
     try {
       recent = JSON.parse(localStorage.getItem(recentKey()) ?? "[]") as Option[];
     } catch {
       recent = [];
     }
     moved = null;
-    dialog.showModal();
-    input.select();
   }
+
+  onMount(() => {
+    dialog.addEventListener("opening", opening);
+    // It was opened, and maybe typed into, before this script was here.
+    if (dialog.open) {
+      opening();
+      search();
+    }
+  });
 
   function remember(options: Option[]) {
     recent = options;
@@ -203,19 +210,7 @@
       void goto(option.href);
     }
   }
-
-  function shortcut(event: KeyboardEvent) {
-    const typing =
-      event.target instanceof HTMLElement &&
-      (event.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName));
-    if ((event.key === "k" && (event.metaKey || event.ctrlKey)) || (event.key === "/" && !typing)) {
-      event.preventDefault();
-      open();
-    }
-  }
 </script>
-
-<svelte:window onkeydown={shortcut} />
 
 {#snippet row(option: Option, index: number, Mark: Icon)}
   <a
@@ -254,12 +249,12 @@
 
 <dialog
   bind:this={dialog}
+  id="quick-search"
   aria-label="Search"
   closedby="any"
   class="mt-[10vh] w-[min(40rem,calc(100vw-2rem))] rounded-xl bg-obsidian p-3 shadow-raised max-sm:mt-4"
 >
   <input
-    bind:this={input}
     bind:value={query}
     oninput={search}
     {onkeydown}

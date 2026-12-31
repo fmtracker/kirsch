@@ -7,7 +7,7 @@ export function playWhenSeen(chart: Element) {
   const observer = new IntersectionObserver(
     (entries) => {
       if (entries.at(-1)!.isIntersecting) {
-        for (const animation of held ?? []) animation.play();
+        for (const animation of held ?? []) animation.currentTime = 0;
         observer.disconnect();
       } else if (!held) {
         // They may have ended before this script came, and an ended one cannot be found any more.
@@ -15,10 +15,9 @@ export function playWhenSeen(chart: Element) {
         chart.getAnimations({ subtree: true });
         chart.toggleAttribute("data-rewind", false);
         held = chart.getAnimations({ subtree: true });
-        for (const animation of held) {
-          animation.pause();
-          animation.currentTime = 0;
-        }
+        // Far before their start and not paused: while a mark of a drawing is paused, Chrome runs
+        // every other animation of the page in its script thread, frame by frame.
+        for (const animation of held) animation.currentTime = -1e9;
       }
     },
     // Not at its first pixel, or it would be over before anyone sees the rest.

@@ -1,3 +1,4 @@
+import { hash } from "node:crypto";
 import type { Femme } from "./femme/client.ts";
 
 /**
@@ -127,13 +128,15 @@ export function forgetArt(kind: string, id: number) {
   art.forgetAll("tracks/");
 }
 
-export function artResponse(picture: Picture, cacheControl: string): Response {
-  return new Response(picture.body, {
-    headers: {
-      "content-type": picture.type,
-      "cache-control": cacheControl,
-      // An image from femme is shown, never run.
-      "content-security-policy": "default-src 'none'",
-    },
-  });
+/** What a browser has already, by its `etag`, is not sent again once it may be too old. */
+export const artHeaders = (type: string, cacheControl: string, etag: string) => ({
+  "content-type": type,
+  "cache-control": cacheControl,
+  etag: `"${etag}"`,
+  // An image from femme is shown, never run.
+  "content-security-policy": "default-src 'none'",
+});
+
+export function artResponse({ body, type }: Picture, cacheControl: string): Response {
+  return new Response(body, { headers: artHeaders(type, cacheControl, hash("sha1", body)) });
 }

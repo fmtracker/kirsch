@@ -25,6 +25,8 @@
 
   let dragged = $state<number | null>(null);
   let over = $state<number | null>(null);
+  /** The track whose menu was opened last. Only that menu is made. */
+  let menu = $state<number | null>(null);
 
   async function change(method: string, track: number, body?: unknown) {
     document.getElementById(`${id}-${track}`)?.hidePopover();
@@ -122,21 +124,32 @@
           id="{id}-{track.id}"
           popover="auto"
           class="popup w-48 [position-area:bottom_span-left]"
+          onbeforetoggle={(event) => {
+            if (event.newState === "open") menu = track.id;
+          }}
+          {@attach (popup) => {
+            // Opened before this script came.
+            if (popup.matches(":popover-open")) menu = track.id;
+          }}
         >
-          {#each places as place (place.name)}
-            {#if !place.off}
-              <button type="button" class={item} onclick={() => move(track.id, place.to)}>
-                <place.icon size={18} class="shrink-0 text-smoke" aria-hidden="true" />{place.name}
-              </button>
-            {/if}
-          {/each}
-          <button
-            type="button"
-            class={[item, "text-fault!"]}
-            onclick={() => change("DELETE", track.id)}
-          >
-            <Trash size={18} class="shrink-0" aria-hidden="true" />Remove
-          </button>
+          {#if menu === track.id}
+            {#each places as place (place.name)}
+              {#if !place.off}
+                <button type="button" class={item} onclick={() => move(track.id, place.to)}>
+                  <place.icon size={18} class="shrink-0 text-smoke" aria-hidden="true" />{
+                    place.name
+                  }
+                </button>
+              {/if}
+            {/each}
+            <button
+              type="button"
+              class={[item, "text-fault!"]}
+              onclick={() => change("DELETE", track.id)}
+            >
+              <Trash size={18} class="shrink-0" aria-hidden="true" />Remove
+            </button>
+          {/if}
         </div>
       {/if}
     </li>

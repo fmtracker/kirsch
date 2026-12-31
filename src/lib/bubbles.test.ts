@@ -71,6 +71,22 @@ describe("Pack", () => {
     expect(held.radius).toBeGreaterThan(held.target * 1.05);
   });
 
+  test("looking ahead finds where the bubbles will be, and moves none", () => {
+    const [pack, other] = [new Pack(), new Pack()];
+    for (const one of [pack, other]) one.set(bubbles(genres(long), desktop), desktop);
+    const before = structuredClone(pack.bodies);
+    const found = pack.ahead(90);
+    expect(pack.bodies).toEqual(before);
+    for (let i = 0; i < 40; i++) other.step();
+    expect(found[40]).toEqual(other.bodies);
+
+    // From there it goes on as if it had taken each step.
+    pack.skip(40);
+    pack.step();
+    other.step();
+    expect(pack.bodies).toEqual(other.bodies);
+  });
+
   test("a genre keeps its place when the period changes", () => {
     const pack = new Pack();
     pack.set(bubbles(genres(long), desktop), desktop);
