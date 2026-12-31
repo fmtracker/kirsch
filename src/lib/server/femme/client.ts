@@ -1,5 +1,6 @@
 /** femme's API, one method per route. Pages never talk to femme any other way. */
 import * as v from "valibot";
+import type { PictureKind } from "#lib/picture.ts";
 import * as s from "./schemas.ts";
 
 type Pin = { id: number; note: string | null };
@@ -169,9 +170,9 @@ export function createFemme(options: {
       layout?: { type: string; width: string; visibility: "everyone" | "me" }[];
     }) => read(s.user, "PATCH", "/v1/me", { json }),
     copyTheme: (from: string) => done("PUT", "/v1/me/theme", { json: { from } }),
-    setPicture: (kind: "avatar" | "banner", body: Uint8Array<ArrayBuffer>) =>
+    setPicture: (kind: PictureKind, body: Uint8Array<ArrayBuffer>) =>
       done("PUT", `/v1/me/${kind}`, { body }),
-    removePicture: (kind: "avatar" | "banner") => done("DELETE", `/v1/me/${kind}`),
+    removePicture: (kind: PictureKind) => done("DELETE", `/v1/me/${kind}`),
     deleteMe: (json: { password: string }) => done("DELETE", "/v1/me", { json }),
     changePassword: (json: { current_password: string; new_password: string }) =>
       done("POST", "/v1/me/password", { json }),
@@ -375,7 +376,7 @@ export function createFemme(options: {
     ) => done("PATCH", account(username), { json }),
     adminRemoveEras: (username: string) => done("DELETE", `${account(username)}/eras`),
     adminRemovePins: (username: string) => done("DELETE", `${account(username)}/pins`),
-    adminRemovePicture: (username: string, kind: "avatar" | "banner") =>
+    adminRemovePicture: (username: string, kind: PictureKind) =>
       done("DELETE", `${account(username)}/${kind}`),
     suspendUser: (username: string, reason: string) =>
       done("PUT", `${account(username)}/suspension`, { json: { reason } }),

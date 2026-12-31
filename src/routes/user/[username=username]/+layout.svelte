@@ -17,6 +17,7 @@
   import Button from "#lib/components/Button.svelte";
   import Backdrop from "#lib/components/Backdrop.svelte";
   import NowPlaying from "#lib/components/NowPlaying.svelte";
+  import ProfileBackground from "#lib/components/ProfileBackground.svelte";
   import UseTheme from "#lib/components/UseTheme.svelte";
   import Stat from "#lib/components/Stat.svelte";
   import Tabs from "#lib/components/Tabs.svelte";
@@ -82,7 +83,9 @@
   }
 >
   <header class="relative flex flex-col gap-5">
-    {#if covers.length > 0}
+    {#if profile.background}
+      <ProfileBackground image={profile.background} />
+    {:else if covers.length > 0}
       <Backdrop {covers} />
     {:else if profile.banner}
       <Backdrop image={profile.banner} />

@@ -6,7 +6,11 @@ export const settings = [
   {
     name: "Profile",
     pages: [
-      { path: "profile", name: "Profile", words: "avatar banner picture username about country" },
+      {
+        path: "profile",
+        name: "Profile",
+        words: "avatar banner background picture username about country",
+      },
       { path: "shelf", name: "Shelf", words: "pin albums song" },
       { path: "eras", name: "Eras" },
       { path: "emblem", name: "Emblem and badges" },

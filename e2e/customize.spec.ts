@@ -160,6 +160,53 @@ test("a moving picture keeps moving, but not for whoever asked for less", async 
   await expect(banner!).toHaveAttribute("src", /^data:image\/webp/);
 });
 
+test("a background fills the window behind the whole profile, until it is removed", async ({
+  page,
+  request,
+}) => {
+  const account = await newAccount(request);
+  await signedIn(page, account);
+  await page.goto("/settings/profile");
+  await page.waitForLoadState("networkidle").catch(() => {});
+  const picture = Buffer.from(
+    await page.evaluate(async () => {
+      const canvas = new OffscreenCanvas(2400, 2400);
+      const draw = canvas.getContext("2d")!;
+      draw.fillStyle = "white";
+      draw.fillRect(0, 0, 2400, 2400);
+      const blob = await canvas.convertToBlob();
+      return [...new Uint8Array(await blob.arrayBuffer())];
+    }),
+  );
+  await page
+    .getByLabel("Choose background")
+    .setInputFiles({ name: "white.png", mimeType: "image/png", buffer: picture });
+  await page.getByRole("button", { name: "Save background" }).click();
+  await expect(page.getByLabel("Change background")).toBeAttached();
+
+  const behind = page.locator('img.object-cover[src^="/art/profiles/"]');
+  for (const path of ["", "/library"]) {
+    await page.goto(`/user/${account.username}${path}`);
+    await expect(behind).toHaveJSProperty("naturalWidth", 1920);
+    await expect(behind).toHaveJSProperty("naturalHeight", 1080);
+    const box = (await behind.boundingBox())!;
+    const window = page.viewportSize()!;
+    expect(box.x).toBe(0);
+    expect(box.width).toBeGreaterThanOrEqual(window.width - 20);
+    expect(box.height).toBeGreaterThanOrEqual(window.height);
+    // It stays where it is while the page moves over it.
+    await page.mouse.wheel(0, 300);
+    expect((await behind.boundingBox())!.y).toBe(0);
+  }
+
+  await page.goto("/settings/profile");
+  await page.getByRole("button", { name: "Remove background" }).click();
+  await expect(page.getByLabel("Choose background")).toBeAttached();
+  await page.goto(`/user/${account.username}`);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(behind).toHaveCount(0);
+});
+
 test("leaving settings asks about what is not saved", async ({ page, request }) => {
   const account = await newAccount(request);
   await signedIn(page, account);

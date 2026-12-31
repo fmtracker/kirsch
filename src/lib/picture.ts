@@ -5,6 +5,7 @@ import type { NowPlaying } from "./server/femme/schemas.ts";
 export const pictures = {
   avatar: { width: 512, height: 512 },
   banner: { width: 1600, height: 320 },
+  background: { width: 1920, height: 1080 },
 };
 /** The shape of a banner, which is less wide on a phone. */
 export const bannerShape = "aspect-16/5 sm:aspect-5/1";

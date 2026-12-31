@@ -17,14 +17,15 @@
   import Avatar from "./Avatar.svelte";
   import Cropper from "./Cropper.svelte";
 
-  /** The banner and the avatar as they stand on the profile. Each is changed where it is. */
-  let { user }: { user: Person & { banner: string | null } } = $props();
+  /** The banner and the avatar as they stand on the profile, and what is behind it. Each is changed where it is. */
+  let { user }: { user: Person & { banner: string | null; background: string | null } } = $props();
 
   let busy = $state<PictureKind | null>(null);
   let chosen = $state.raw<{ kind: PictureKind; image: ImageBitmap } | null>(null);
 
   const open = $derived(page.data.site.features.pictures);
   const most = $derived(page.data.site.limits.picture_bytes);
+  const shapes = { avatar: "", banner: bannerShape, background: "aspect-video" };
   const badge = "absolute grid size-8 place-items-center rounded-full shadow-raised";
 
   async function choose(kind: PictureKind, file: File) {
@@ -52,7 +53,7 @@
   {const current = $derived(user[kind])}
   <div
     class={[
-      kind === "banner" ? "relative" : "absolute -bottom-12 left-3 sm:left-6",
+      kind === "avatar" ? "absolute -bottom-12 left-3 sm:left-6" : "relative",
       busy === kind && "animate-pulse",
     ]}
   >
@@ -60,7 +61,7 @@
       class={[
         "group block has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent",
         open && "cursor-pointer",
-        kind === "banner" ? "rounded-xl" : "rounded-full bg-obsidian p-1",
+        kind === "avatar" ? "rounded-full bg-obsidian p-1" : "rounded-xl",
       ]}
     >
       <span class="sr-only">{current ? "Change" : "Choose"} {kind}</span>
@@ -71,17 +72,18 @@
           {@attach still()}
           src={ownImage(current)}
           alt=""
-          class={["w-full rounded-xl object-cover", bannerShape]}
+          class={["w-full rounded-xl object-cover", shapes[kind]]}
         />
       {:else}
         <span
           class={[
-            "flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-fog bg-carbon text-small text-cloud group-hover:border-cloud group-hover:text-white max-sm:pl-20",
-            bannerShape,
+            "flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-fog bg-carbon text-small text-cloud group-hover:border-cloud group-hover:text-white",
+            shapes[kind],
+            kind === "banner" && "max-sm:pl-20",
           ]}
           aria-hidden="true"
         >
-          {#if open}<PhotoPlus size={20} />Add a banner{:else}No banner{/if}
+          {#if open}<PhotoPlus size={20} />Add a {kind}{:else}No {kind}{/if}
         </span>
       {/if}
       {#if open && (current || kind === "avatar")}
@@ -89,7 +91,7 @@
           class={[
             badge,
             "bg-graphite text-white group-hover:bg-ash",
-            kind === "banner" ? "right-2 bottom-2" : "right-0 bottom-0",
+            kind === "avatar" ? "right-0 bottom-0" : "right-2 bottom-2",
           ]}
           aria-hidden="true"
         >
@@ -115,7 +117,7 @@
         class={[
           badge,
           "bg-graphite text-fault hover:bg-ash",
-          kind === "banner" ? "right-12 bottom-2" : "top-0 right-0",
+          kind === "avatar" ? "top-0 right-0" : "right-12 bottom-2",
         ]}
         disabled={busy !== null}
         onclick={() => send(kind, null)}
@@ -131,6 +133,14 @@
   <div class="relative mb-12">
     {@render picture("banner")}
     {@render picture("avatar")}
+  </div>
+  <div class="flex max-w-sm flex-col gap-2">
+    <h3 class="text-small font-medium">Background</h3>
+    {@render picture("background")}
+    <p class="text-caption text-smoke">
+      It fills the window behind your whole profile. The middle is darkened, so that everything can
+      be read, and it shows best at the sides of a wide screen.
+    </p>
   </div>
   {#if open}
     <p class="text-caption text-smoke">

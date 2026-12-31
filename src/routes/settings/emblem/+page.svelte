@@ -13,16 +13,19 @@
 
   let { data } = $props();
 
-  let replacing = $state<PictureKind>("avatar");
+  /** An emblem is drawn in the shapes of these two. */
+  type Kind = Exclude<PictureKind, "background">;
+
+  let replacing = $state<Kind>("avatar");
   let replace = $state<Confirm>();
-  let busy = $state<PictureKind | null>(null);
+  let busy = $state<Kind | null>(null);
 
   const earned = $derived(new Map(data.badges.map((badge) => [badge.kind, badge])));
   const kinds = Object.keys(badges) as (keyof typeof badges)[];
   const missing = $derived(kinds.filter((kind) => !badges[kind].given && !earned.has(kind)));
   let shown = $derived(data.badges.filter((badge) => badge.shown).map((badge) => badge.kind));
 
-  async function use(kind: PictureKind) {
+  async function use(kind: Kind) {
     const svg = kind === "avatar" ? data.emblem.square : data.emblem.wide;
     if (!svg) return;
     busy = kind;
@@ -35,7 +38,7 @@
     }
   }
 
-  function ask(kind: PictureKind) {
+  function ask(kind: Kind) {
     replacing = kind;
     if (data[kind]) replace?.open();
     else

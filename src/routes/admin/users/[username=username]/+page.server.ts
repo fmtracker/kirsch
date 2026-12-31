@@ -60,6 +60,9 @@ export const actions: Actions = {
   banner: act("The banner is removed", "moderator", (femme, username) =>
     femme.adminRemovePicture(username, "banner"),
   ),
+  background: act("The background is removed", "moderator", (femme, username) =>
+    femme.adminRemovePicture(username, "background"),
+  ),
   pins: act("The shelf is empty", "moderator", (femme, username) =>
     femme.adminRemovePins(username),
   ),
