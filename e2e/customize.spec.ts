@@ -139,10 +139,15 @@ test("a moving picture keeps moving, but not for whoever asked for less", async 
     buffer: Buffer.concat([moving, Buffer.alloc(2_000_000)]),
   });
   await expect(page.getByText("An animated picture is at most 1.9 MB")).toBeVisible();
-  // There is no dialog, as nothing is cropped.
+  // It is shown on the profile first, but not cropped.
   await page.getByLabel("Choose avatar").setInputFiles(file);
+  const dialog = page.getByRole("dialog", { name: "Your new avatar" });
+  await expect(dialog.getByRole("figure", { name: "On your profile" })).toBeVisible();
+  await expect(dialog.getByRole("slider")).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Save avatar" }).click();
   await expect(page.getByLabel("Change avatar")).toBeAttached();
   await page.getByLabel("Choose banner").setInputFiles(file);
+  await page.getByRole("button", { name: "Save banner" }).click();
   await expect(page.getByLabel("Change banner")).toBeAttached();
 
   await page.goto(`/user/${account.username}`);
@@ -242,6 +247,57 @@ test("what plays stays beside the name, however long that is", async ({ page, re
       expect(wide, `${width} ${font}`).toBeLessThanOrEqual(0);
     }
   }
+});
+
+test("a new picture is seen on the profile while it is cropped, and only saved when asked", async ({
+  page,
+  request,
+}) => {
+  const account = await newAccount(request);
+  await signedIn(page, account);
+  await page.goto("/settings/profile");
+  await page.waitForLoadState("networkidle").catch(() => {});
+  // Red on the left half, blue on the right one.
+  const halves = Buffer.from(
+    await page.evaluate(async () => {
+      const canvas = new OffscreenCanvas(3000, 600);
+      const draw = canvas.getContext("2d")!;
+      draw.fillStyle = "#ff0000";
+      draw.fillRect(0, 0, 1500, 600);
+      draw.fillStyle = "#0000ff";
+      draw.fillRect(1500, 0, 1500, 600);
+      const blob = await canvas.convertToBlob();
+      return [...new Uint8Array(await blob.arrayBuffer())];
+    }),
+  );
+  await page
+    .getByLabel("Choose banner")
+    .setInputFiles({ name: "halves.png", mimeType: "image/png", buffer: halves });
+  const dialog = page.getByRole("dialog", { name: "Crop your banner" });
+  const shown = dialog.getByRole("figure", { name: "On your profile" });
+  await expect(shown).toContainText(account.username);
+  // The preview shows the same part as the frame above it, also after it moved.
+  const part = (within: string) =>
+    dialog.locator(`${within} canvas`).evaluate((canvas) => {
+      const [picture, frame] = [canvas, canvas.parentElement!].map((node) =>
+        node.getBoundingClientRect(),
+      );
+      return [
+        Math.round(((frame!.x - picture!.x) / picture!.width) * 100),
+        Math.round((frame!.width / picture!.width) * 100),
+      ];
+    });
+  expect(await part("figure")).toEqual([0, 100]);
+  await dialog.getByRole("slider", { name: "Zoom" }).fill("2");
+  await dialog.getByRole("button", { name: /^Position/ }).focus();
+  // The keys move the picture, so its right half comes into the frame.
+  for (let i = 0; i < 20; i++) await page.keyboard.press("ArrowLeft");
+  await expect.poll(() => part("figure")).toEqual([50, 50]);
+  expect(await part("button")).toEqual([50, 50]);
+
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByLabel("Choose banner")).toBeAttached();
 });
 
 test("leaving settings asks about what is not saved", async ({ page, request }) => {

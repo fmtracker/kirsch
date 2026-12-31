@@ -16,6 +16,7 @@
   } from "#lib/picture.ts";
   import Avatar from "./Avatar.svelte";
   import Cropper from "./Cropper.svelte";
+  import ProfilePreview from "./ProfilePreview.svelte";
 
   /** The banner and the avatar as they stand on the profile, and what is behind it. Each is changed where it is. */
   type Props = {
@@ -27,7 +28,7 @@
   let { user, blur = $bindable(), form }: Props = $props();
 
   let busy = $state<PictureKind | null>(null);
-  let chosen = $state.raw<{ kind: PictureKind; image: ImageBitmap } | null>(null);
+  let chosen = $state.raw<{ kind: PictureKind; image: ImageBitmap | File } | null>(null);
 
   const open = $derived(page.data.site.features.pictures);
   const most = $derived(page.data.site.limits.picture_bytes);
@@ -37,8 +38,7 @@
   async function choose(kind: PictureKind, file: File) {
     const picture = await chosenPicture(file, most);
     if ("problem" in picture) toast(picture.problem, "error");
-    else if ("image" in picture) chosen = { kind, image: picture.image };
-    else await send(kind, file);
+    else chosen = { kind, image: "image" in picture ? picture.image : picture.moving };
   }
 
   async function send(kind: PictureKind, body: Blob | null) {
@@ -162,20 +162,29 @@
   {/if}
   <p class="text-caption text-smoke">
     {open
-      ? "Click a picture to change it. You can crop the new one before it is saved."
+      ? "Click a picture to change it. Before the new one is saved you can crop it, and see it on your profile."
       : "New pictures are turned off for now. You can still remove yours."}
   </p>
 </section>
 
 {#if chosen}
   {const { kind, image } = $derived(chosen)}
-  <Cropper
-    {kind}
-    {image}
-    onsave={(picture) => send(kind, picture)}
-    onclose={() => {
-      // It is still on its way out.
-      setTimeout(() => (chosen = null), 200);
-    }}
-  />
+  {#key chosen}
+    <Cropper
+      {kind}
+      {image}
+      onsave={(picture) => send(kind, picture)}
+      onclose={() => {
+        // It is still on its way out, and another one may be there by then.
+        const gone = chosen;
+        setTimeout(() => {
+          if (chosen === gone) chosen = null;
+        }, 200);
+      }}
+    >
+      {#snippet preview(picture)}
+        <ProfilePreview {user} {blur} {kind} {picture} />
+      {/snippet}
+    </Cropper>
+  {/key}
 {/if}
