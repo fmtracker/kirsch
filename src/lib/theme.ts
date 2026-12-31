@@ -69,3 +69,12 @@ export const fontStyle = (theme: Pick<Theme, "font">) => {
 };
 
 export const fontAddress = (name: string) => `/fonts/${encodeURIComponent(name)}`;
+
+/** How a profile looks, for a preview of it. */
+export type Look = {
+  theme: Theme;
+  /** `default`, `banner`, `cover`, `week` or a colour. */
+  accent: string;
+  /** Addresses of the covers that an accent can come from. */
+  covers: Record<"cover" | "week", string[]>;
+};

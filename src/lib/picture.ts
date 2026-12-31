@@ -60,12 +60,20 @@ export async function colorOf(source: Blob | string): Promise<string> {
   if (!canReadPixels()) throw new Error("this browser hides pixels");
   const blob = typeof source === "string" ? await (await fetch(source)).blob() : source;
   const image = await createImageBitmap(blob);
+  try {
+    return colorIn(image, { x: 0, y: 0, width: image.width, height: image.height });
+  } finally {
+    image.close();
+  }
+}
+
+/** The same for a part of one. Only where the browser shows pixels, see `canReadPixels`. */
+export function colorIn(image: ImageBitmap, { x, y, width, height }: Crop): string {
   const canvas = document.createElement("canvas");
   [canvas.width, canvas.height] = [96, 24];
   const draw = canvas.getContext("2d", { willReadFrequently: true });
   if (!draw) throw new Error("this browser cannot draw");
-  draw.drawImage(image, 0, 0, canvas.width, canvas.height);
-  image.close();
+  draw.drawImage(image, x, y, width, height, 0, 0, canvas.width, canvas.height);
   return standingOut(draw.getImageData(0, 0, canvas.width, canvas.height).data);
 }
 

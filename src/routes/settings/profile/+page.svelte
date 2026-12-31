@@ -30,6 +30,7 @@
 
 <ProfilePictures
   user={data.user}
+  look={{ ...data.look, accent: draft.now.accent }}
   form="{id}-form"
   bind:blur={() => draft.now.background_blur, (value) => (draft.changes.background_blur = value)}
 />
