@@ -19,9 +19,9 @@ async function coverFor(femme: Femme, play: NowPlaying): Promise<string | null> 
   const own = /^\/art\/covers\/(\w+)$/.exec(coverOf(play));
   const { album, artist } = play;
   const picture =
-    usable(own && (await artOf(femme, "covers", own[1]!, "small").catch(() => null))) ??
+    usable(own && (await artOf(femme, "covers", own[1]!, "medium").catch(() => null))) ??
     usable(
-      await artOf(femme, album ? "albums" : "artists", (album ?? artist).id, "small").catch(
+      await artOf(femme, album ? "albums" : "artists", (album ?? artist).id, "medium").catch(
         () => null,
       ),
     );
