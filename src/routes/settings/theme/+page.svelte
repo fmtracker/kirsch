@@ -10,6 +10,7 @@
   import Head from "#lib/components/Head.svelte";
   import SaveBar from "#lib/components/SaveBar.svelte";
   import Select from "#lib/components/Select.svelte";
+  import ThemeIcon from "#lib/components/ThemeIcon.svelte";
   import { Draft } from "#lib/draft.svelte.ts";
   import { choices, fontAddress, fontStyle, googleFont, themeData } from "#lib/theme.ts";
 
@@ -81,7 +82,9 @@
             : (choices[part].options as { value: string; name: string }[])
         }
         bind:value={() => now[part], (value) => Object.assign(draft.changes, { [part]: value })}
-      />
+      >
+        {#snippet icon(value)}<ThemeIcon {part} {value} />{/snippet}
+      </Select>
       {#if part === "font" && now.font === "google"}
         <Field
           label="Name of the font"

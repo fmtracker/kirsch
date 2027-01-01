@@ -1,4 +1,5 @@
 <script lang="ts" generics="Value extends string">
+  import type { Snippet } from "svelte";
   import Check from "phosphor-svelte/lib/CheckIcon";
   import ChevronDown from "phosphor-svelte/lib/CaretDownIcon";
   import Flag from "./Flag.svelte";
@@ -10,8 +11,10 @@
     value: Value;
     /** The values are codes of countries, or empty for none. */
     flags?: boolean;
+    /** Stands before the name of an option. */
+    icon?: Snippet<[Value]>;
   };
-  let { label, name, options, value = $bindable(), flags = false }: Props = $props();
+  let { label, name, options, value = $bindable(), flags = false, icon }: Props = $props();
 
   const id = $props.id();
   let button: HTMLButtonElement;
@@ -77,6 +80,7 @@
 {#snippet shown(option: { value: Value; name: string })}
   <span class="flex min-w-0 items-center gap-2">
     {#if flags && option.value}<Flag country={option.value} decorative />{/if}
+    {@render icon?.(option.value)}
     <span class="truncate">{option.name}</span>
   </span>
 {/snippet}
