@@ -2,7 +2,7 @@
   import Pause from "phosphor-svelte/lib/PauseIcon";
   import Play from "phosphor-svelte/lib/PlayIcon";
   import { untrack } from "svelte";
-  import { prefersReducedMotion } from "svelte/motion";
+  import { reducedMotion } from "#lib/aids.svelte.ts";
   import { bubbles, Pack } from "#lib/bubbles.ts";
   import { count, plural } from "#lib/format.ts";
   import { palette } from "#lib/palette.ts";
@@ -13,7 +13,7 @@
   let height = $state(0);
   let onScreen = $state(false);
   let paused = $state(false);
-  const still = $derived(paused || prefersReducedMotion.current);
+  const still = $derived(paused || reducedMotion.current);
   const shown = $derived(width > 0 ? bubbles(genres, { width, height }) : []);
   const names = $derived(new Map(genres.map((genre) => [genre.id, genre.name])));
 
@@ -158,7 +158,7 @@
         : "Sized by plays."}
       A play counts once for each genre of its track.
     </span>
-    {#if !prefersReducedMotion.current}
+    {#if !reducedMotion.current}
       <button
         type="button"
         aria-label={paused ? "Let the bubbles move" : "Stop the bubbles"}

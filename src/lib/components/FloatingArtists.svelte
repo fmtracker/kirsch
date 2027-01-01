@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Spring } from "svelte/motion";
+  import { reducedMotion } from "#lib/aids.svelte.ts";
   import { tip } from "#lib/tip.ts";
   import Art from "./Art.svelte";
 
@@ -49,9 +50,9 @@
 -->
 <div
   class="pointer-events-none absolute -top-28 -bottom-16 left-1/2 -z-10 w-screen -translate-x-1/2 overflow-hidden mask-b-from-85% mask-b-to-100%"
-  style:--scroll={scrollY}
-  style:--pointer-x={pointer.current.x}
-  style:--pointer-y={pointer.current.y}
+  style:--scroll={reducedMotion.current ? 0 : scrollY}
+  style:--pointer-x={reducedMotion.current ? 0 : pointer.current.x}
+  style:--pointer-y={reducedMotion.current ? 0 : pointer.current.y}
 >
   <div class="glow"></div>
   {#each artists.slice(0, spots.length) as { id, name }, index (id)}

@@ -1,6 +1,7 @@
 import type { Handle, HandleServerError } from "@sveltejs/kit/hooks";
 import { FEMME_API_URL } from "$app/env/private";
 import { accentStyle, defaultAccent } from "#lib/accent.ts";
+import { readAids } from "#lib/aids.svelte.ts";
 import { friendly } from "#lib/server/errors.ts";
 import { compressed } from "#lib/server/compress.ts";
 import { createFemme, FemmeError } from "#lib/server/femme/client.ts";
@@ -79,6 +80,7 @@ export const handle: Handle = async ({ event, resolve }) => {
         const { accent } = await getSite();
         return html
           .replace("%numbers%", locale)
+          .replace("%aids%", readAids(event.cookies.get("aids")).join(" "))
           .replace("%accent%", accentStyle(accent === defaultAccent ? null : accent) ?? "");
       },
     }),

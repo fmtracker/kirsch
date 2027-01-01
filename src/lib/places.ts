@@ -34,6 +34,16 @@ export const settings = [
     ],
   },
   {
+    name: "Accessibility",
+    pages: [
+      {
+        path: "accessibility",
+        name: "Accessibility",
+        words: "reduce motion animations contrast larger text size underline links",
+      },
+    ],
+  },
+  {
     name: "Account",
     pages: [
       { path: "account", name: "Account", words: "password private delete" },

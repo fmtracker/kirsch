@@ -1,4 +1,4 @@
-import { prefersReducedMotion } from "svelte/motion";
+import { reducedMotion } from "./aids.svelte.ts";
 
 /**
  * Makes the mark behind the current link of a row slide over from the link that was current before.
@@ -10,7 +10,7 @@ export function slider() {
     const to = mark.parentElement;
     if (!to) return;
     // A link that is gone was of another row, such as the tabs of another profile.
-    if (from?.isConnected && from !== to && !prefersReducedMotion.current) {
+    if (from?.isConnected && from !== to && !reducedMotion.current) {
       const x = from.offsetLeft - to.offsetLeft;
       const y = from.offsetTop - to.offsetTop;
       mark.animate(

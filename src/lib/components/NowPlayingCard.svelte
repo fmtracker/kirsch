@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import { prefersReducedMotion } from "svelte/motion";
+  import { reducedMotion } from "#lib/aids.svelte.ts";
   import { fade, fly } from "svelte/transition";
   import { coverOf, firstColorOf } from "#lib/picture.ts";
   import type { NowPlaying, Widget } from "#lib/server/femme/schemas.ts";
@@ -45,7 +45,7 @@
   });
 
   const calm = (duration: number, delay = 0) =>
-    prefersReducedMotion.current ? { duration: 0 } : { duration, delay };
+    reducedMotion.current ? { duration: 0 } : { duration, delay };
 
   // Of the cover. The last one stays until the next is known, and without one the accent shows.
   let cover = $state.raw<{ color: string; picture: string } | null>(null);
@@ -71,7 +71,7 @@
   class={["ambient flex items-center gap-4 rounded-xl p-4", !playing && "off", extra]}
   style:--ambient={color}
   data-testid="now-playing"
-  transition:fly={{ y: 24, duration: prefersReducedMotion.current ? 0 : 400 }}
+  transition:fly={{ y: 24, duration: reducedMotion.current ? 0 : 400 }}
 >
   {#if widget.background !== "none"}
     {const light = $derived(fromCover ? cover?.picture : undefined)}

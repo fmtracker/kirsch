@@ -1,4 +1,4 @@
-import { prefersReducedMotion } from "svelte/motion";
+import { reducedMotion } from "./aids.svelte.ts";
 
 /** Takes a popup that is on its way out away at once. */
 const leaving = new Map<HTMLElement, () => void>();
@@ -68,8 +68,7 @@ function leave(box: HTMLElement) {
 export function animatePopups() {
   const toggled = (event: ToggleEvent) => {
     const box = event.target;
-    if (!(box instanceof HTMLElement) || "still" in box.dataset || prefersReducedMotion.current)
-      return;
+    if (!(box instanceof HTMLElement) || "still" in box.dataset || reducedMotion.current) return;
     if (event.newState === "open") enter(box);
     else leave(box);
   };

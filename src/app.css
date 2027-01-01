@@ -942,6 +942,39 @@
 dialog[data-leaving] {
   box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.75) !important;
 }
+/* What someone chose under Accessibility, see aids.svelte.ts. */
+[data-aids~="motion"] *,
+[data-aids~="motion"] ::before,
+[data-aids~="motion"] ::after,
+[data-aids~="motion"] ::backdrop,
+[data-aids~="motion"]::view-transition-group(*),
+[data-aids~="motion"]::view-transition-old(*),
+[data-aids~="motion"]::view-transition-new(*) {
+  animation: none !important;
+  transition: none !important;
+}
+[data-aids~="contrast"] {
+  --color-fog: #9a9ba5;
+  --color-smoke: #bcbcc4;
+  --color-cloud: #d2d2d8;
+  --color-silver: #f0f0f2;
+  --shadow-hairline: inset 0 0 0 1px rgb(255 255 255 / 0.45);
+  --shadow-raised: inset 0 0 0 1px rgb(255 255 255 / 0.45);
+}
+[data-aids~="text"] {
+  --text-caption: 14px;
+  --text-small: 16px;
+  --text-body: 18px;
+  --text-sub: 22px;
+}
+[data-aids~="links"] :is(.link, .quiet-link) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* Not where someone chooses the font of their own. */
+[data-aids~="font"] .themed:not(.preview, figure *, text) {
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif !important;
+}
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),

@@ -3,6 +3,7 @@
   import Books from "phosphor-svelte/lib/BooksIcon";
   import Layout from "phosphor-svelte/lib/LayoutIcon";
   import Palette from "phosphor-svelte/lib/PaletteIcon";
+  import Person from "phosphor-svelte/lib/PersonSimpleCircleIcon";
   import Seal from "phosphor-svelte/lib/SealIcon";
   import Hourglass from "phosphor-svelte/lib/HourglassIcon";
   import Lock from "phosphor-svelte/lib/LockIcon";
@@ -20,7 +21,13 @@
 
   let { children } = $props();
 
-  const sectionIcons = { Profile: User, Appearance: Palette, Music: Headphones, Account: Lock };
+  const sectionIcons = {
+    Profile: User,
+    Appearance: Palette,
+    Music: Headphones,
+    Accessibility: Person,
+    Account: Lock,
+  };
   const icons: Record<SettingsPage, Icon> = {
     profile: User,
     shelf: Books,
@@ -33,6 +40,7 @@
     connections: Link,
     import: File,
     corrections: Replace,
+    accessibility: Person,
     account: Lock,
     apps: Apps,
     developer: CodeCircle,
@@ -53,7 +61,7 @@
     }))}
   />
   <div class="flex min-w-0 flex-col gap-5">
-    {#if section}
+    {#if section && section.pages.length > 1}
       <Tabs
         label="Pages of {section.name}"
         tabs={section.pages.map((one) => ({

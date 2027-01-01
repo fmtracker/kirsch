@@ -1,4 +1,5 @@
 import { standingOut } from "./accent.ts";
+import { reducedMotion } from "./aids.svelte.ts";
 import { fileSize } from "./format.ts";
 import type { NowPlaying } from "./server/femme/schemas.ts";
 
@@ -164,7 +165,7 @@ export function isAnimated(file: Uint8Array): boolean {
 /** Stops a moving image at a frame: for whoever asked for less motion, or `always`. */
 export const still = (always = false) => {
   return (image: HTMLImageElement) => {
-    if (!always && !matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!always && !reducedMotion.current) return;
     const stop = () => {
       if (image.src.startsWith("data:") || !canReadPixels()) return;
       const canvas = document.createElement("canvas");

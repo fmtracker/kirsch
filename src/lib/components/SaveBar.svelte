@@ -1,6 +1,6 @@
 <script lang="ts">
   import { type BeforeNavigate, beforeNavigate, goto } from "$app/navigation";
-  import { prefersReducedMotion } from "svelte/motion";
+  import { reducedMotion } from "#lib/aids.svelte.ts";
   import { fly } from "svelte/transition";
   import type { Draft } from "#lib/draft.svelte.ts";
   import Button from "./Button.svelte";
@@ -54,7 +54,7 @@
 {#if draft.dirty}
   <div
     class="save-bar fixed inset-x-4 bottom-4 z-10 mx-auto flex max-w-xl flex-wrap items-center justify-end gap-x-3 gap-y-2 rounded-2xl bg-graphite p-3 pl-5 shadow-raised"
-    transition:fly={{ y: 96, duration: prefersReducedMotion.current ? 0 : 260 }}
+    transition:fly={{ y: 96, duration: reducedMotion.current ? 0 : 260 }}
   >
     <p class="min-w-0 flex-1 text-small text-white max-sm:basis-full" role="status">
       You have unsaved changes

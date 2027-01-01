@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { prefersReducedMotion } from "svelte/motion";
+  import { reducedMotion } from "#lib/aids.svelte.ts";
   import { count } from "#lib/format.ts";
   import { blur, cellsOf, roll } from "#lib/roll.ts";
   import Digit from "./Digit.svelte";
@@ -47,7 +47,7 @@
 </script>
 
 <span class="inline-block whitespace-nowrap tabular-nums" {@attach whenSeen}>
-  {#if seen && !prefersReducedMotion.current}
+  {#if seen && !reducedMotion.current}
     {#each cells as cell (cell.key)}
       <span class="inline-flex justify-end" transition:column>
         {#if cell.digit < 0}

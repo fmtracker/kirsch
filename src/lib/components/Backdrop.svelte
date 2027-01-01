@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { prefersReducedMotion } from "svelte/motion";
+  import { reducedMotion } from "#lib/aids.svelte.ts";
   import { fade } from "svelte/transition";
   import { ownImage } from "#lib/people.ts";
   import { still } from "#lib/picture.ts";
@@ -18,7 +18,7 @@
       ? props.covers
       : ["image" in props ? ownImage(props.image) : `/art/${props.kind}/${props.id}?size=small`],
   );
-  const duration = $derived("covers" in props && !prefersReducedMotion.current ? 1200 : 0);
+  const duration = $derived("covers" in props && !reducedMotion.current ? 1200 : 0);
 </script>
 
 <!--
