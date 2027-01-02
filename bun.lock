@@ -7,6 +7,7 @@
       "devDependencies": {
         "@fontsource-variable/jetbrains-mono": "^5.3.1",
         "@fontsource-variable/manrope": "^5.3.2",
+        "@fontsource/monocraft": "^6.0.1",
         "@playwright/test": "^1.66.1",
         "@resvg/resvg-wasm": "2.6.2",
         "@sveltejs/adapter-node": "^6.0.8",
@@ -50,6 +51,8 @@
     "@fontsource-variable/jetbrains-mono": ["@fontsource-variable/jetbrains-mono@5.3.1", "", {}, "sha512-vMT6GZLekHGSS+WxmiIcIiA7rStudDPKVMNezDVonS/8cVB12vyF0bhGAHWWBJuTq4c8VYf36/N+eMLhlPsQBg=="],
 
     "@fontsource-variable/manrope": ["@fontsource-variable/manrope@5.3.2", "", {}, "sha512-j5bkPIJfdCdwLbeqxTn+/eCWEA5MYDC47nQTQI55OaXT6JfjjeHZpSkFpVsEVHaZC9DU63RITWnw0UDoro6raw=="],
+
+    "@fontsource/monocraft": ["@fontsource/monocraft@6.0.1", "", {}, "sha512-VSRhIwrjP1MJUw6BukYr214EESG/bN4AjghDBs7qZJCeJsvN8IQNS1A8FNl8G+JliV8ef0akZMnQdVciXQnyfg=="],
 
     "@jridgewell/gen-mapping": ["@jridgewell/gen-mapping@0.3.13", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.0", "@jridgewell/trace-mapping": "^0.3.24" } }, "sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA=="],
 
