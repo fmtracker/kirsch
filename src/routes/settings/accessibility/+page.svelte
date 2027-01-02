@@ -35,13 +35,14 @@
         <label class="flex items-center gap-3 text-white">
           <input
             type="checkbox"
+            role="switch"
             name={value}
             aria-describedby="{id}-{value}"
             bind:checked={() => draft.now[value], (on) => (draft.changes[value] = on)}
           />
           {name}
         </label>
-        <p id="{id}-{value}" class="pl-8 text-small text-cloud">{hint}</p>
+        <p id="{id}-{value}" class="pl-12 text-small text-cloud">{hint}</p>
       </div>
     {/each}
   </section>

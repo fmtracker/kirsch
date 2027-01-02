@@ -49,7 +49,12 @@
     ></textarea>
   </div>
   <label class="flex items-start gap-3 text-small text-silver">
-    <input type="checkbox" name="is_private" checked={playlist?.is_private ?? false} />
+    <input
+      type="checkbox"
+      role="switch"
+      name="is_private"
+      checked={playlist?.is_private ?? false}
+    />
     <span>
       <span class="block font-medium text-white">Private</span>
       Only you and the people you invite can see it

@@ -65,7 +65,7 @@
     ></textarea>
   </div>
   <label class="flex items-center gap-3 text-small text-white">
-    <input type="checkbox" name="own" bind:checked={own} class="size-4 accent-accent" />
+    <input type="checkbox" role="switch" name="own" bind:checked={own} />
     Its own color, instead of that of its picture
   </label>
   {#if own}<ColorPicker name="color" bind:value={color} />{/if}

@@ -85,6 +85,7 @@
     <label class="flex items-center gap-3 text-white">
       <input
         type="checkbox"
+        role="switch"
         name="cover"
         bind:checked={() => now.cover, (value) => (draft.changes.cover = value)}
       />
@@ -93,6 +94,7 @@
     <label class="flex items-center gap-3 text-white">
       <input
         type="checkbox"
+        role="switch"
         name="client"
         bind:checked={() => now.client, (value) => (draft.changes.client = value)}
       />

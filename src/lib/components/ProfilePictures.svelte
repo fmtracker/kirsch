@@ -156,7 +156,7 @@
     </p>
     {#if user.background}
       <label class="flex items-center gap-3 text-white">
-        <input type="checkbox" name="background_blur" {form} bind:checked={blur} />
+        <input type="checkbox" role="switch" name="background_blur" {form} bind:checked={blur} />
         Blur it behind the text
       </label>
     {/if}

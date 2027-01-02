@@ -25,6 +25,7 @@
   <label class="flex items-center gap-3 text-white">
     <input
       type="checkbox"
+      role="switch"
       name="private"
       bind:checked={() => draft.now.private, (value) => (draft.changes.private = value)}
     />
