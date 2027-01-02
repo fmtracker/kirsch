@@ -879,7 +879,7 @@
   /* A mark that stays for a new period goes from its old size to the new one. */
   .glide {
     transition: 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
-    transition-property: x, y, width, height, flex-grow, d;
+    transition-property: x, y, width, height, flex-grow, d, background-color;
   }
   dialog:modal::backdrop {
     animation: count-appear 220ms;

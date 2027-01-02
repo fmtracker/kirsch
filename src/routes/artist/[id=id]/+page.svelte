@@ -21,12 +21,28 @@
   import Flag from "#lib/components/Flag.svelte";
   import { countryName, isOnMap } from "#lib/countries.ts";
   import { plural } from "#lib/format.ts";
-  import { ranked } from "#lib/ranked.ts";
+  import type { Ranked } from "#lib/items.ts";
 
   let { data } = $props();
 
   const artist = $derived(data.artist);
   const country = $derived(artist.country);
+
+  type Track = (typeof data.tracks)[number];
+  const row = ({
+    id,
+    name,
+    plays,
+    album,
+  }: Pick<Track, "id" | "name" | "plays" | "album">): Ranked => ({
+    key: id,
+    name,
+    href: `/track/${id}`,
+    sub: album?.title,
+    subHref: album ? `/album/${album.id}` : undefined,
+    count: plays,
+    art: { kind: "tracks", id },
+  });
 </script>
 
 <Head
@@ -76,70 +92,56 @@
     </div>
   </header>
 
-  {#if data.yours}
-    <section class="flex flex-col gap-3">
-      <Title icon={Headphones}>Your tracks</Title>
-      <div class="card">
-        <RankList
-          items={ranked(
-            "tracks",
-            data.yours.tracks.map((t) => ({ ...t, artist: undefined })),
-          )}
-        />
-      </div>
-      {#if data.yours.tracks.length === 10}
-        <a
-          class="link self-start text-small"
-          href="/user/{data.yours.username}/top/tracks?artist={artist.id}"
-        >
-          All your tracks by {artist.name}
-        </a>
-      {/if}
-    </section>
-  {/if}
-
   <div class="grid gap-5 lg:grid-cols-[2fr_1fr]">
-    <section class="flex min-w-0 flex-col gap-3">
-      <Title icon={Music}>Top tracks</Title>
-      <div class="card">
-        <RankList
-          items={data.tracks.map((t) => ({
-            key: t.id,
-            name: t.name,
-            href: `/track/${t.id}`,
-            count: t.plays,
-            art: { kind: "tracks", id: t.id },
-          }))}
-        />
-      </div>
-    </section>
-    <section class="flex min-w-0 flex-col gap-3">
-      <Title icon={Users}>Top listeners</Title>
-      <div class="card">
-        <Listeners items={data.listeners} />
-        {#if data.listeners.length === 0}
-          <p class="text-small text-cloud">No public listeners yet.</p>
-        {/if}
-      </div>
-    </section>
+    <div class="flex min-w-0 flex-col gap-8">
+      <section class="flex flex-col gap-3">
+        <Title icon={Music}>Top tracks</Title>
+        <div class="card"><RankList items={data.tracks.map(row)} /></div>
+      </section>
+      {#if data.albums.length > 0}
+        <section class="flex flex-col gap-3">
+          <Title icon={Disc}>Top albums</Title>
+          <ArtGrid
+            items={data.albums.map((a) => ({
+              key: a.id,
+              name: a.name,
+              href: `/album/${a.id}`,
+              count: a.plays,
+              art: { kind: "albums", id: a.id },
+            }))}
+          />
+        </section>
+      {/if}
+      {#if data.yours}
+        <section class="flex flex-col gap-3">
+          <Title icon={Headphones}>Your tracks</Title>
+          <div class="card">
+            <RankList items={data.yours.tracks.map((t) => row({ ...t, id: t.id! }))} />
+          </div>
+          {#if data.yours.tracks.length === 10}
+            <a
+              class="link self-start text-small"
+              href="/user/{data.yours.username}/top/tracks?artist={artist.id}"
+            >
+              All your tracks by {artist.name}
+            </a>
+          {/if}
+        </section>
+      {/if}
+    </div>
+    <div class="flex min-w-0 flex-col gap-8">
+      <section class="flex flex-col gap-3">
+        <Title icon={Users}>Top listeners</Title>
+        <div class="card">
+          <Listeners items={data.listeners} />
+          {#if data.listeners.length === 0}
+            <p class="text-small text-cloud">No public listeners yet.</p>
+          {/if}
+        </div>
+      </section>
+      <PlaysByMonth of={data.activity} />
+    </div>
   </div>
-
-  <PlaysByMonth of={data.activity} />
-
-  {#if data.albums.length > 0}
-    <section class="flex flex-col gap-3">
-      <Title icon={Disc}>Top albums</Title>
-      <ArtGrid
-        items={data.albums.map((a) => ({
-          key: a.id,
-          name: a.name,
-          href: `/album/${a.id}`,
-          count: a.plays,
-          art: { kind: "albums", id: a.id },
-        }))}
-      />
-    </section>
-  {/if}
 
   {#if data.more && data.more.artists.length > 0}
     <section class="flex flex-col gap-3">

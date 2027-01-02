@@ -6,17 +6,21 @@
     /** Oldest first. The last value is still growing, so its part of the line is dashed. */
     plays: number[];
     bucket: "day" | "week" | "month";
+    /** Fills its column. */
+    wide?: boolean;
   };
-  let { plays, bucket }: Props = $props();
+  let { plays, bucket, wide = false }: Props = $props();
 
   const width = 120;
   const height = 32;
   const edge = 3;
+  /** To the sides. What is wide is stretched, and there the dot may stand out. */
+  const side = $derived(wide ? 0 : edge);
 
   const most = $derived(Math.max(1, ...plays));
   const points = $derived(
     plays.map((value, index) => {
-      const x = edge + (index / (plays.length - 1)) * (width - 2 * edge);
+      const x = side + (index / (plays.length - 1)) * (width - 2 * side);
       const y = height - edge - (value / most) * (height - 2 * edge);
       return { x: x.toFixed(1), y: y.toFixed(1) };
     }),
@@ -30,7 +34,8 @@
     viewBox="0 0 {width} {height}"
     {width}
     {height}
-    class="wipe mt-1 block max-w-full"
+    preserveAspectRatio="none"
+    class={["wipe block", wide ? "mt-3 h-20 w-full overflow-visible" : "mt-1 max-w-full"]}
     {@attach playWhenSeen}
     role="img"
     aria-label="Plays by {bucket}: {count(most)} at most, {count(
@@ -38,14 +43,24 @@
     )} so far this {bucket}"
   >
     <path
-      d="M{edge} {height}L{path(points)}L{width - edge} {height}Z"
+      d="M{side} {height}L{path(points)}L{width - side} {height}Z"
       class="fill-accent"
       opacity="0.15"
     />
-    <g class="fill-none stroke-accent" stroke-width="1.5" stroke-linejoin="round">
+    <!-- Strokes keep their shape when the drawing is stretched. So the dot is a line without length. -->
+    <g
+      class="fill-none stroke-accent *:[vector-effect:non-scaling-stroke]"
+      stroke-width={wide ? 2 : 1.5}
+      stroke-linejoin="round"
+    >
       <path d="M{path(points.slice(0, -1))}" />
-      <path d="M{path(points.slice(-2))}" stroke-dasharray="2 2" />
+      <path d="M{path(points.slice(-2))}" stroke-dasharray={wide ? "4 4" : "2 2"} />
+      <path
+        d="M{last.x} {last.y}h0"
+        class="stroke-white"
+        stroke-width={wide ? 7 : 5}
+        stroke-linecap="round"
+      />
     </g>
-    <circle cx={last.x} cy={last.y} r="2.5" class="fill-white" />
   </svg>
 {/if}

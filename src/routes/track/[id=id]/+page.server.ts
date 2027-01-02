@@ -8,7 +8,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
     locals.getUser(),
   ]);
   const last = track.you?.last_at;
-  // A track has no album or cover of its own; the visitor's last play of it may name both.
+  // A track has no album or cover of its own; the visitor's last play of it names theirs.
   const recent =
     user && last ? await locals.femme.history(user.username, { from: last, to: last + 1 }) : null;
   const play = recent?.scrobbles.find((entry) => entry.track.id === track.id);
@@ -16,7 +16,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
     track,
     listeners: listeners.items,
     activity: settled(locals.femme.itemActivity("tracks", track.id)),
-    album: play?.album ?? null,
+    album: play?.album ?? track.album ?? null,
     cover: play?.cover ?? null,
   };
 };
