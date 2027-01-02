@@ -5,19 +5,31 @@
   import NowPlayingCard from "#lib/components/NowPlayingCard.svelte";
   import SaveBar from "#lib/components/SaveBar.svelte";
   import Select from "#lib/components/Select.svelte";
-  import { isColor } from "#lib/accent.ts";
+  import { accentStyle, isColor } from "#lib/accent.ts";
   import { Draft } from "#lib/draft.svelte.ts";
+  import { colorFrom } from "#lib/living.svelte.ts";
+  import { ownImage } from "#lib/people.ts";
+  import { still } from "#lib/picture.ts";
+  import { fontAddress, fontStyle, googleFont, themeData } from "#lib/theme.ts";
 
   let { data } = $props();
 
   const draft = new Draft(() => data.user.widget);
   const now = $derived(draft.now);
   const custom = $derived(now.color !== "cover" && now.color !== "accent");
-  const own = $derived(data.accent ?? data.site.accent);
+  // The colour of the profile, which can come from covers.
+  const living = colorFrom(() => data.covers);
+  const accent = $derived(data.accent ?? living.current);
+  const own = $derived(accent ?? data.site.accent);
   const color = $derived(custom && !isColor(now.color) ? own : now.color);
+  const font = $derived(googleFont(data.theme));
 </script>
 
 <Head title="Now playing" description="How your profile shows what you are playing." />
+
+<svelte:head>
+  {#if font}<link rel="stylesheet" href={fontAddress(font)} />{/if}
+</svelte:head>
 
 <h1>Now playing</h1>
 <p>How your profile shows what you are playing.</p>
@@ -26,12 +38,33 @@
   <section class="card flex flex-col gap-4" aria-labelledby="preview-title">
     <h2 id="preview-title">Preview</h2>
     {#if data.sample}
-      <NowPlayingCard
-        play={data.sample}
-        widget={{ ...now, color }}
-        accent={data.accent}
-        class="w-full max-w-84"
-      />
+      <div
+        class="themed preview rounded-xl p-5"
+        style={[accentStyle(accent), fontStyle(data.theme)].filter(Boolean).join("; ")}
+        {...themeData(data.theme)}
+      >
+        {#if data.user.background}
+          <!-- Under the same shade as on the profile. -->
+          <img
+            {@attach still()}
+            src={ownImage(data.user.background)}
+            alt=""
+            class="absolute inset-0 -z-10 size-full object-cover"
+          />
+          <div
+            class={[
+              "absolute inset-0 -z-10 bg-void/85",
+              data.user.background_blur && "backdrop-blur-xl",
+            ]}
+          ></div>
+        {/if}
+        <NowPlayingCard
+          play={data.sample}
+          widget={{ ...now, color }}
+          {accent}
+          class="w-full max-w-84"
+        />
+      </div>
     {:else}
       <p class="text-small text-cloud">It shows here once you have played something.</p>
     {/if}

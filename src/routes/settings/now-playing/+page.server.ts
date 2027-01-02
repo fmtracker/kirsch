@@ -1,11 +1,20 @@
+import { coverOf } from "#lib/picture.ts";
 import { attempt, field } from "#lib/server/attempt.ts";
 import { requireUser } from "#lib/server/session.ts";
+import { weekCovers } from "#lib/server/week-covers.ts";
 import type { Actions, PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async (event) => {
   const user = await requireUser(event);
-  const profile = await event.locals.femme.getProfile(user.username);
-  return { sample: profile.now_playing ?? profile.last_played, accent: profile.accent_color };
+  const { femme } = event.locals;
+  const { now_playing, last_played, accent_color, accent_from, theme } = await femme.getProfile(
+    user.username,
+  );
+  const sample = now_playing ?? last_played;
+  let covers: string[] = [];
+  if (accent_from === "week") covers = await weekCovers(femme, user.username);
+  else if (accent_from === "cover" && sample) covers = [coverOf(sample)];
+  return { sample, accent: accent_color, covers, theme };
 };
 
 export const actions: Actions = {
