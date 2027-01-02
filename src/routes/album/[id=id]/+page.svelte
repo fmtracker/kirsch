@@ -90,16 +90,17 @@
         {/each}
       </ol>
     </section>
-    <section class="flex min-w-0 flex-col gap-3">
-      <Title icon={Users}>Top listeners</Title>
-      <div class="card">
-        <Listeners items={data.listeners} />
-        {#if data.listeners.length === 0}
-          <p class="text-small text-cloud">No public listeners yet.</p>
-        {/if}
-      </div>
-    </section>
+    <div class="flex min-w-0 flex-col gap-8">
+      <section class="flex flex-col gap-3">
+        <Title icon={Users}>Top listeners</Title>
+        <div class="card">
+          <Listeners items={data.listeners} />
+          {#if data.listeners.length === 0}
+            <p class="text-small text-cloud">No public listeners yet.</p>
+          {/if}
+        </div>
+      </section>
+      <PlaysByMonth of={data.activity} />
+    </div>
   </div>
-
-  <PlaysByMonth of={data.activity} />
 </div>

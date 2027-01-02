@@ -9,6 +9,8 @@ const color = v.pipe(v.string(), v.regex(/^#[0-9a-f]{6}$/));
 const named = v.object({ id: int, name: text });
 const titled = v.object({ id: int, title: text });
 const playRow = v.object({ id: int, name: text, plays: int, listeners: int });
+/** The album a track was played from most. A femme from before January 2027 does not name it. */
+const trackAlbum = v.optional(v.nullable(titled));
 const totals = { plays: int, listening_ms: int, unknown_duration_plays: int };
 
 export const apiError = v.object({ error: v.object({ code: text, message: text }) });
@@ -495,14 +497,22 @@ export const activity = v.array(v.object({ bucket: v.union([text, int]), ...tota
 
 export const top = v.object({
   items: v.array(
-    v.object({ id: v.optional(int), name: text, artist: v.optional(text), ...totals }),
+    v.object({
+      id: v.optional(int),
+      name: text,
+      artist: v.optional(text),
+      album: trackAlbum,
+      ...totals,
+    }),
   ),
 });
 
 export const chart = v.object({
   items: v.array(v.object({ ...playRow.entries, artist: v.optional(text) })),
 });
-export const artistTop = v.object({ items: v.array(playRow) });
+export const artistTop = v.object({
+  items: v.array(v.object({ ...playRow.entries, album: trackAlbum })),
+});
 export const albumTracks = v.object({
   items: v.array(
     v.object({
@@ -539,6 +549,7 @@ export const track = v.object({
   id: int,
   title: text,
   artist: named,
+  album: trackAlbum,
   duration_ms: v.nullable(int),
   release_year: v.nullable(int),
   ...detail,
