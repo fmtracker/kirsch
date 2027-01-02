@@ -76,8 +76,6 @@
     </div>
   </header>
 
-  <PlaysByMonth of={data.activity} />
-
   {#if data.yours}
     <section class="flex flex-col gap-3">
       <Title icon={Headphones}>Your tracks</Title>
@@ -125,6 +123,8 @@
       </div>
     </section>
   </div>
+
+  <PlaysByMonth of={data.activity} />
 
   {#if data.albums.length > 0}
     <section class="flex flex-col gap-3">
