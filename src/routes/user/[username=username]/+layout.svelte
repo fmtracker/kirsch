@@ -12,6 +12,7 @@
   import { page } from "$app/state";
   import Avatar from "#lib/components/Avatar.svelte";
   import Badges from "#lib/components/Badges.svelte";
+  import BrandLogo from "#lib/components/BrandLogo.svelte";
   import Flag from "#lib/components/Flag.svelte";
   import FollowButton from "#lib/components/FollowButton.svelte";
   import Button from "#lib/components/Button.svelte";
@@ -174,10 +175,9 @@
         {#if profile.connections.length > 0}
           <ul class="flex flex-wrap gap-x-4 gap-y-1 text-small text-cloud" aria-label="Connections">
             {#each profile.connections as { service, name, url } (service)}
-              {const { name: at, icon: Mark, color } = $derived(serviceOf(service))}
               <li class="flex min-w-0 items-center gap-1.5">
-                <Mark size={16} weight="fill" {color} aria-hidden="true" class="shrink-0" />
-                <span class="sr-only">{at}:</span>
+                <BrandLogo of={service} size={16} />
+                <span class="sr-only">{serviceOf(service).name}:</span>
                 {#if url}
                   <a class="quiet-link truncate" href={url} rel="noreferrer">{name}</a>
                 {:else}
