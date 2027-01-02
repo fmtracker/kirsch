@@ -1,10 +1,12 @@
 <script lang="ts">
+  import Lastfm from "phosphor-svelte/lib/LastfmLogoIcon";
   import { enhance } from "$app/forms";
   import { PUBLIC_API_URL } from "$app/env/public";
   import Button from "#lib/components/Button.svelte";
   import Copy from "#lib/components/Copy.svelte";
   import Field from "#lib/components/Field.svelte";
   import Head from "#lib/components/Head.svelte";
+  import ListenBrainz from "#lib/components/ListenBrainzIcon.svelte";
   import Toast from "#lib/components/Toast.svelte";
   import { date } from "#lib/format.ts";
 
@@ -47,7 +49,10 @@
 <section class="card flex flex-col gap-4">
   <h2>Addresses</h2>
   <div class="flex flex-col gap-1">
-    <h3 class="text-small font-medium">ListenBrainz players: server address, with your token</h3>
+    <h3 class="flex items-center gap-2 text-small font-medium">
+      <ListenBrainz size={18} class="shrink-0" />
+      ListenBrainz players: server address, with your token
+    </h3>
     <Copy value={PUBLIC_API_URL} label="the ListenBrainz address" />
   </div>
   <div class="flex flex-col gap-1">
@@ -58,7 +63,8 @@
     </p>
   </div>
   <div class="flex flex-col gap-1">
-    <h3 class="text-small font-medium">
+    <h3 class="flex items-center gap-2 text-small font-medium">
+      <Lastfm size={18} weight="fill" class="shrink-0" aria-hidden="true" />
       Last.fm players, such as Pano Scrobbler and multi-scrobbler
     </h3>
     <Copy value="{PUBLIC_API_URL}/2.0/" label="the Last.fm address" />
