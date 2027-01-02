@@ -14,6 +14,7 @@
   import Head from "#lib/components/Head.svelte";
   import Listeners from "#lib/components/Listeners.svelte";
   import LoveButton from "#lib/components/LoveButton.svelte";
+  import PlaysByMonth from "#lib/components/PlaysByMonth.svelte";
   import RankList from "#lib/components/RankList.svelte";
   import Stat from "#lib/components/Stat.svelte";
   import YourPlays from "#lib/components/YourPlays.svelte";
@@ -74,6 +75,8 @@
       {/if}
     </div>
   </header>
+
+  <PlaysByMonth of={data.activity} />
 
   {#if data.yours}
     <section class="flex flex-col gap-3">

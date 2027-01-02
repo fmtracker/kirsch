@@ -174,9 +174,9 @@
         {#if profile.connections.length > 0}
           <ul class="flex flex-wrap gap-x-4 gap-y-1 text-small text-cloud" aria-label="Connections">
             {#each profile.connections as { service, name, url } (service)}
-              {const { name: at, icon: Mark } = $derived(serviceOf(service))}
+              {const { name: at, icon: Mark, color } = $derived(serviceOf(service))}
               <li class="flex min-w-0 items-center gap-1.5">
-                <Mark size={16} weight="fill" aria-hidden="true" class="shrink-0" />
+                <Mark size={16} weight="fill" {color} aria-hidden="true" class="shrink-0" />
                 <span class="sr-only">{at}:</span>
                 {#if url}
                   <a class="quiet-link truncate" href={url} rel="noreferrer">{name}</a>

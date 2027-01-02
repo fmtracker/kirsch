@@ -11,7 +11,7 @@
 
 <span
   class={[
-    "grid aspect-square shrink-0 overflow-hidden rounded-xl bg-graphite",
+    "grid aspect-square shrink-0 overflow-hidden rounded-xl bg-graphite outline -outline-offset-1 outline-white/20",
     shown.length === 4 && "grid-cols-2",
     extra,
   ]}

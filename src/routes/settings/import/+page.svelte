@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Apple from "phosphor-svelte/lib/AppleLogoIcon";
+  import Lastfm from "phosphor-svelte/lib/LastfmLogoIcon";
   import { enhance } from "$app/forms";
   import { invalidate, refreshAll } from "$app/navigation";
   import { PUBLIC_API_URL } from "$app/env/public";
@@ -6,11 +8,15 @@
   import Confirm from "#lib/components/Confirm.svelte";
   import Copy from "#lib/components/Copy.svelte";
   import Head from "#lib/components/Head.svelte";
+  import ListenBrainz from "#lib/components/ListenBrainzIcon.svelte";
+  import type { Icon } from "#lib/icon.ts";
+  import { serviceOf } from "#lib/services.ts";
   import { toast } from "#lib/toast.ts";
   import { count, date, plural } from "#lib/format.ts";
 
   let { data, form } = $props();
 
+  const spotify = serviceOf("spotify");
   const limit = 32 * 1024 * 1024;
   const running = $derived(data.imports.some((entry) => entry.finished_at === null));
 
@@ -89,6 +95,12 @@
 
 <Head title="Import and export" description="Bring your listening history, or take it with you." />
 
+{#snippet brand(Mark: Icon, name: string, color?: string)}
+  <dt class="flex items-center gap-2 font-medium text-white">
+    <Mark size={18} weight="fill" {color} class="shrink-0" aria-hidden="true" />{name}
+  </dt>
+{/snippet}
+
 <h1>Import and export</h1>
 
 <section class="card flex flex-col gap-4">
@@ -165,7 +177,7 @@
 
     <dl class="grid gap-3 text-small md:grid-cols-2">
       <div>
-        <dt class="font-medium text-white">Last.fm</dt>
+        {@render brand(Lastfm, "Last.fm")}
         <dd>
           Without ezcrobbler, or for loved tracks, use an export tool such as
           <a class="link" href="https://lastfm.ghan.nl/export/" rel="noreferrer">lastfm.ghan.nl</a>
@@ -176,21 +188,21 @@
         </dd>
       </div>
       <div>
-        <dt class="font-medium text-white">ListenBrainz</dt>
+        {@render brand(ListenBrainz, "ListenBrainz")}
         <dd>
           The files in <code class="font-mono">listens/</code> of the ZIP, joined:
           <code class="font-mono">cat listens/*/*.jsonl &gt; history.jsonl</code>
         </dd>
       </div>
       <div>
-        <dt class="font-medium text-white">Spotify</dt>
+        {@render brand(spotify.icon, spotify.name, spotify.color)}
         <dd>
           Each <code class="font-mono">Streaming_History_Audio_*.json</code> of the extended
           streaming history.
         </dd>
       </div>
       <div>
-        <dt class="font-medium text-white">Apple Music</dt>
+        {@render brand(Apple, "Apple Music")}
         <dd>
           <code class="font-mono">Apple Music - Play History Daily Tracks.csv</code>, from the copy
           of your data you can request at

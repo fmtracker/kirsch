@@ -7,13 +7,15 @@ import type { Icon } from "./icon.ts";
 type Service = {
   name: string;
   icon: Icon;
+  /** Of the brand. Without one the icon takes the colour of its text. */
+  color?: string;
   /** How to make the app there that an account is connected through. */
   steps?: Component<{ redirectUri: string }>;
 };
 
 /** How the services that femme can connect look here. */
 const services: Record<string, Service> = {
-  spotify: { name: "Spotify", icon: Spotify, steps: SpotifyApp },
+  spotify: { name: "Spotify", icon: Spotify, color: "#1ed760", steps: SpotifyApp },
 };
 
 /** One that femme knows before this site does still shows. */

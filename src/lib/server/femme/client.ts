@@ -359,6 +359,9 @@ export function createFemme(options: {
     albumTracks: (id: number) => read(s.albumTracks, "GET", `/v1/albums/${id}/tracks`),
     listeners: (kind: Item, id: number, limit: number) =>
       read(s.listeners, "GET", `/v1/${kind}/${id}/listeners`, { query: { limit } }),
+    /** Everyone's plays in each of the last twelve months, oldest first. */
+    itemActivity: async (kind: Item, id: number) =>
+      (await read(s.itemActivity, "GET", `/v1/${kind}/${id}/activity`)).items,
 
     adminOverview: () => read(s.adminOverview, "GET", "/v1/admin/overview"),
     adminUsers: (query: Listed & { filter?: "all" | "suspended" | "staff" }) =>

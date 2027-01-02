@@ -67,7 +67,7 @@
 
 <span
   class={[
-    "inline-block aspect-square shrink-0 overflow-hidden bg-graphite",
+    "inline-block aspect-square shrink-0 overflow-hidden bg-graphite outline -outline-offset-1 outline-white/20",
     kind === "artists" ? "rounded-full" : "rounded-xl",
     extra,
   ]}

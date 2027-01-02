@@ -1,3 +1,4 @@
+import { settled } from "#lib/server/settled.ts";
 import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ params, locals }) => {
@@ -14,6 +15,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
   return {
     track,
     listeners: listeners.items,
+    activity: settled(locals.femme.itemActivity("tracks", track.id)),
     album: play?.album ?? null,
     cover: play?.cover ?? null,
     signedIn: user !== null,

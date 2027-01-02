@@ -69,7 +69,7 @@
       <img
         src={preview}
         alt="Preview of the chosen cover"
-        class="size-16 rounded-xl object-cover"
+        class="size-16 rounded-xl object-cover outline -outline-offset-1 outline-white/20"
       />
       <Button {busy} onclick={() => send("PUT")}>Use this cover</Button>
     {/if}

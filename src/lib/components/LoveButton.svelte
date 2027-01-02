@@ -2,6 +2,7 @@
   import { toast } from "#lib/toast.ts";
   import { tip } from "#lib/tip.ts";
   import Heart from "phosphor-svelte/lib/HeartIcon";
+  import Button from "./Button.svelte";
 
   type Props = {
     kind: "artists" | "albums" | "tracks";
@@ -28,20 +29,30 @@
   }
 </script>
 
-<span class="inline-flex items-center gap-2">
-  <button
-    type="button"
-    onclick={toggle}
-    aria-pressed={shown}
-    aria-label="Love {name}"
-    {@attach tip(shown ? "Loved" : "Love")}
-    class={[
-      "inline-flex min-h-9 min-w-9 items-center justify-center gap-2 rounded-button hover:bg-graphite",
-      label && "bg-graphite px-4 text-small font-medium shadow-hairline",
-      shown ? "text-accent" : "text-smoke hover:text-white",
-    ]}
-  >
-    <Heart size={18} weight={shown ? "fill" : undefined} aria-hidden="true" />
-    {#if label}{shown ? "Loved" : "Love"}{/if}
-  </button>
-</span>
+{#if label}
+  <Button small onclick={toggle} aria-pressed={shown} aria-label="Love {name}">
+    <Heart
+      size={16}
+      weight={shown ? "fill" : undefined}
+      class={shown ? "text-accent" : undefined}
+      aria-hidden="true"
+    />
+    {shown ? "Loved" : "Love"}
+  </Button>
+{:else}
+  <span class="inline-flex items-center gap-2">
+    <button
+      type="button"
+      onclick={toggle}
+      aria-pressed={shown}
+      aria-label="Love {name}"
+      {@attach tip(shown ? "Loved" : "Love")}
+      class={[
+        "inline-flex min-h-9 min-w-9 items-center justify-center gap-2 rounded-button hover:bg-graphite",
+        shown ? "text-accent" : "text-smoke hover:text-white",
+      ]}
+    >
+      <Heart size={18} weight={shown ? "fill" : undefined} aria-hidden="true" />
+    </button>
+  </span>
+{/if}

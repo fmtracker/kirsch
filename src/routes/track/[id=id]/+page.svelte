@@ -12,6 +12,7 @@
   import Listeners from "#lib/components/Listeners.svelte";
   import LoveButton from "#lib/components/LoveButton.svelte";
   import OwnCover from "#lib/components/OwnCover.svelte";
+  import PlaysByMonth from "#lib/components/PlaysByMonth.svelte";
   import Stat from "#lib/components/Stat.svelte";
   import YourPlays from "#lib/components/YourPlays.svelte";
   import { duration, plural } from "#lib/format.ts";
@@ -81,6 +82,8 @@
       {/if}
     </div>
   </header>
+
+  <PlaysByMonth of={data.activity} />
 
   <div class="grid gap-5 lg:grid-cols-2">
     <section class="flex min-w-0 flex-col gap-3">
