@@ -1,4 +1,5 @@
 import { redirect } from "@sveltejs/kit";
+import { settled } from "#lib/server/settled.ts";
 import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ params, locals }) => {
@@ -20,6 +21,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
     yours: user && yours ? { username: user.username, tracks: yours.items } : null,
     albums: albums.items,
     listeners: listeners.items,
+    activity: settled(locals.femme.itemActivity("artists", artist.id)),
     more: genre
       ? {
           genre,

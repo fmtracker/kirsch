@@ -516,6 +516,7 @@ export const albumTracks = v.object({
   ),
 });
 export const listeners = v.object({ items: v.array(v.object({ ...person, plays: int })) });
+export const itemActivity = v.object({ items: v.array(v.object({ bucket: text, plays: int })) });
 export const userSearch = v.object({
   users: v.array(v.object({ ...person, created_at: int })),
 });
