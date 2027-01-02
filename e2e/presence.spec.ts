@@ -123,6 +123,33 @@ test("the name stands below the avatar", async ({ page, request }) => {
   expect(Math.abs(name.x - avatar.x)).toBeLessThan(1);
 });
 
+test("the preview of what plays looks as on the profile", async ({ page, request }) => {
+  const account = await newAccount(request);
+  await play(request, account, [{ artist: "Burial", title: "Archangel", ago: 3600 }]);
+  await send(request, "PATCH", "/v1/me", account.token, {
+    accent: "#20c040",
+    theme: { font: "serif", corners: "square", texture: "dots", cards: "outline" },
+  });
+  await signedIn(page, account);
+  const panel = page.getByTestId("now-playing");
+  const looks = () =>
+    panel.evaluate((node) => {
+      const style = getComputedStyle(node);
+      const themed = getComputedStyle(node.closest(".themed")!, "::after");
+      return {
+        serif: style.fontFamily.includes("Georgia"),
+        radius: style.borderTopLeftRadius,
+        accent: style.getPropertyValue("--color-accent").trim(),
+        texture: themed.backgroundImage.startsWith("radial-gradient"),
+      };
+    });
+  const chosen = { serif: true, radius: "0px", accent: "#20c040", texture: true };
+  await page.goto("/settings/now-playing");
+  expect(await looks()).toEqual(chosen);
+  await page.goto(`/user/${account.username}`);
+  expect(await looks()).toEqual(chosen);
+});
+
 test("someone changes how what they play shows, and hides it from others", async ({
   page,
   request,

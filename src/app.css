@@ -136,6 +136,28 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
     box-shadow: none;
   }
+  /* For what is on or off by itself. What is picked from a list keeps its box. */
+  input[type="checkbox"][role="switch"] {
+    width: 36px;
+    border-radius: 50px;
+    background-color: var(--color-ash);
+  }
+  input[type="checkbox"][role="switch"]::before {
+    content: "";
+    display: block;
+    width: 14px;
+    height: 14px;
+    margin: 3px;
+    border-radius: 50%;
+    background: var(--color-silver);
+  }
+  input[type="checkbox"][role="switch"]:checked {
+    background: var(--color-accent);
+  }
+  input[type="checkbox"][role="switch"]:checked::before {
+    translate: 16px;
+    background: var(--color-void);
+  }
   progress {
     appearance: none;
     height: 8px;
@@ -833,6 +855,12 @@
       color 150ms,
       background-color 150ms,
       opacity 150ms;
+  }
+  [role="switch"],
+  [role="switch"]::before {
+    transition:
+      translate 150ms,
+      background-color 150ms;
   }
   /* Hidden until it counts, so that it does not drop from the full number to 0. Should the script
      fail to load, it appears anyway. */

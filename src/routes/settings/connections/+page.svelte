@@ -47,6 +47,7 @@
   <label class="flex items-center gap-3 text-white">
     <input
       type="checkbox"
+      role="switch"
       {name}
       value={service}
       form="connections"

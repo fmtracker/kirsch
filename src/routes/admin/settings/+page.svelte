@@ -68,6 +68,7 @@
     <label class="flex items-start gap-3 text-small text-silver">
       <input
         type="checkbox"
+        role="switch"
         name={key}
         bind:checked={() => value === "on", (on) => change(on ? "on" : "")}
       />
