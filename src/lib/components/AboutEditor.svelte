@@ -14,6 +14,7 @@
   import Italic from "phosphor-svelte/lib/TextItalicIcon";
   import Strike from "phosphor-svelte/lib/TextStrikethroughIcon";
   import { untrack } from "svelte";
+  import { embeds } from "#lib/embeds.ts";
   import type { Icon } from "#lib/icon.ts";
   import { imageHosts } from "#lib/image-hosts.ts";
   import type { Editor } from "#lib/rich.ts";
@@ -312,11 +313,12 @@
   </div>
   <p id="{id}-hint" class="text-small text-cloud">
     In Markdown there is more: tables, columns, colours, gradients, and hidden parts with
-    <code>&lt;details&gt;</code>. Scripts, forms and embedded pages are taken out.
+    <code>&lt;details&gt;</code>. An <code>&lt;iframe&gt;</code> with an <code>https</code> address
+    shows a button that loads that page in a sandbox. Scripts and forms are taken out.
   </p>
   {#if !rich && preview}
     <h3 class="mt-3 text-small font-medium">Preview</h3>
-    <div class="about w-full rounded-lg bg-void p-4" dir="auto">
+    <div class="about w-full rounded-lg bg-void p-4" dir="auto" {@attach embeds}>
       <!-- eslint-disable-next-line svelte/no-at-html-tags -- the server made it safe -->
       {@html preview}
     </div>
