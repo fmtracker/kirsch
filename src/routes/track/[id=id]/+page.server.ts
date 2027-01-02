@@ -18,6 +18,5 @@ export const load: PageServerLoad = async ({ params, locals }) => {
     activity: settled(locals.femme.itemActivity("tracks", track.id)),
     album: play?.album ?? null,
     cover: play?.cover ?? null,
-    signedIn: user !== null,
   };
 };

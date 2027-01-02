@@ -63,27 +63,26 @@
     onpointerleave={() => (active = null)}
     class="rounded-md"
   >
-    <svg
-      viewBox="0 0 100 100"
-      preserveAspectRatio="none"
-      class="block h-40 w-full"
-      aria-hidden="true"
-    >
+    <!-- In percent and not in a stretched box, which would stretch the corners too. -->
+    <svg class="block h-40 w-full" aria-hidden="true">
       {#each points as point, index (index)}
         {const height = $derived(point.value === 0 ? 0 : Math.max(2, (point.value / most) * 100))}
         <rect
-          x={(index + 0.1) * step}
-          y={100 - height}
-          width={step * 0.8}
-          {height}
-          class={["glide grow-up", index === active ? "fill-white" : "fill-accent"]}
+          x="{(index + 0.1) * step}%"
+          y="{100 - height}%"
+          width="{step * 0.8}%"
+          height="{height}%"
+          class={[
+            "glide grow-up [rx:var(--radius-md)]",
+            index === active ? "fill-white" : "fill-accent",
+          ]}
           style:--delay="{(index / points.length) * 400}ms"
         />
         <rect
-          x={index * step}
+          x="{index * step}%"
           y="0"
-          width={step}
-          height="100"
+          width="{step}%"
+          height="100%"
           fill="transparent"
           onpointerenter={() => {
             keyed = false;
@@ -93,14 +92,7 @@
           role="presentation"
         />
       {/each}
-      <line
-        x1="0"
-        x2="100"
-        y1="100"
-        y2="100"
-        class="pointer-events-none stroke-ash"
-        vector-effect="non-scaling-stroke"
-      />
+      <line x1="0" x2="100%" y1="100%" y2="100%" class="pointer-events-none stroke-ash" />
     </svg>
   </div>
   <!-- Not on the table itself: Firefox would still show its caption. -->

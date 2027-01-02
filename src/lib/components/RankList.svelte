@@ -31,49 +31,51 @@
           {/if}
         </span>
       {/if}
-      <span class="min-w-0 flex-1">
-        <span class="flex items-baseline justify-between gap-3">
-          <span class="min-w-0 truncate">
-            {#if item.href}
-              <a class="quiet-link text-white" href={item.href}>{item.name}</a>
+      <span class="min-w-0 flex-1 truncate">
+        {#if item.href}
+          <a class="quiet-link text-white" href={item.href}>{item.name}</a>
+        {:else}
+          <span class="text-white">{item.name}</span>
+        {/if}
+        {#if item.sub}
+          <span class="truncate text-small text-cloud max-sm:block">
+            {#if item.subHref}
+              <a class="quiet-link" href={item.subHref}>{item.sub}</a>
             {:else}
-              <span class="text-white">{item.name}</span>
-            {/if}
-            {#if item.sub}
-              <span class="text-small text-cloud">
-                {#if item.subHref}
-                  <a class="quiet-link" href={item.subHref}>{item.sub}</a>
-                {:else}
-                  {item.sub}
-                {/if}
-              </span>
+              {item.sub}
             {/if}
           </span>
-          <span class="shrink-0 text-small text-cloud tabular-nums">
-            {#if unit === "play"}
-              {#if item.countHref}
-                <a
-                  class="link"
-                  href={item.countHref}
-                  aria-label="{plural(item.count, 'play')} of {item.name}, by track"
-                >
-                  {count(item.count)}
-                </a>
-              {:else}
-                {count(item.count)}<span class="sr-only">plays</span>
-              {/if}
-            {:else}
-              {plural(item.count, unit)}
-            {/if}
-          </span>
-        </span>
-        <span class="mt-1 block h-1 rounded-full bg-graphite" aria-hidden="true">
-          <span
-            class="glide grow-right block h-full rounded-full bg-accent"
-            style:--delay="{Math.min(index, 12) * 40}ms"
-            style:width="{(item.count / most) * 100}%"
-          ></span>
-        </span>
+        {/if}
+      </span>
+      <span class="h-1 w-6 shrink-0 rounded-full bg-ash sm:w-16" aria-hidden="true">
+        <span
+          class="glide grow-right block h-full rounded-full bg-accent"
+          style:--delay="{Math.min(index, 12) * 40}ms"
+          style:width="{(item.count / most) * 100}%"
+        ></span>
+      </span>
+      <!-- As wide for every count, so that the bars stand in line. -->
+      <span
+        class={[
+          "shrink-0 text-right text-small text-cloud tabular-nums",
+          unit === "play" ? "min-w-9 sm:min-w-11" : "min-w-20",
+        ]}
+      >
+        {#if unit === "play"}
+          {#if item.countHref}
+            <a
+              class="link"
+              href={item.countHref}
+              aria-label="{plural(item.count, 'play')} of {item.name}, by track"
+            >
+              {count(item.count)}
+            </a>
+          {:else}
+            {count(item.count)}<span class="sr-only">plays</span>
+          {/if}
+        {:else}
+          {plural(item.count, unit)}
+        {/if}
       </span>
     </li>
   {/each}

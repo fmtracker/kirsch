@@ -64,8 +64,6 @@
     </div>
   </header>
 
-  <PlaysByMonth of={data.activity} />
-
   <div class="grid gap-5 lg:grid-cols-[2fr_1fr]">
     <section class="flex min-w-0 flex-col gap-3">
       <Title icon={Music}>Tracks, most played first</Title>
@@ -102,4 +100,6 @@
       </div>
     </section>
   </div>
+
+  <PlaysByMonth of={data.activity} />
 </div>

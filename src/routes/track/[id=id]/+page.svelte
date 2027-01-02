@@ -11,7 +11,6 @@
   import Head from "#lib/components/Head.svelte";
   import Listeners from "#lib/components/Listeners.svelte";
   import LoveButton from "#lib/components/LoveButton.svelte";
-  import OwnCover from "#lib/components/OwnCover.svelte";
   import PlaysByMonth from "#lib/components/PlaysByMonth.svelte";
   import Stat from "#lib/components/Stat.svelte";
   import YourPlays from "#lib/components/YourPlays.svelte";
@@ -83,20 +82,15 @@
     </div>
   </header>
 
-  <PlaysByMonth of={data.activity} />
+  <section class="flex flex-col gap-3">
+    <Title icon={Users}>Top listeners</Title>
+    <div class="card">
+      <Listeners items={data.listeners} />
+      {#if data.listeners.length === 0}
+        <p class="text-small text-cloud">No public listeners yet.</p>
+      {/if}
+    </div>
+  </section>
 
-  <div class="grid gap-5 lg:grid-cols-2">
-    <section class="flex min-w-0 flex-col gap-3">
-      <Title icon={Users}>Top listeners</Title>
-      <div class="card">
-        <Listeners items={data.listeners} />
-        {#if data.listeners.length === 0}
-          <p class="text-small text-cloud">No public listeners yet.</p>
-        {/if}
-      </div>
-    </section>
-    {#if data.signedIn}
-      <OwnCover track={track.id} has={data.cover !== null} />
-    {/if}
-  </div>
+  <PlaysByMonth of={data.activity} />
 </div>
