@@ -1,6 +1,6 @@
 # fmtracker website
 
-The website of [fmtracker](https://fm.elisiei.cc): profiles, charts, discovery, settings and the
+The website of [fmtracker](https://fmtracker.net): profiles, charts, discovery, settings and the
 sign-in pages for apps. It is a SvelteKit server that talks to
 [femme](https://github.com/fmtracker/femme), the API. The browser never sees the femme token and
 never calls femme.
