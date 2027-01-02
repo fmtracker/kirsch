@@ -20,7 +20,7 @@
         {start + index}
       </span>
       {#if item.art}
-        <Art kind={item.art.kind} id={item.art.id} size={40} />
+        <Art kind={item.art.kind} id={item.art.id} size={48} />
       {:else if item.country}
         <!-- The name stands beside it. Codes such as that of the Soviet Union have no flag here. -->
         <span class="flex w-6 shrink-0 justify-center text-smoke" aria-hidden="true">

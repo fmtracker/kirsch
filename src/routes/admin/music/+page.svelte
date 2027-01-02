@@ -61,7 +61,7 @@
           href="/admin/music/{data.kind}/{item.id}"
           class="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-graphite"
         >
-          <Art kind={data.kind} id={item.id} size={44} />
+          <Art kind={data.kind} id={item.id} size={48} />
           <span class="min-w-0">
             <span class="block truncate text-white">{item.name}</span>
             {#if item.artist}

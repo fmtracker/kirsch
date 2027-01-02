@@ -125,9 +125,9 @@
               class="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-graphite"
             >
               {#if row.art}
-                <Art kind={row.art.kind} id={row.art.id} size={44} />
+                <Art kind={row.art.kind} id={row.art.id} size={48} />
               {:else if row.person}
-                <Avatar person={row.person} size={44} />
+                <Avatar person={row.person} size={48} />
               {/if}
               <span class="min-w-0">
                 <span class="block truncate text-white">{row.name}</span>

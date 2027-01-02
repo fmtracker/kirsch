@@ -69,7 +69,7 @@
     <ul class="card" aria-label="Found {kind}">
       {#each found as item (item.id)}
         <li class="flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-graphite">
-          <Art {kind} id={item.id} size={40} />
+          <Art {kind} id={item.id} size={48} />
           <span class="min-w-0 flex-1 truncate text-white">
             {item.name}
             <span class="block truncate text-small text-cloud">{item.artist?.name}</span>

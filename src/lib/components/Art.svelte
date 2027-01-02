@@ -68,7 +68,7 @@
 <span
   class={[
     "inline-block aspect-square shrink-0 overflow-hidden bg-graphite outline -outline-offset-1 outline-white/20",
-    kind === "artists" ? "rounded-full" : "rounded-xl",
+    kind === "artists" ? "rounded-full" : size > 56 ? "rounded-xl" : "rounded-lg",
     extra,
   ]}
   style:width={fluid ? "100%" : `${size}px`}
