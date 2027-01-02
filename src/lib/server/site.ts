@@ -12,7 +12,7 @@ export const builtIn: Site = {
   home_title: "",
   home_text: "",
   footer_text: "",
-  address: "fm.elisiei.cc",
+  address: "fmtracker.net",
   accent: defaultAccent,
   banner: null,
   features: {
