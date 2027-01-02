@@ -27,6 +27,7 @@
   import Title from "#lib/components/Title.svelte";
   import Weekdays from "#lib/components/Weekdays.svelte";
   import WorldMap from "#lib/components/WorldMap.svelte";
+  import { embeds } from "#lib/embeds.ts";
   import { asImage } from "#lib/emblem.ts";
   import { plural } from "#lib/format.ts";
   import { nameOf } from "#lib/people.ts";
@@ -149,7 +150,7 @@
         />
       {:else if type === "about"}
         {@render heading(type)}
-        <div class="card about" dir="auto">
+        <div class="card about" dir="auto" {@attach embeds}>
           <!-- eslint-disable-next-line svelte/no-at-html-tags -- `renderAbout` made it safe -->
           {@html data.about}
         </div>

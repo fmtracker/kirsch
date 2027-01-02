@@ -77,7 +77,7 @@ const options: sanitize.IOptions = {
   ],
   allowedAttributes: {
     "*": ["style"],
-    a: ["href", "rel", "target"],
+    a: ["href", "rel", "target", "title", "data-embed"],
     img: ["src", "alt", "width", "height", "loading", "referrerpolicy"],
     details: ["open"],
     ol: ["start"],
@@ -131,6 +131,24 @@ const options: sanitize.IOptions = {
       tagName,
       attribs: { href, style, rel: "nofollow noopener noreferrer ugc", target: "_blank" },
     }),
+    // A page in the page stays a link until the reader asks for it: its server would see who visits.
+    // `embeds` then puts it in a sandbox, where it can run its scripts and reach nothing of ours.
+    iframe: (_, { src = "", title = "", width = "", height = "" }): sanitize.Tag => {
+      const url = URL.canParse(src) ? new URL(src) : null;
+      if (url?.protocol !== "https:") return { tagName: "span", attribs: {} };
+      const size = /^[1-9]\d{0,3}$/;
+      return {
+        tagName: "a",
+        attribs: {
+          href: url.href,
+          rel: "nofollow noopener noreferrer ugc",
+          target: "_blank",
+          title: title || url.host,
+          "data-embed": size.test(width) && size.test(height) ? `${width}/${height}` : "16/10",
+        },
+        text: `▶ Load ${title || "the page"} from ${url.host}`,
+      };
+    },
     // A picture from anywhere else becomes a link to it.
     img: (tagName, { src = "", alt = "", width = "", height = "", style = "" }): sanitize.Tag =>
       isImage(src)

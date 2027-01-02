@@ -74,6 +74,29 @@ test.each([
   );
 });
 
+test("an embedded page waits for the reader, who is told whose it is", () => {
+  expect(
+    renderAbout(
+      '<iframe src="https://doom.example/play" title="Doom" width="640" height="400"></iframe>',
+    ),
+  ).toBe(
+    '<a href="https://doom.example/play" rel="nofollow noopener noreferrer ugc" target="_blank" title="Doom" data-embed="640/400">▶ Load Doom from doom.example</a>',
+  );
+});
+
+test("an embedded page cannot add markup, bring its own attributes or come without https", () => {
+  const html = renderAbout(
+    '<iframe src="https://a.example" title=\'"><img src=x onerror=alert(1)>\' sandbox="allow-same-origin" allow="camera" srcdoc="<script>alert(1)</script>"></iframe>',
+  );
+  expect(html).not.toMatch(/<img|<script|sandbox=|allow=|srcdoc=/);
+  expect(html).toContain("&lt;img src=x");
+  for (const src of ["http://a.example", "javascript:alert(1)", "data:text/html,x", "/logout", ""])
+    expect(renderAbout(`<iframe src="${src}"></iframe>`)).not.toContain("<a");
+  expect(renderAbout('<a href="https://a.example" data-embed="1/1">x</a>')).not.toContain(
+    "data-embed",
+  );
+});
+
 test.each(["> ", "[", "*a ", "<div>", "- ", "![", "`", "<a href='", "|a", "&#"])(
   "10,000 characters of %j are done quickly",
   (part) => {

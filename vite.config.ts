@@ -60,6 +60,8 @@ export default defineConfig({
           // Vite puts the smallest font files into the stylesheet.
           "font-src": ["self", "data:"],
           "style-src": ["self", "unsafe-inline"],
+          // The pages that people embed in their "About me", each in a sandbox.
+          "frame-src": ["https:"],
           "object-src": ["none"],
           "base-uri": ["none"],
           "frame-ancestors": ["none"],
