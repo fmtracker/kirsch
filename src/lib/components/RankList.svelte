@@ -3,6 +3,7 @@
   import { isOnMap } from "#lib/countries.ts";
   import { count, plural } from "#lib/format.ts";
   import type { Ranked } from "#lib/items.ts";
+  import { tinted } from "#lib/picture.ts";
   import { playWhenSeen } from "#lib/play-when-seen.ts";
   import Art from "./Art.svelte";
   import Flag from "./Flag.svelte";
@@ -15,7 +16,7 @@
 
 <ol class="flex flex-col" {start} {@attach playWhenSeen}>
   {#each items as item, index (item.key)}
-    <li class="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-graphite">
+    <li class="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-graphite" {@attach tinted}>
       <span class="w-7 shrink-0 text-right text-small text-smoke tabular-nums">
         {start + index}
       </span>
@@ -38,7 +39,7 @@
           <span class="text-white">{item.name}</span>
         {/if}
         {#if item.sub}
-          <span class="truncate text-small text-cloud max-sm:block">
+          <span class="block truncate text-small text-cloud">
             {#if item.subHref}
               <a class="quiet-link" href={item.subHref}>{item.sub}</a>
             {:else}
@@ -47,9 +48,9 @@
           </span>
         {/if}
       </span>
-      <span class="h-1 w-6 shrink-0 rounded-full bg-ash sm:w-16" aria-hidden="true">
+      <span class="h-1.5 w-5 shrink-0 rounded-full bg-ash sm:w-12" aria-hidden="true">
         <span
-          class="glide grow-right block h-full rounded-full bg-accent"
+          class="glide grow-right block h-full rounded-full bg-(--tint,var(--color-accent))"
           style:--delay="{Math.min(index, 12) * 40}ms"
           style:width="{(item.count / most) * 100}%"
         ></span>

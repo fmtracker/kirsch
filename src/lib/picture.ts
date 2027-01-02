@@ -1,4 +1,4 @@
-import { standingOut } from "./accent.ts";
+import { readable, standingOut } from "./accent.ts";
 import { reducedMotion } from "./aids.svelte.ts";
 import { fileSize } from "./format.ts";
 import type { NowPlaying } from "./server/femme/schemas.ts";
@@ -38,6 +38,19 @@ export async function firstColorOf(sources: string[]): Promise<string | null> {
     if (color) return color;
   }
   return null;
+}
+
+/** Gives a row the colour of the cover in it as `--tint`, once that has loaded. */
+export function tinted(row: HTMLElement) {
+  const cover = row.querySelector<HTMLImageElement>('img[src^="/art/"]');
+  if (!cover) return;
+  const read = async () => {
+    const color = await colorOf(cover.currentSrc).catch(() => null);
+    if (color) row.style.setProperty("--tint", readable(color));
+  };
+  if (cover.complete && cover.naturalWidth > 0) void read();
+  cover.addEventListener("load", read);
+  return () => cover.removeEventListener("load", read);
 }
 
 /** Saves a picture of the user, or removes it. Fails with what to tell them. */
