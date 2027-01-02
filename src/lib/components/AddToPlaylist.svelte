@@ -60,7 +60,7 @@
 </script>
 
 {#if !hidden}
-  <Button onclick={open}><ListPlus size={18} aria-hidden="true" />Add to playlist</Button>
+  <Button small onclick={open}><ListPlus size={16} aria-hidden="true" />Add to playlist</Button>
 {/if}
 <dialog
   bind:this={dialog}
