@@ -71,7 +71,7 @@
     <ul class="flex flex-col gap-2" aria-label="Covers">
       {#each item.albums as album (album.id)}
         <li class="flex items-center gap-3">
-          <Art kind="albums" id={album.id} size={40} />
+          <Art kind="albums" id={album.id} size={48} />
           <a class="quiet-link min-w-0 flex-1 text-white" href="/admin/music/albums/{album.id}">
             {album.title}
           </a>
@@ -249,7 +249,7 @@
     <ul class="flex flex-col gap-2" aria-label="Found {data.kind}">
       {#each data.targets as target (target.id)}
         <li class="flex items-center gap-3">
-          {#if data.kind !== "tracks"}<Art kind={data.kind} id={target.id} size={40} />{/if}
+          {#if data.kind !== "tracks"}<Art kind={data.kind} id={target.id} size={48} />{/if}
           <span class="min-w-0 flex-1">
             <a class="quiet-link text-white" href="/{word}/{target.id}">{target.name}</a>
             <span class="block text-caption text-smoke">Id {target.id}</span>

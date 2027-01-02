@@ -106,7 +106,7 @@
     kind={play.album ? "albums" : "artists"}
     id={play.album?.id ?? play.artist.id}
     cover={play.cover}
-    size={44}
+    size={48}
   />
   <div class="grid min-w-0 flex-1 items-center gap-x-4 md:grid-cols-[1fr_1fr]">
     <p class="truncate">

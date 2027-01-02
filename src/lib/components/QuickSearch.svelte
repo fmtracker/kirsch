@@ -226,11 +226,11 @@
     onclick={() => choose(option)}
   >
     {#if option.art}
-      <Art kind={option.art.kind} id={option.art.id} size={36} />
+      <Art kind={option.art.kind} id={option.art.id} size={40} />
     {:else if option.person}
-      <Avatar person={option.person} size={36} />
+      <Avatar person={option.person} size={40} />
     {:else}
-      <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-carbon text-smoke">
+      <span class="grid size-10 shrink-0 place-items-center rounded-lg bg-carbon text-smoke">
         <Mark size={18} aria-hidden="true" />
       </span>
     {/if}
