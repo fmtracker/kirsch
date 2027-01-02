@@ -1,5 +1,6 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
+  import BrandLogo from "#lib/components/BrandLogo.svelte";
   import Button from "#lib/components/Button.svelte";
   import Empty from "#lib/components/Empty.svelte";
   import Field from "#lib/components/Field.svelte";
@@ -67,10 +68,10 @@
   <Empty>No service can be connected yet.</Empty>
 {/if}
 {#each data.services as { service, available, redirect_uri, can_scrobble, connection } (service)}
-  {const { name, icon: Mark, color, steps: Steps } = $derived(serviceOf(service))}
+  {const { name, steps: Steps } = $derived(serviceOf(service))}
   <section class="card flex flex-col items-start gap-4" aria-labelledby="{service}-title">
     <div class="flex w-full flex-wrap items-center gap-3">
-      <Mark size={28} weight="fill" {color} aria-hidden="true" class="shrink-0 text-white" />
+      <BrandLogo of={service} size={28} />
       <div class="min-w-0 flex-1">
         <h2 id="{service}-title">{name}</h2>
         {#if connection}
