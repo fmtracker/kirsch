@@ -28,6 +28,7 @@ const fonts: Record<string, string> = {
   standard: "Manrope, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
   serif: "ui-serif, Georgia, Cambria, 'Times New Roman', serif",
   mono: "'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace",
+  Monocraft: "Monocraft, 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace",
 };
 const radii: Record<Theme["corners"], [card: number, cover: number]> = {
   standard: [12, 8],

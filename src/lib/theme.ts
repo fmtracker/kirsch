@@ -13,6 +13,8 @@ export const choices = {
       { value: "standard", name: "Standard" },
       { value: "serif", name: "Serif" },
       { value: "mono", name: "Typewriter" },
+      // Written as femme takes the name of any font.
+      { value: "Monocraft", name: "Monocraft" },
     ],
   },
   corners: {

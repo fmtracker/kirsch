@@ -1,6 +1,13 @@
 @import "tailwindcss";
 @import "@fontsource-variable/manrope";
 @import "@fontsource-variable/jetbrains-mono";
+/* Not the rarer scripts: Vite puts files as small as theirs into this stylesheet, which everyone loads. */
+@import "@fontsource/monocraft/latin-400.css";
+@import "@fontsource/monocraft/latin-700.css";
+@import "@fontsource/monocraft/extra-400.css";
+@import "@fontsource/monocraft/extra-700.css";
+@import "@fontsource/monocraft/cyrillic-400.css";
+@import "@fontsource/monocraft/cyrillic-700.css";
 
 /* Spacing tokens of DESIGN.md are left out: Tailwind's 4px base already is that scale. */
 @theme {
@@ -431,6 +438,9 @@
   }
   .themed[data-font="mono"] {
     --font-sans: var(--font-mono);
+  }
+  .themed[data-font="Monocraft"] {
+    --font-sans: "Monocraft", var(--font-mono);
   }
   .themed[data-corners="square"] {
     --radius-md: 0px;

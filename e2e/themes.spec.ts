@@ -125,6 +125,37 @@ test("a theme shows on the profile and its card, and a visitor takes it over", a
   await context.close();
 });
 
+test("Monocraft shows on the profile, without asking Google", async ({ page, request }) => {
+  const account = await newAccount(request);
+  await signedIn(page, account);
+  const asked: string[] = [];
+  page.on("request", (sent) => asked.push(new URL(sent.url()).pathname));
+  await page.goto("/settings/theme");
+  await page.waitForLoadState("networkidle").catch(() => {});
+  await choose(page, "Font", "Monocraft");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByRole("status").filter({ hasText: /^Saved$/ })).toBeVisible();
+  await page.goto("/settings/theme");
+  await expect(page.getByRole("combobox", { name: "Font", exact: true })).toContainText(
+    "Monocraft",
+  );
+  await expect(page.getByLabel("Name of the font")).toHaveCount(0);
+
+  await page.goto(`/user/${account.username}`);
+  const title = page.locator(".themed h1");
+  await expect(title).toHaveCSS("font-family", /^"?Monocraft/);
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Array.from(document.fonts).some(
+          (face) => face.family.replaceAll('"', "") === "Monocraft" && face.status === "loaded",
+        ),
+      ),
+    )
+    .toBe(true);
+  expect(asked.filter((path) => path.startsWith("/fonts"))).toEqual([]);
+});
+
 test("a font of Google shows on the profile, and the browser never asks Google", async ({
   page,
   request,
