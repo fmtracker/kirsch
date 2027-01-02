@@ -20,6 +20,9 @@ function inLocale(value: number, maximumFractionDigits: number) {
 /** A number the way the reader's locale writes it, "47,490" or "47.490". */
 export const count = (value: number) => inLocale(value, 0);
 
+/** With one digit after the point where there is one, "2.5". */
+export const decimal = (value: number) => inLocale(value, 1);
+
 /** The size of a file, "1 MB". */
 export const fileSize = (bytes: number) =>
   bytes < 1024 * 1024
