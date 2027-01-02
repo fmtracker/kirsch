@@ -316,10 +316,6 @@ export function createFemme(options: {
     },
     stopImport: (id: number) => done("DELETE", `/v1/me/imports/${id}`),
 
-    setCover: (track: number, body: Uint8Array<ArrayBuffer>) =>
-      done("PUT", `/v1/me/covers/${track}`, { body }),
-    removeCover: (track: number) => done("DELETE", `/v1/me/covers/${track}`),
-
     listApps: () => read(s.apps, "GET", "/v1/me/apps"),
     createApp: (json: { name: string; redirect_uris: string[] }) =>
       read(s.app, "POST", "/v1/me/apps", { json }),
