@@ -75,6 +75,32 @@ test("now playing takes the colour of the cover", async ({ page, request }) => {
   await expect.poll(strongest).toBe(1);
 });
 
+test("a loved track shows so in each of its plays", async ({ page, request }) => {
+  const account = await newAccount(request);
+  await play(request, account, [
+    { artist: "Burial", title: "Archangel", ago: 600 },
+    { artist: "Burial", title: "Archangel", ago: 1200 },
+    { artist: "Burial", title: "Near Dark", ago: 1800 },
+  ]);
+  await signedIn(page, account);
+  await page.goto(`/user/${account.username}/library`);
+  const love = page.getByRole("button", { name: "Love Archangel" });
+  const other = page.getByRole("button", { name: "Love Near Dark" });
+  await expect(love).toHaveCount(2);
+
+  await love.first().click();
+  for (const button of await love.all())
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+  await expect(other).toHaveAttribute("aria-pressed", "false");
+
+  // What the server refuses goes back in all of them.
+  await page.route("**/api/loves/**", (route) => route.fulfill({ status: 503, json: {} }));
+  await love.last().click();
+  await expect(page.getByText("Could not reach the site")).toBeVisible();
+  for (const button of await love.all())
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+});
+
 test("love stays, a play can be edited and deleted", async ({ page, request }) => {
   const account = await newAccount(request);
   await play(request, account, [
